@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.4](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.4.3...jpx-engine-v0.4.4) - 2026-11-29
+
+### Added
+
+- *(cli)* add --schema to print the merged schema of the input or result ([#353](https://github.com/joshrotenberg/jpx/pull/353))
+
 ## [0.4.3](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.4.2...jpx-engine-v0.4.3) - 2026-11-29
 
 ### Other
