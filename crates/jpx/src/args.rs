@@ -195,7 +195,7 @@ impl TableStyle {
 /// with 470+ additional functions beyond the standard specification.
 /// Query, input, and output flags that cannot be combined with `--skills` or
 /// `--plugin`, which do no query work.
-const AGENT_EXCLUSIVE: [&str; 55] = [
+const AGENT_EXCLUSIVE: [&str; 56] = [
     "expressions",
     "positional_expressions",
     "query_file",
@@ -246,6 +246,7 @@ const AGENT_EXCLUSIVE: [&str; 55] = [
     "no_history",
     "demo",
     "stats",
+    "schema",
     "paths",
     "types",
     "values",
@@ -891,6 +892,25 @@ pub(crate) struct Args {
         long_help = concat!("Load a demo dataset when starting REPL mode.\nAvailable: ", env!("JPX_DEMO_NAMES"))
     )]
     pub(crate) demo: Option<String>,
+
+    /// Print the merged JSON Schema of the input or result
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "stats", "paths", "explain", "bench", "diff", "patch", "merge", "repl", "demo",
+            "csv_output", "tsv_output", "table", "columns", "lines_output",
+            "list_queries", "check_queries",
+        ],
+        help = "Print the JSON Schema of the input, or of the expression's result",
+        long_help = "Print a JSON Schema describing the input, or the result of the expression,\n\
+            instead of the data. Every array element is merged: objects list all properties\n\
+            seen, with required naming keys present in every one, and mixed types become a\n\
+            type array. With --stream, one schema is merged across all lines; with\n\
+            --per-file, across all files. Output flags such as -c, -y and -o still apply.\n\
+            Read the schema of a large document first, then query only the fields you need."
+    )]
+    #[cfg_attr(feature = "parquet", arg(conflicts_with = "parquet_output"))]
+    pub(crate) schema: bool,
 
     /// Show input statistics
     #[arg(

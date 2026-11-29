@@ -93,15 +93,16 @@ impl DelimitedState {
     }
 }
 
-/// Run streaming mode - process input line by line (NDJSON/JSON Lines).
-/// Returns whether any truthy (non-null, non-false) result was produced.
-pub(crate) fn run_streaming(
+/// Read the input line by line (NDJSON/JSON Lines, or text with `-R`),
+/// evaluate the expression pipeline on each line, and pass every result to
+/// `on_result`. Lines that fail to parse or evaluate are reported on stderr
+/// (unless `-q`) and skipped. Returns the number of lines read.
+fn for_each_result(
     expressions: &[String],
     args: &Args,
     runtime: &Runtime,
-    columns: Option<&[String]>,
-) -> Result<bool> {
-    // Set up input reader
+    mut on_result: impl FnMut(Value) -> Result<()>,
+) -> Result<u64> {
     let input: Box<dyn BufRead> = match args.file.first() {
         Some(path) => {
             let file = std::fs::File::open(path).map_err(|e| input::file_read_error(path, &e))?;
@@ -109,16 +110,6 @@ pub(crate) fn run_streaming(
         }
         None => Box::new(std::io::BufReader::new(io::stdin())),
     };
-
-    // Set up buffered output, honouring --output if given (previously the
-    // streaming path always wrote to stdout and silently ignored --output).
-    let sink: Box<dyn Write> = match &args.output {
-        Some(path) => Box::new(
-            File::create(path).with_context(|| format!("Failed to create output file: {path}"))?,
-        ),
-        None => Box::new(io::stdout().lock()),
-    };
-    let mut writer = BufWriter::new(sink);
 
     // Compile expressions once
     let compiled: Vec<_> = expressions
@@ -131,18 +122,7 @@ pub(crate) fn run_streaming(
         .collect::<Result<Vec<_>>>()?;
 
     let quiet = args.quiet;
-    let raw = args.raw;
     let mut line_count = 0u64;
-    let mut had_truthy = false;
-
-    // Set up delimited output state if CSV/TSV requested
-    let mut delimited = if args.csv_output {
-        Some(DelimitedState::new(b',', columns))
-    } else if args.tsv_output {
-        Some(DelimitedState::new(b'\t', columns))
-    } else {
-        None
-    };
 
     'lines: for line in input.lines() {
         let line = line.context("Failed to read line")?;
@@ -184,6 +164,63 @@ pub(crate) fn run_streaming(
             };
         }
 
+        on_result(result)?;
+    }
+
+    if args.verbose {
+        eprintln!("Processed {} lines", line_count);
+    }
+    Ok(line_count)
+}
+
+/// Merge the results of every line into one JSON Schema (`--schema` with
+/// `--stream`). Null results are skipped, as streaming output skips them.
+pub(crate) fn stream_schema(
+    expressions: &[String],
+    args: &Args,
+    runtime: &Runtime,
+) -> Result<Value> {
+    let mut builder = jpx_engine::schema::SchemaBuilder::new();
+    for_each_result(expressions, args, runtime, |result| {
+        if !result.is_null() {
+            builder.add(&result);
+        }
+        Ok(())
+    })?;
+    Ok(builder.to_schema())
+}
+
+/// Run streaming mode - process input line by line (NDJSON/JSON Lines).
+/// Returns whether any truthy (non-null, non-false) result was produced.
+pub(crate) fn run_streaming(
+    expressions: &[String],
+    args: &Args,
+    runtime: &Runtime,
+    columns: Option<&[String]>,
+) -> Result<bool> {
+    // Set up buffered output, honouring --output if given (previously the
+    // streaming path always wrote to stdout and silently ignored --output).
+    let sink: Box<dyn Write> = match &args.output {
+        Some(path) => Box::new(
+            File::create(path).with_context(|| format!("Failed to create output file: {path}"))?,
+        ),
+        None => Box::new(io::stdout().lock()),
+    };
+    let mut writer = BufWriter::new(sink);
+
+    let raw = args.raw;
+    let mut had_truthy = false;
+
+    // Set up delimited output state if CSV/TSV requested
+    let mut delimited = if args.csv_output {
+        Some(DelimitedState::new(b',', columns))
+    } else if args.tsv_output {
+        Some(DelimitedState::new(b'\t', columns))
+    } else {
+        None
+    };
+
+    for_each_result(expressions, args, runtime, |result| {
         let result = if args.sort_keys {
             crate::output::sort_value_keys(&result)
         } else {
@@ -195,7 +232,7 @@ pub(crate) fn run_streaming(
         }
 
         if result.is_null() {
-            continue;
+            return Ok(());
         }
 
         if let Some(ref mut state) = delimited {
@@ -223,11 +260,8 @@ pub(crate) fn run_streaming(
         if args.unbuffered {
             writer.flush()?;
         }
-    }
-
-    if args.verbose {
-        eprintln!("Processed {} lines", line_count);
-    }
+        Ok(())
+    })?;
 
     writer.flush()?;
     Ok(had_truthy)
