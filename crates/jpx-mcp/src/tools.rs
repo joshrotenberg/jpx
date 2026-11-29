@@ -5,10 +5,7 @@
 mod typed_json;
 
 use crate::FileAccessPolicy;
-use jpx_engine::{
-    Category, DiscoverySpec, EngineConfig, InspectLimits, JpxEngine,
-    ServerInfo as DiscoveryServerInfo, ToolSpec,
-};
+use jpx_engine::{Category, EngineConfig, InspectLimits, JpxEngine};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::Arc;
@@ -209,110 +206,6 @@ pub struct InspectParams {
     #[serde(default, deserialize_with = "present_value")]
     #[schemars(with = "u32", range(min = 512, max = 65536), extend("default" = 16384))]
     pub max_bytes: Option<Value>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct RegisterToolsParams {
-    /// Full discovery spec (use this for detailed registration with params, examples, etc.)
-    #[serde(default)]
-    pub spec: Option<DiscoverySpec>,
-    /// Server name (simplified registration - use with `tools` field)
-    #[serde(default)]
-    pub server_name: Option<String>,
-    /// Server version (simplified registration)
-    #[serde(default)]
-    pub version: Option<String>,
-    /// Simple tool list (simplified registration - use with `server_name`)
-    #[serde(default)]
-    pub tools: Option<Vec<SimpleTool>>,
-    /// Replace existing registration if server already registered (default: true)
-    #[serde(default = "default_true")]
-    pub replace: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct EngineInfoParams {
-    /// Include discovery JSON schema in the response
-    #[serde(default)]
-    pub include_schema: bool,
-    /// Include discovery index statistics in the response
-    #[serde(default)]
-    pub include_index_stats: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct QueryToolsParams {
-    /// Search query (searches across name, description, tags, etc.)
-    pub query: String,
-    /// Maximum number of results to return (default: 10)
-    #[serde(default = "default_top_k")]
-    pub top_k: usize,
-}
-
-fn default_top_k() -> usize {
-    10
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct SimilarToolsParams {
-    /// Tool ID in format "server:tool_name"
-    pub tool_id: String,
-    /// Maximum number of similar tools to return (default: 5)
-    #[serde(default = "default_similar_k")]
-    pub top_k: usize,
-}
-
-fn default_similar_k() -> usize {
-    5
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct UnregisterDiscoveryParams {
-    /// Server name to unregister
-    pub server_name: String,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
-pub struct SimpleTool {
-    /// Tool name (required)
-    pub name: String,
-    /// Tool description (optional but recommended)
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// Tags for categorization and search (optional)
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tags: Vec<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct DefineQueryParams {
-    /// Unique name for the query (used to reference it later)
-    pub name: String,
-    /// JMESPath expression
-    pub expression: String,
-    /// Optional description of what the query does
-    #[serde(default)]
-    pub description: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct GetQueryParams {
-    /// Name of the query to retrieve
-    pub name: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct DeleteQueryParams {
-    /// Name of the query to delete
-    pub name: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct RunQueryParams {
-    /// Name of the stored query to run
-    pub name: String,
-    /// JSON input to evaluate the query against
-    pub input: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
@@ -926,273 +819,6 @@ pub fn build_router_from_config_with_file_access(
         .build();
 
     // =========================================================================
-    // Discovery tools
-    // =========================================================================
-
-    // -- register_tools
-    let e = engine.clone();
-    let register_tools = ToolBuilder::new("register_tools")
-        .title("Register Tools")
-        .description("Register an MCP server's tools for cross-server discovery. Accepts either a full discovery spec (via 'spec') or a simplified format (via 'server_name' + 'tools'). Tools are indexed for full-text search across name, description, tags, and parameters.")
-        .handler(move |params: RegisterToolsParams| {
-            let engine = e.clone();
-            async move {
-                let spec = if let Some(spec) = params.spec {
-                    // Full spec provided
-                    if spec.server.name.is_empty() {
-                        return Err(Error::tool(
-                            "server.name is required and cannot be empty",
-                        ));
-                    }
-                    spec
-                } else if let Some(server_name) = params.server_name {
-                    // Simplified format
-                    if server_name.is_empty() {
-                        return Err(Error::tool(
-                            "server_name is required and cannot be empty",
-                        ));
-                    }
-                    let tools: Vec<ToolSpec> = params
-                        .tools
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(|t| ToolSpec {
-                            name: t.name,
-                            aliases: vec![],
-                            category: None,
-                            subcategory: None,
-                            tags: t.tags,
-                            summary: t.description.clone(),
-                            description: t.description,
-                            params: vec![],
-                            returns: None,
-                            examples: vec![],
-                            related: vec![],
-                            since: None,
-                            stability: None,
-                        })
-                        .collect();
-
-                    DiscoverySpec {
-                        schema: None,
-                        server: DiscoveryServerInfo {
-                            name: server_name,
-                            version: params.version,
-                            description: None,
-                        },
-                        tools,
-                        categories: std::collections::HashMap::new(),
-                    }
-                } else {
-                    return Err(Error::tool(
-                        "Provide either 'spec' (full format) or 'server_name' + 'tools' (simplified format)",
-                    ));
-                };
-
-                match engine.register_discovery(spec, params.replace) {
-                    Ok(result) => json_result(&result),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- query_tools
-    let e = engine.clone();
-    let query_tools = ToolBuilder::new("query_tools")
-        .title("Query Tools")
-        .description("Search for tools across all registered MCP servers. Uses BM25 full-text search to find relevant tools by name, description, tags, category, or parameters. Returns ranked results with match scores.")
-        .read_only()
-        .handler(move |params: QueryToolsParams| {
-            let engine = e.clone();
-            async move {
-                match engine.query_tools(&params.query, params.top_k.min(MAX_RESULT_LIMIT)) {
-                    Ok(results) => json_result(&results),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- similar_tools
-    let e = engine.clone();
-    let similar_tools = ToolBuilder::new("similar_tools")
-        .title("Similar Tools")
-        .description("Find tools similar to a specified tool based on shared terms and concepts. Uses the tool's indexed content to find related tools across all registered servers.")
-        .read_only()
-        .handler(move |params: SimilarToolsParams| {
-            let engine = e.clone();
-            async move {
-                match engine.similar_tools(&params.tool_id, params.top_k.min(MAX_RESULT_LIMIT)) {
-                    Ok(results) => json_result(&results),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- unregister_discovery
-    let e = engine.clone();
-    let unregister_discovery = ToolBuilder::new("unregister_discovery")
-        .title("Unregister Server")
-        .description("Remove an MCP server's tools from the discovery index. Use this when a server is no longer available or to re-register with updated tools.")
-        .handler(move |params: UnregisterDiscoveryParams| {
-            let engine = e.clone();
-            async move {
-                match engine.unregister_discovery(&params.server_name) {
-                    Ok(true) => {
-                        json_result(&serde_json::json!({"ok": true, "message": "Server unregistered"}))
-                    }
-                    Ok(false) => Ok(error_result(format!(
-                        "Server '{}' not found",
-                        params.server_name
-                    ))),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- list_discovery_servers
-    let e = engine.clone();
-    let list_discovery_servers = ToolBuilder::new("list_discovery_servers")
-        .title("List Discovery Servers")
-        .description("List all MCP servers that have registered their tools for discovery. Returns server names, versions, descriptions, and tool counts.")
-        .read_only()
-        .handler(move |_params: EmptyParams| {
-            let engine = e.clone();
-            async move {
-                match engine.list_discovery_servers() {
-                    Ok(servers) => json_result(&servers),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- list_discovery_categories
-    let e = engine.clone();
-    let list_discovery_categories = ToolBuilder::new("list_discovery_categories")
-        .title("List Discovery Categories")
-        .description("List all tool categories from registered MCP servers. Returns category names with tool counts and which servers provide tools in each category.")
-        .read_only()
-        .handler(move |_params: EmptyParams| {
-            let engine = e.clone();
-            async move {
-                match engine.list_discovery_categories() {
-                    Ok(categories) => json_result(&categories),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // =========================================================================
-    // Query store tools
-    // =========================================================================
-
-    // -- define_query
-    let e = engine.clone();
-    let define_query = ToolBuilder::new("define_query")
-        .title("Define Query")
-        .description("Store a named JMESPath query for reuse. Useful for building and refining complex queries iteratively. The query is validated before storing. Note: the query store is shared across all clients of this server, not isolated per session.")
-        .handler(move |params: DefineQueryParams| {
-            let engine = e.clone();
-            async move {
-                match engine.define_query(params.name.clone(), params.expression, params.description) {
-                    Ok(prev) => {
-                        let msg = if prev.is_some() {
-                            format!("Query '{}' updated", params.name)
-                        } else {
-                            format!("Query '{}' defined", params.name)
-                        };
-                        json_result(&serde_json::json!({"ok": true, "message": msg}))
-                    }
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- get_query
-    let e = engine.clone();
-    let get_query = ToolBuilder::new("get_query")
-        .title("Get Query")
-        .description(
-            "Retrieve a stored query by name. Returns the expression and description if found.",
-        )
-        .read_only()
-        .handler(move |params: GetQueryParams| {
-            let engine = e.clone();
-            async move {
-                match engine.get_query(&params.name) {
-                    Ok(Some(query)) => json_result(&query),
-                    Ok(None) => Ok(error_result(format!("Query '{}' not found", params.name))),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- delete_query
-    let e = engine.clone();
-    let delete_query = ToolBuilder::new("delete_query")
-        .title("Delete Query")
-        .description("Delete a stored query by name. Returns the deleted query if it existed.")
-        .handler(move |params: DeleteQueryParams| {
-            let engine = e.clone();
-            async move {
-                match engine.delete_query(&params.name) {
-                    Ok(Some(query)) => json_result(&serde_json::json!({
-                        "ok": true,
-                        "deleted": query
-                    })),
-                    Ok(None) => Ok(error_result(format!("Query '{}' not found", params.name))),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- list_queries
-    let e = engine.clone();
-    let list_queries = ToolBuilder::new("list_queries")
-        .title("List Queries")
-        .description("List all named queries stored on this server (shared across all clients, not isolated per session). Shows query names, expressions, and descriptions.")
-        .read_only()
-        .handler(move |_params: EmptyParams| {
-            let engine = e.clone();
-            async move {
-                match engine.list_queries() {
-                    Ok(queries) => json_result(&queries),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // -- run_query
-    let e = engine.clone();
-    let run_query = ToolBuilder::new("run_query")
-        .title("Run Query")
-        .description("Execute a stored query by name against JSON input. Combines the convenience of named queries with evaluation.")
-        .read_only()
-        .handler(move |params: RunQueryParams| {
-            let engine = e.clone();
-            async move {
-                ensure_json_size("input", &params.input)?;
-                let input: Value = serde_json::from_str(&params.input)
-                    .map_err(|e| Error::tool(format!("Invalid JSON: {}", e)))?;
-
-                match engine.run_query(&params.name, &input) {
-                    Ok(result) => json_result(&result),
-                    Err(e) => Err(Error::tool(e.to_string())),
-                }
-            }
-        })
-        .build();
-
-    // =========================================================================
     // Engine info
     // =========================================================================
 
@@ -1201,31 +827,27 @@ pub fn build_router_from_config_with_file_access(
     let engine_info_file_access = file_access.clone();
     let engine_info = ToolBuilder::new("engine_info")
         .title("Engine Info")
-        .description("Get information about the jpx engine including version, mode, function count, filesystem policy, and ephemeral process state. Optionally include discovery schema (include_schema) and/or index statistics (include_index_stats).")
+        .description("Get information about the jpx engine including version, mode, function count, and filesystem policy.")
         .read_only()
-        .handler(move |params: EngineInfoParams| {
+        .handler(move |_params: EmptyParams| {
             let engine = e.clone();
             let file_access = engine_info_file_access.clone();
             async move {
                 let function_count = engine.functions(None).len();
                 let category_count = engine.categories().len();
-                let stored_queries = engine.list_queries().unwrap_or_default().len();
-                let discovery_servers = engine.list_discovery_servers().unwrap_or_default().len();
                 let allowed_roots = file_access
                     .allowed_roots()
                     .iter()
                     .map(|root| root.to_string_lossy().into_owned())
                     .collect::<Vec<_>>();
 
-                let mut info = serde_json::json!({
+                let info = serde_json::json!({
                     "name": "jpx-mcp",
                     "version": env!("CARGO_PKG_VERSION"),
                     "strict_mode": engine.is_strict(),
                     "let_expressions": engine.supports_let_expressions(),
                     "function_count": function_count,
                     "category_count": category_count,
-                    "stored_queries": stored_queries,
-                    "registered_discovery_servers": discovery_servers,
                     "filesystem": {
                         "evaluate_file": {
                             "mode": file_access.mode().as_str(),
@@ -1233,18 +855,6 @@ pub fn build_router_from_config_with_file_access(
                         }
                     }
                 });
-
-                if params.include_schema {
-                    info["discovery_schema"] = engine.get_discovery_schema();
-                }
-
-                if params.include_index_stats {
-                    info["index_stats"] = match engine.discovery_index_stats() {
-                        Ok(Some(stats)) => serde_json::to_value(stats).unwrap_or_default(),
-                        Ok(None) => serde_json::json!({"message": "No tools indexed yet"}),
-                        Err(e) => serde_json::json!({"error": e.to_string()}),
-                    };
-                }
 
                 json_result(&info)
             }
@@ -1258,7 +868,9 @@ pub fn build_router_from_config_with_file_access(
     let router = McpRouter::new()
         .server_info("jpx-mcp", env!("CARGO_PKG_VERSION"))
         .instructions(
-            "JMESPath query server with 33 tools and 490+ functions. \
+            "JMESPath query server with 23 tools and 490+ functions, for hosts without a shell. \
+            Where a shell is available, prefer the jpx CLI: piping a command's output into jpx keeps the document \
+            out of the conversation, while these tools need it in the request (except 'evaluate_file'). \
             \n\nDISCOVERY: Use 'search' to find functions by keyword, 'similar' to find related functions, \
             'functions' to list all (optionally by category), 'describe' for function details, 'categories' to list categories. \
             \n\nDATA ANALYSIS: Use 'stats' to analyze JSON structure before querying, 'paths' to list all paths in dot notation, \
@@ -1301,17 +913,6 @@ pub fn build_router_from_config_with_file_access(
         .tool(stats)
         .tool(paths)
         .tool(inspect)
-        .tool(register_tools)
-        .tool(query_tools)
-        .tool(similar_tools)
-        .tool(unregister_discovery)
-        .tool(list_discovery_servers)
-        .tool(list_discovery_categories)
-        .tool(define_query)
-        .tool(get_query)
-        .tool(delete_query)
-        .tool(list_queries)
-        .tool(run_query)
         .tool(engine_info);
 
     Ok(router)
