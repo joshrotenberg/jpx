@@ -8,12 +8,6 @@ use anyhow::{Context, Result, anyhow};
 // Re-export core types for convenience
 pub use jpx_engine::query_library::{NamedQuery, ParseError, QueryLibrary, is_query_library};
 
-/// Parse a query file path that may contain a colon-separated query name.
-///
-/// Examples:
-/// - `queries.jpx:top-keywords` → `("queries.jpx", Some("top-keywords"))`
-/// - `queries.jpx` → `("queries.jpx", None)`
-/// - `C:\path\file.jpx:query` → `("C:\path\file.jpx", Some("query"))` (Windows)
 /// Error for a `.jpx` file that is not a valid query library. It names the
 /// file and points at the embedded topic that documents the format.
 pub fn library_parse_error(file_path: &str, error: impl std::fmt::Display) -> anyhow::Error {
@@ -22,6 +16,12 @@ pub fn library_parse_error(file_path: &str, error: impl std::fmt::Display) -> an
     )
 }
 
+/// Parse a query file path that may contain a colon-separated query name.
+///
+/// Examples:
+/// - `queries.jpx:top-keywords` → `("queries.jpx", Some("top-keywords"))`
+/// - `queries.jpx` → `("queries.jpx", None)`
+/// - `C:\path\file.jpx:query` → `("C:\path\file.jpx", Some("query"))` (Windows)
 pub fn parse_query_path(path: &str) -> (&str, Option<&str>) {
     // Handle Windows paths (e.g., C:\path\file.jpx:query)
     // Look for colon only after the path portion

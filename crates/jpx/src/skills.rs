@@ -107,7 +107,7 @@ fn search(query: &str) -> Vec<SearchMatch<'static>> {
         })
         .collect();
     // Stable sort keeps index order among equal scores.
-    ranked.sort_by(|a, b| b.0.cmp(&a.0));
+    ranked.sort_by_key(|(hits, _)| std::cmp::Reverse(*hits));
     ranked.into_iter().map(|(_, m)| m).collect()
 }
 
