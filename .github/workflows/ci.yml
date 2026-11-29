@@ -5,14 +5,12 @@ on:
     branches: [main]
     paths-ignore:
       - "docs/**"
-      - "mkdocs.yml"
       - "*.md"
       - ".github/workflows/docs.yml"
   pull_request:
     branches: [main]
     paths-ignore:
       - "docs/**"
-      - "mkdocs.yml"
       - "*.md"
       - ".github/workflows/docs.yml"
 

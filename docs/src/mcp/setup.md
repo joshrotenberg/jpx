@@ -114,11 +114,10 @@ jpx-mcp --transport http \
   --allow-root /srv/reports
 ```
 
-!!! warning
-    HTTP has no built-in authentication or TLS. The default loopback bind is intended
-    for local use. Put the server behind an authenticating TLS reverse proxy before
-    exposing it to another machine. Origin validation remains enabled. `evaluate_file`
-    is disabled for HTTP unless at least one `--allow-root` is provided.
+> **Warning:** HTTP has no built-in authentication or TLS. The default loopback bind is intended
+> for local use. Put the server behind an authenticating TLS reverse proxy before
+> exposing it to another machine. Origin validation remains enabled. `evaluate_file`
+> is disabled for HTTP unless at least one `--allow-root` is provided.
 
 ### CLI Options
 

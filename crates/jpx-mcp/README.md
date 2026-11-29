@@ -31,7 +31,7 @@ Register it with an MCP client (for example, Claude):
 
 ## Tools
 
-23 tools spanning evaluation, document inspection, function discovery, and JSON utilities, including `evaluate`, `batch_evaluate`, `evaluate_json`, `batch_evaluate_json`, `validate`, `explain`, `functions`, `describe`, `batch_describe`, `search`, `similar`, `format`, `diff`, `patch`, `merge`, `stats`, `paths`, and `inspect`. See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
+23 tools spanning evaluation, document inspection, function discovery, and JSON utilities, including `evaluate`, `batch_evaluate`, `evaluate_json`, `batch_evaluate_json`, `validate`, `explain`, `functions`, `describe`, `batch_describe`, `search`, `similar`, `format`, `diff`, `patch`, `merge`, `stats`, `paths`, and `inspect`. See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview.html) for the full list.
 
 ### Typed composition
 

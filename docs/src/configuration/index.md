@@ -56,8 +56,7 @@ Controls which extension functions are available. Supports two mutually exclusiv
 |-----|------|---------|-------------|
 | `enabled_categories` | array | none | If set, only these categories are enabled |
 
-!!! note
-    `enabled_categories` and `disabled_categories` are mutually exclusive. Setting `enabled_categories` clears the disabled list.
+> **Note:** `enabled_categories` and `disabled_categories` are mutually exclusive. Setting `enabled_categories` clears the disabled list.
 
 Available category names (case-insensitive):
 

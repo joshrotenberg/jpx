@@ -6,7 +6,12 @@ on:
     paths:
       - "docs/**"
       - "crates/jpx-core/functions.toml"
-      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "crates/jpx-core/functions.toml"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -16,7 +21,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  # Deploys share one group; pull request builds run on their own.
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -30,22 +36,26 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
-        run: pip install -r docs/requirements.txt
+      - name: Install mdbook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook@0.5.4
 
       - name: Check generated function reference
         run: python docs/generate_function_docs.py --check
 
       - name: Build docs
-        run: mkdocs build --strict
+        run: mdbook build docs
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: docs/book
 
   deploy:
     environment:
@@ -53,6 +63,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    if: github.event_name != 'pull_request'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
