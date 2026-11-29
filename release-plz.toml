@@ -7,9 +7,20 @@ semver_check = true
 # PR configuration
 pr_labels = ["release"]
 
+# jpx-core, jpx-engine, jpx, and jpx-mcp share one version. They inherit
+# workspace.package.version, so every release moves them together, and the
+# version group makes release-plz pick the largest bump any of them needs.
+
+# Core library
+[[package]]
+name = "jpx-core"
+version_group = "jpx"
+git_tag_name = "jpx-core-v{{ version }}"
+
 # CLI tool - let cargo-dist handle GitHub releases
 [[package]]
 name = "jpx"
+version_group = "jpx"
 publish = true
 git_release_enable = false
 git_tag_name = "jpx-v{{ version }}"
@@ -17,6 +28,7 @@ git_tag_name = "jpx-v{{ version }}"
 # Engine library
 [[package]]
 name = "jpx-engine"
+version_group = "jpx"
 publish = true
 git_release_enable = true
 git_tag_name = "jpx-engine-v{{ version }}"
@@ -24,6 +36,7 @@ git_tag_name = "jpx-engine-v{{ version }}"
 # MCP Server
 [[package]]
 name = "jpx-mcp"
+version_group = "jpx"
 publish = true
 git_release_enable = true
 git_tag_name = "jpx-mcp-v{{ version }}"
