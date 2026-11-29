@@ -2,8 +2,17 @@
 
 use std::collections::HashSet;
 
-use chrono::{DateTime, Datelike, NaiveDateTime, TimeDelta, TimeZone, Utc, Weekday};
-use chrono_tz::Tz;
+use jiff::{
+    Timestamp, ToSpan,
+    civil::{Date, DateTime, Weekday},
+    tz::{Offset, TimeZone, TimeZoneDatabase},
+};
+
+use super::iso_date;
+mod patterns;
+mod structured;
+
+const ISO_SECONDS: &str = "%FT%TZ";
 use serde_json::Value;
 
 use crate::functions::{Function, custom_error, number_value};
@@ -123,7 +132,7 @@ defn!(NowMillisFn, vec![], None);
 impl Function for NowMillisFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
-        let ts = Utc::now().timestamp_millis();
+        let ts = Timestamp::now().as_millisecond();
         Ok(Value::from(ts))
     }
 }
@@ -135,30 +144,12 @@ impl Function for ParseDateFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let s = args[0].as_str().unwrap();
-
-        if args.len() > 1 {
-            // Custom format provided
-            let format = args[1].as_str().unwrap();
-            match NaiveDateTime::parse_from_str(s, format) {
-                Ok(dt) => Ok(Value::from(dt.and_utc().timestamp())),
-                Err(_) => Ok(Value::Null),
-            }
-        } else {
-            // Try common formats
-            if let Ok(dt) = DateTime::parse_from_rfc3339(s) {
-                return Ok(Value::from(dt.timestamp()));
-            }
-            if let Ok(dt) = NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S") {
-                return Ok(Value::from(dt.and_utc().timestamp()));
-            }
-            if let Ok(dt) =
-                NaiveDateTime::parse_from_str(&format!("{}T00:00:00", s), "%Y-%m-%dT%H:%M:%S")
-            {
-                return Ok(Value::from(dt.and_utc().timestamp()));
-            }
-            Ok(Value::Null)
-        }
+        let input = args[0].as_str().unwrap();
+        let ts = match args.get(1) {
+            Some(pattern) => patterns::parse(pattern.as_str().unwrap(), input),
+            None => iso_date::timestamp(input),
+        };
+        Ok(ts.map_or(Value::Null, |ts| Value::from(ts.as_second())))
     }
 }
 
@@ -169,14 +160,10 @@ impl Function for FormatDateFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = args[0].as_f64().unwrap();
-        let format = args[1].as_str().unwrap();
-
-        let dt = Utc.timestamp_opt(ts as i64, 0);
-        match dt {
-            chrono::LocalResult::Single(dt) => Ok(Value::String(dt.format(format).to_string())),
-            _ => Ok(Value::Null),
-        }
+        let pattern = args[1].as_str().unwrap();
+        Ok(parse_date_value(&args[0]).map_or(Value::Null, |ts| {
+            Value::String(patterns::format(ts, pattern))
+        }))
     }
 }
 
@@ -195,23 +182,19 @@ impl Function for DateAddFn {
         let amount = args[1].as_f64().unwrap();
         let unit = args[2].as_str().unwrap();
 
-        let duration = match unit.to_lowercase().as_str() {
-            "seconds" | "second" | "s" => TimeDelta::seconds(amount as i64),
-            "minutes" | "minute" | "m" => TimeDelta::minutes(amount as i64),
-            "hours" | "hour" | "h" => TimeDelta::hours(amount as i64),
-            "days" | "day" | "d" => TimeDelta::days(amount as i64),
-            "weeks" | "week" | "w" => TimeDelta::weeks(amount as i64),
+        let scale = match unit.to_lowercase().as_str() {
+            "seconds" | "second" | "s" => 1,
+            "minutes" | "minute" | "m" => 60,
+            "hours" | "hour" | "h" => 3600,
+            "days" | "day" | "d" => 86400,
+            "weeks" | "week" | "w" => 604800,
             _ => return Err(custom_error(ctx, &format!("invalid time unit: {}", unit))),
         };
-
-        let dt = Utc.timestamp_opt(ts as i64, 0);
-        match dt {
-            chrono::LocalResult::Single(dt) => {
-                let new_dt = dt + duration;
-                Ok(Value::from(new_dt.timestamp()))
-            }
-            _ => Ok(Value::Null),
-        }
+        let result = Timestamp::from_second(ts as i64).ok().and_then(|ts| {
+            let delta = (amount as i64).checked_mul(scale)?;
+            Timestamp::from_second(ts.as_second().checked_add(delta)?).ok()
+        });
+        Ok(result.map_or(Value::Null, |ts| Value::from(ts.as_second())))
     }
 }
 
@@ -232,16 +215,25 @@ impl Function for DateDiffFn {
 
         let diff_seconds = (ts1 - ts2) as i64;
 
-        let result = match unit.to_lowercase().as_str() {
-            "seconds" | "second" | "s" => return Ok(Value::from(diff_seconds)),
-            "minutes" | "minute" | "m" => diff_seconds as f64 / 60.0,
-            "hours" | "hour" | "h" => diff_seconds as f64 / 3600.0,
-            "days" | "day" | "d" => diff_seconds as f64 / 86400.0,
-            "weeks" | "week" | "w" => diff_seconds as f64 / 604800.0,
+        let scale = match unit.to_lowercase().as_str() {
+            "seconds" | "second" | "s" => 1,
+            "minutes" | "minute" | "m" => 60,
+            "hours" | "hour" | "h" => 3600,
+            "days" | "day" | "d" => 86400,
+            "weeks" | "week" | "w" => 604800,
             _ => return Err(custom_error(ctx, &format!("invalid time unit: {}", unit))),
         };
 
-        Ok(number_value(result))
+        if Timestamp::from_second(ts1 as i64).is_err()
+            || Timestamp::from_second(ts2 as i64).is_err()
+        {
+            return Ok(Value::Null);
+        }
+        Ok(if scale == 1 {
+            Value::from(diff_seconds)
+        } else {
+            number_value(diff_seconds as f64 / scale as f64)
+        })
     }
 }
 
@@ -256,45 +248,34 @@ impl Function for TimezoneConvertFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let timestamp_str = args[0].as_str().unwrap();
-        let from_tz_str = args[1].as_str().unwrap();
-        let to_tz_str = args[2].as_str().unwrap();
-
-        // Parse timezone strings
-        let from_tz: Tz = from_tz_str
-            .parse()
-            .map_err(|_| custom_error(ctx, &format!("invalid timezone: {}", from_tz_str)))?;
-        let to_tz: Tz = to_tz_str
-            .parse()
-            .map_err(|_| custom_error(ctx, &format!("invalid timezone: {}", to_tz_str)))?;
-
-        // Parse the input timestamp (try multiple formats)
-        let naive_dt =
-            if let Ok(dt) = NaiveDateTime::parse_from_str(timestamp_str, "%Y-%m-%dT%H:%M:%S") {
-                dt
-            } else if let Ok(dt) = NaiveDateTime::parse_from_str(
-                &format!("{}T00:00:00", timestamp_str),
-                "%Y-%m-%dT%H:%M:%S",
-            ) {
-                dt
-            } else {
+        let input = args[0].as_str().unwrap();
+        let zone = |value: &Value| {
+            let name = value.as_str().unwrap();
+            TimeZoneDatabase::bundled()
+                .get(name)
+                .ok()
+                .filter(|tz| tz.iana_name() == Some(name) && name != "Etc/Unknown")
+                .ok_or_else(|| custom_error(ctx, &format!("invalid timezone: {name}")))
+        };
+        let source = zone(&args[1])?;
+        let target = zone(&args[2])?;
+        let local = match iso_date::civil(input) {
+            Ok(dt) => dt,
+            Err(iso_date::CivilError::OutOfRange) => return Ok(Value::Null),
+            Err(iso_date::CivilError::Invalid) => {
                 return Err(custom_error(
                     ctx,
-                    &format!("invalid timestamp format: {}", timestamp_str),
+                    &format!("invalid timestamp format: {input}"),
                 ));
-            };
-
-        // Interpret the naive datetime in the source timezone
-        let from_dt = from_tz
-            .from_local_datetime(&naive_dt)
-            .single()
-            .ok_or_else(|| custom_error(ctx, "ambiguous or invalid local time"))?;
-
-        // Convert to target timezone
-        let to_dt = from_dt.with_timezone(&to_tz);
-
-        // Format as ISO string without timezone suffix
-        Ok(Value::String(to_dt.format("%Y-%m-%dT%H:%M:%S").to_string()))
+            }
+        };
+        let instant = source.to_ambiguous_timestamp(local);
+        if instant.is_ambiguous() {
+            return Err(custom_error(ctx, "ambiguous or invalid local time"));
+        }
+        Ok(instant.unambiguous().ok().map_or(Value::Null, |ts| {
+            Value::String(ts.to_zoned_datetime(target).strftime("%FT%T").to_string())
+        }))
     }
 }
 
@@ -305,17 +286,7 @@ impl Function for IsWeekendFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = args[0].as_f64().unwrap();
-        let dt = Utc.timestamp_opt(ts as i64, 0);
-
-        match dt {
-            chrono::LocalResult::Single(dt) => {
-                let weekday = dt.weekday();
-                let is_weekend = weekday == Weekday::Sat || weekday == Weekday::Sun;
-                Ok(Value::Bool(is_weekend))
-            }
-            _ => Ok(Value::Null),
-        }
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| Value::from(is_weekend(date))))
     }
 }
 
@@ -326,17 +297,7 @@ impl Function for IsWeekdayFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = args[0].as_f64().unwrap();
-        let dt = Utc.timestamp_opt(ts as i64, 0);
-
-        match dt {
-            chrono::LocalResult::Single(dt) => {
-                let weekday = dt.weekday();
-                let is_weekday = weekday != Weekday::Sat && weekday != Weekday::Sun;
-                Ok(Value::Bool(is_weekday))
-            }
-            _ => Ok(Value::Null),
-        }
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| Value::from(!is_weekend(date))))
     }
 }
 
@@ -351,38 +312,22 @@ impl Function for BusinessDaysBetweenFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts1 = args[0].as_f64().unwrap() as i64;
-        let ts2 = args[1].as_f64().unwrap() as i64;
-
-        let dt1 = match Utc.timestamp_opt(ts1, 0) {
-            chrono::LocalResult::Single(dt) => dt,
-            _ => return Ok(Value::Null),
+        let (Some(first), Some(second)) = (utc_date(&args[0]), utc_date(&args[1])) else {
+            return Ok(Value::Null);
         };
-        let dt2 = match Utc.timestamp_opt(ts2, 0) {
-            chrono::LocalResult::Single(dt) => dt,
-            _ => return Ok(Value::Null),
-        };
-
-        // Ensure we iterate from earlier to later date
-        let (start, end) = if dt1 <= dt2 {
-            (dt1.date_naive(), dt2.date_naive())
-        } else {
-            (dt2.date_naive(), dt1.date_naive())
-        };
-
+        let (start, end) = (first.min(second), first.max(second));
         let mut count = 0i64;
         let mut current = start;
 
         while current < end {
-            let weekday = current.weekday();
-            if weekday != Weekday::Sat && weekday != Weekday::Sun {
+            if !is_weekend(current) {
                 count += 1;
             }
-            current = current.succ_opt().unwrap_or(current);
+            current = current.tomorrow().expect("current precedes end");
         }
 
         // If original order was reversed, return negative count
-        let result = if ts1 > ts2 { -count } else { count };
+        let result = if first > second { -count } else { count };
 
         Ok(Value::from(result))
     }
@@ -395,8 +340,11 @@ impl Function for RelativeTimeFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = args[0].as_f64().unwrap() as i64;
-        let now = Utc::now().timestamp();
+        let Some(ts) = parse_date_value(&args[0]) else {
+            return Ok(Value::Null);
+        };
+        let ts = ts.as_second();
+        let now = Timestamp::now().as_second();
         let diff = ts - now;
 
         let (abs_diff, is_future) = if diff >= 0 {
@@ -442,44 +390,30 @@ impl Function for QuarterFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = args[0].as_f64().unwrap();
-        let dt = Utc.timestamp_opt(ts as i64, 0);
-
-        match dt {
-            chrono::LocalResult::Single(dt) => {
-                let month = dt.month();
-                let quarter = ((month - 1) / 3) + 1;
-                Ok(Value::from(quarter))
-            }
-            _ => Ok(Value::Null),
-        }
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| Value::from((date.month() - 1) / 3 + 1)))
     }
 }
 
-/// Helper function to parse a date value that can be either a string or a number (timestamp).
-/// Returns the Unix timestamp as i64, or None if parsing fails.
-fn parse_date_value(value: &Value) -> Option<i64> {
+fn parse_date_value(value: &Value) -> Option<Timestamp> {
     match value {
-        Value::Number(n) => n.as_f64().map(|f| f as i64),
-        Value::String(s) => {
-            // Try RFC3339 first
-            if let Ok(dt) = DateTime::parse_from_rfc3339(s) {
-                return Some(dt.timestamp());
-            }
-            // Try ISO datetime without timezone
-            if let Ok(dt) = NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S") {
-                return Some(dt.and_utc().timestamp());
-            }
-            // Try date only
-            if let Ok(dt) =
-                NaiveDateTime::parse_from_str(&format!("{}T00:00:00", s), "%Y-%m-%dT%H:%M:%S")
-            {
-                return Some(dt.and_utc().timestamp());
-            }
-            None
-        }
+        Value::Number(n) => Timestamp::from_second(n.as_f64()? as i64).ok(),
+        Value::String(s) => iso_date::timestamp(s),
         _ => None,
     }
+}
+
+fn utc_date(value: &Value) -> Option<Date> {
+    Some(Offset::UTC.to_datetime(parse_date_value(value)?).date())
+}
+
+fn is_weekend(date: Date) -> bool {
+    matches!(date.weekday(), Weekday::Saturday | Weekday::Sunday)
+}
+
+fn civil_iso(dt: DateTime) -> Value {
+    Offset::UTC.to_timestamp(dt).ok().map_or(Value::Null, |ts| {
+        Value::String(ts.strftime(ISO_SECONDS).to_string())
+    })
 }
 
 // is_after(date1, date2) -> boolean
@@ -546,8 +480,8 @@ impl Function for TimeAgoFn {
             None => return Ok(Value::Null),
         };
 
-        let now = Utc::now().timestamp();
-        let diff = now - ts;
+        let now = Timestamp::now().as_second();
+        let diff = now - ts.as_second();
         let abs_diff = diff.abs();
 
         // Determine the unit and value
@@ -591,12 +525,9 @@ impl Function for FromEpochFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let epoch = args[0].as_f64().unwrap() as i64;
-
-        match DateTime::from_timestamp(epoch, 0) {
-            Some(dt) => Ok(Value::String(dt.format("%Y-%m-%dT%H:%M:%SZ").to_string())),
-            None => Ok(Value::Null),
-        }
+        Ok(parse_date_value(&args[0]).map_or(Value::Null, |ts| {
+            Value::String(ts.strftime(ISO_SECONDS).to_string())
+        }))
     }
 }
 
@@ -610,20 +541,12 @@ impl Function for FromEpochMsFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let epoch_ms = args[0].as_f64().unwrap() as i64;
-        // Use Euclidean division/remainder so timestamps before the Unix epoch
-        // keep a sub-second remainder in [0, 999]. Plain `%` yields a negative
-        // remainder that wraps to a huge value when cast to `u32` nanoseconds,
-        // which `from_timestamp` then rejects (returning Null for valid input).
-        let seconds = epoch_ms.div_euclid(1000);
-        let nanos = (epoch_ms.rem_euclid(1000) * 1_000_000) as u32;
-
-        match DateTime::from_timestamp(seconds, nanos) {
-            Some(dt) => Ok(Value::String(
-                dt.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
-            )),
-            None => Ok(Value::Null),
-        }
+        let millis = args[0].as_f64().unwrap() as i64;
+        Ok(Timestamp::from_millisecond(millis)
+            .ok()
+            .map_or(Value::Null, |ts| {
+                Value::String(ts.strftime("%FT%T%.3fZ").to_string())
+            }))
     }
 }
 
@@ -637,10 +560,7 @@ impl Function for ToEpochFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        match parse_date_value(&args[0]) {
-            Some(ts) => Ok(Value::from(ts)),
-            None => Ok(Value::Null),
-        }
+        Ok(parse_date_value(&args[0]).map_or(Value::Null, |ts| Value::from(ts.as_second())))
     }
 }
 
@@ -654,13 +574,7 @@ impl Function for ToEpochMsFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        match parse_date_value(&args[0]) {
-            Some(ts) => {
-                // Out-of-range dates cannot be represented in milliseconds.
-                Ok(ts.checked_mul(1000).map_or(Value::Null, Value::from))
-            }
-            None => Ok(Value::Null),
-        }
+        Ok(parse_date_value(&args[0]).map_or(Value::Null, |ts| Value::from(ts.as_millisecond())))
     }
 }
 
@@ -678,8 +592,8 @@ impl Function for DurationSinceFn {
             Some(t) => t,
             None => return Ok(Value::Null),
         };
-        let now = Utc::now().timestamp();
-        let diff = now - ts;
+        let now = Timestamp::now().as_second();
+        let diff = now - ts.as_second();
 
         // Calculate components
         let is_future = diff < 0;
@@ -756,19 +670,7 @@ impl Function for StartOfDayFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let dt = match DateTime::from_timestamp(ts, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-        let start = dt.date_naive().and_hms_opt(0, 0, 0).unwrap().and_utc();
-
-        Ok(Value::String(
-            start.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
-        ))
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| civil_iso(date.at(0, 0, 0, 0))))
     }
 }
 
@@ -782,17 +684,7 @@ impl Function for EndOfDayFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let dt = match DateTime::from_timestamp(ts, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-        let end = dt.date_naive().and_hms_opt(23, 59, 59).unwrap().and_utc();
-
-        Ok(Value::String(end.format("%Y-%m-%dT%H:%M:%SZ").to_string()))
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| civil_iso(date.at(23, 59, 59, 0))))
     }
 }
 
@@ -806,23 +698,11 @@ impl Function for StartOfWeekFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let dt = match DateTime::from_timestamp(ts, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-
-        // Calculate days since Monday (Monday = 0)
-        let days_since_monday = dt.weekday().num_days_from_monday();
-        let monday = dt.date_naive() - chrono::Duration::days(days_since_monday as i64);
-        let start = monday.and_hms_opt(0, 0, 0).unwrap().and_utc();
-
-        Ok(Value::String(
-            start.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
-        ))
+        let monday = utc_date(&args[0]).and_then(|date| {
+            date.checked_sub(date.weekday().to_monday_zero_offset().days())
+                .ok()
+        });
+        Ok(monday.map_or(Value::Null, |date| civil_iso(date.at(0, 0, 0, 0))))
     }
 }
 
@@ -836,26 +716,9 @@ impl Function for StartOfMonthFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let dt = match DateTime::from_timestamp(ts, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-
-        let start = dt
-            .date_naive()
-            .with_day(1)
-            .unwrap()
-            .and_hms_opt(0, 0, 0)
-            .unwrap()
-            .and_utc();
-
-        Ok(Value::String(
-            start.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
-        ))
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| {
+            civil_iso(date.first_of_month().at(0, 0, 0, 0))
+        }))
     }
 }
 
@@ -869,24 +732,9 @@ impl Function for StartOfYearFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let dt = match DateTime::from_timestamp(ts, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-
-        let start = chrono::NaiveDate::from_ymd_opt(dt.year(), 1, 1)
-            .unwrap()
-            .and_hms_opt(0, 0, 0)
-            .unwrap()
-            .and_utc();
-
-        Ok(Value::String(
-            start.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
-        ))
+        Ok(utc_date(&args[0]).map_or(Value::Null, |date| {
+            civil_iso(date.first_of_year().at(0, 0, 0, 0))
+        }))
     }
 }
 
@@ -900,27 +748,10 @@ impl Function for IsSameDayFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let ts1 = match parse_date_value(&args[0]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-        let ts2 = match parse_date_value(&args[1]) {
-            Some(t) => t,
-            None => return Ok(Value::Null),
-        };
-
-        let dt1 = match DateTime::from_timestamp(ts1, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-        let dt2 = match DateTime::from_timestamp(ts2, 0) {
-            Some(dt) => dt,
-            None => return Ok(Value::Null),
-        };
-
-        let same_day = dt1.date_naive() == dt2.date_naive();
-
-        Ok(Value::Bool(same_day))
+        Ok(match (utc_date(&args[0]), utc_date(&args[1])) {
+            (Some(lhs), Some(rhs)) => Value::Bool(lhs == rhs),
+            _ => Value::Null,
+        })
     }
 }
 
@@ -934,15 +765,12 @@ impl Function for ParseDatetimeFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
 
-        let input = args[0].as_str().unwrap();
-
-        match dateparser::parse_with_timezone(input, &Utc) {
-            Ok(dt) => {
-                let iso = dt.format("%Y-%m-%dT%H:%M:%SZ").to_string();
-                Ok(Value::String(iso))
-            }
-            Err(_) => Ok(Value::Null),
-        }
+        Ok(
+            structured::parse(args[0].as_str().unwrap(), Timestamp::now())
+                .map_or(Value::Null, |ts| {
+                    Value::String(ts.strftime(ISO_SECONDS).to_string())
+                }),
+        )
     }
 }
 
@@ -958,9 +786,13 @@ impl Function for ParseNaturalDateFn {
 
         let input = args[0].as_str().unwrap();
 
-        match interim::parse_date_string(input, Utc::now(), interim::Dialect::Us) {
+        match interim::parse_date_string(
+            input,
+            Timestamp::now().to_zoned_datetime(TimeZone::UTC),
+            interim::Dialect::Us,
+        ) {
             Ok(dt) => {
-                let iso = dt.format("%Y-%m-%dT%H:%M:%SZ").to_string();
+                let iso = dt.strftime(ISO_SECONDS).to_string();
                 Ok(Value::String(iso))
             }
             Err(_) => Ok(Value::Null),
@@ -971,7 +803,7 @@ impl Function for ParseNaturalDateFn {
 #[cfg(test)]
 mod tests {
     use crate::Runtime;
-    use chrono::Utc;
+    use jiff::Timestamp;
     use serde_json::json;
 
     fn setup_runtime() -> Runtime {
@@ -994,7 +826,7 @@ mod tests {
 
     #[test]
     fn test_start_of_out_of_range_timestamp_is_null_not_panic() {
-        // A timestamp chrono cannot represent must yield null, not abort the
+        // An unrepresentable timestamp must yield null, not abort the
         // process (these used to `from_timestamp(..).unwrap()`).
         let runtime = setup_runtime();
         for f in [
@@ -1040,6 +872,65 @@ mod tests {
             .unwrap();
         let result = expr.search(&json!(null)).unwrap();
         assert_eq!(result.as_str().unwrap(), "1970-01-01T00:00:00");
+    }
+
+    #[test]
+    fn format_date_preserves_utc_strftime_patterns() {
+        let runtime = setup_runtime();
+        let expr = runtime
+            .compile("format_date(`0`, '%c|%+|%Z|%f|%.3f|%%f')")
+            .unwrap();
+        assert_eq!(
+            expr.search(&json!(null)).unwrap(),
+            json!("Thu Jan  1 00:00:00 1970|1970-01-01T00:00:00+00:00|UTC|000000000|.000|%f")
+        );
+    }
+
+    #[test]
+    fn parse_date_custom_pattern_checks_redundant_fields() {
+        let runtime = setup_runtime();
+        let expr = runtime.compile("parse_date(@, '%F %R %a %z')").unwrap();
+        assert_eq!(
+            expr.search(&json!("1970-01-01 00:00 Thu +0500")).unwrap(),
+            json!(0)
+        );
+        assert_eq!(
+            expr.search(&json!("1970-01-01 00:00 Fri +0500")).unwrap(),
+            json!(null)
+        );
+    }
+
+    #[test]
+    fn format_date_outside_supported_years() {
+        let runtime = setup_runtime();
+        let expr = runtime.compile("format_date(@, '%Y-%m-%d')").unwrap();
+        for seconds in [253402300800_i64, -377736739200] {
+            assert_eq!(expr.search(&json!(seconds)).unwrap(), json!(null));
+        }
+    }
+
+    #[test]
+    fn timezone_convert_applies_recurring_dst_after_2099() {
+        let runtime = setup_runtime();
+        let expr = runtime
+            .compile("timezone_convert('2200-07-15T12:00:00', 'UTC', 'America/New_York')")
+            .unwrap();
+        assert_eq!(
+            expr.search(&json!(null)).unwrap(),
+            json!("2200-07-15T08:00:00")
+        );
+    }
+
+    #[test]
+    fn parse_datetime_normalizes_leap_second() {
+        let runtime = setup_runtime();
+        let expr = runtime
+            .compile("parse_datetime('2016-12-31T23:59:60Z')")
+            .unwrap();
+        assert_eq!(
+            expr.search(&json!(null)).unwrap(),
+            json!("2016-12-31T23:59:59Z")
+        );
     }
 
     #[test]
@@ -1311,7 +1202,7 @@ mod tests {
     fn test_relative_time_past() {
         let runtime = setup_runtime();
         // Use a timestamp far in the past (1 year ago)
-        let one_year_ago = Utc::now().timestamp() - 31536000;
+        let one_year_ago = Timestamp::now().as_second() - 31536000;
         let expr_str = format!("relative_time(`{}`)", one_year_ago);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1322,7 +1213,7 @@ mod tests {
     fn test_relative_time_future() {
         let runtime = setup_runtime();
         // Use a timestamp in the future (1 day from now)
-        let one_day_future = Utc::now().timestamp() + 86400;
+        let one_day_future = Timestamp::now().as_second() + 86400;
         let expr_str = format!("relative_time(`{}`)", one_day_future);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1515,7 +1406,7 @@ mod tests {
     fn test_time_ago_with_timestamp() {
         let runtime = setup_runtime();
         // Use a timestamp 1 hour ago
-        let one_hour_ago = Utc::now().timestamp() - 3600;
+        let one_hour_ago = Timestamp::now().as_second() - 3600;
         let expr_str = format!("time_ago(`{}`)", one_hour_ago);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1536,7 +1427,7 @@ mod tests {
     fn test_time_ago_plural() {
         let runtime = setup_runtime();
         // Use a timestamp 2 days ago
-        let two_days_ago = Utc::now().timestamp() - 172800;
+        let two_days_ago = Timestamp::now().as_second() - 172800;
         let expr_str = format!("time_ago(`{}`)", two_days_ago);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1547,7 +1438,7 @@ mod tests {
     fn test_time_ago_singular() {
         let runtime = setup_runtime();
         // Use a timestamp 1 day ago
-        let one_day_ago = Utc::now().timestamp() - 86400;
+        let one_day_ago = Timestamp::now().as_second() - 86400;
         let expr_str = format!("time_ago(`{}`)", one_day_ago);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1558,7 +1449,7 @@ mod tests {
     fn test_time_ago_future() {
         let runtime = setup_runtime();
         // Future dates show "in X"
-        let one_day_future = Utc::now().timestamp() + 86400;
+        let one_day_future = Timestamp::now().as_second() + 86400;
         let expr_str = format!("time_ago(`{}`)", one_day_future);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1634,7 +1525,7 @@ mod tests {
     fn test_duration_since() {
         let runtime = setup_runtime();
         // Use a timestamp 2 days ago
-        let two_days_ago = Utc::now().timestamp() - 172800;
+        let two_days_ago = Timestamp::now().as_second() - 172800;
         let expr_str = format!("duration_since(`{}`)", two_days_ago);
         let expr = runtime.compile(&expr_str).unwrap();
         let result = expr.search(&json!(null)).unwrap();
@@ -1823,6 +1714,21 @@ mod tests {
         let expr = runtime.compile("parse_datetime(@)").unwrap();
         let result = expr.search(&data).unwrap();
         assert!(result.is_null(), "Invalid date should return null");
+    }
+
+    #[test]
+    fn parse_datetime_rejects_invalid_offsets_and_mail_zones() {
+        let runtime = setup_runtime();
+        let expr = runtime.compile("parse_datetime(@)").unwrap();
+        for input in [
+            "2024-01-15 10:15:00 +24:00",
+            "2024-01-15 10:15:00 +05:0",
+            "2024-01-15 10:15:00 +23001",
+            "15 Jan 2024 10:15 XYZ",
+            "Mon, 15 Jan 2024 10:15 -2400",
+        ] {
+            assert_eq!(expr.search(&json!(input)).unwrap(), json!(null), "{input}");
+        }
     }
 
     #[test]

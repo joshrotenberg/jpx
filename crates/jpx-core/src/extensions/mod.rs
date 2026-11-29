@@ -33,6 +33,8 @@ pub mod geo;
 pub mod hash;
 #[cfg(feature = "ext-ids")]
 pub mod ids;
+#[cfg(any(feature = "ext-time", feature = "ext-validation"))]
+mod iso_date;
 #[cfg(feature = "ext-jsonpatch")]
 pub mod jsonpatch;
 #[cfg(feature = "ext-lang")]

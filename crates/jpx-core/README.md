@@ -56,11 +56,11 @@ jpx-core = { version = "0.3", default-features = false, features = ["let-expr", 
 | `ext-text` | text, fuzzy, phonetic, multi-match, discovery | rust-stemmers, stop-words, unicode-normalization, strsim, rphonetic, aho-corasick | 1.3 MB |
 | `ext-lang` | language | whatlang | 260 KB |
 | `ext-regex` | regex | regex | 1.3 MB |
-| `ext-validation` | validation | regex, base64, chrono | 1.4 MB |
+| `ext-validation` | validation | regex, base64, jiff | not measured |
 | `ext-hash` | hash | md-5, sha1, sha2, hmac, crc32fast, hex | 70 KB |
 | `ext-encoding` | encoding, url | base64, hex, urlencoding, url, form_urlencoded | 300 KB |
 | `ext-ids` | uuid, rand, ids | uuid, rand, nanoid, ulid | 70 KB |
-| `ext-time` | datetime | chrono, chrono-tz, interim, dateparser | 2.7 MB |
+| `ext-time` | datetime | jiff (bundled time zones), interim, regex | not measured |
 | `ext-geo` | geo | geoutils, geohash | 50 KB |
 | `ext-semver` | semver | semver | 35 KB |
 | `ext-net` | network | ipnetwork | 20 KB |
