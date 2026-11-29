@@ -87,14 +87,36 @@ cargo install jpx
 git clone https://github.com/joshrotenberg/jpx
 cd jpx/crates/jpx
 cargo install --path .
-
-# Without MCP server support (smaller binary)
-cargo install --path . --no-default-features
 ```
+
+## Agents
+
+jpx is meant to be called by coding agents from the shell. Piping a command's
+output through jpx keeps the JSON document out of the agent's context: only
+the query result comes back.
+
+```bash
+# Install the skills plugin for Claude Code and Codex (jpx stays on PATH)
+jpx --plugin install
+
+# Offline instructions and recipes, tested against this binary
+jpx --skills
+jpx --skills search csv
+
+# Large documents: save once, read the shape, query only what you need
+h=$(gh api 'repos/joshrotenberg/jpx/issues?state=all&per_page=50' | jpx --cache)
+jpx --from "$h" --schema
+jpx --from "$h" '[:3].{number: number, title: title}'
+```
+
+`--schema` prints a JSON Schema merged across every array element, so fields
+that only some elements have still show up. `--cache` saves the input under a
+content handle that `--from` reads back; `jpx --skills large-documents` covers
+the workflow.
 
 ## MCP Server (AI Assistant Integration)
 
-For MCP (Model Context Protocol) support, use the dedicated [`jpx-mcp`](https://crates.io/crates/jpx-mcp) package:
+For MCP clients without a shell, such as Claude Desktop chat, use the dedicated [`jpx-mcp`](https://crates.io/crates/jpx-mcp) package. Agents with a shell should use the CLI and plugin above.
 
 ```bash
 # Install
