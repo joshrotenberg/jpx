@@ -27,7 +27,7 @@ echo '{"name": "world"}' | jpx 'upper(name)'
 
 curl -s https://api.github.com/users/octocat | jpx '{
   login: login,
-  created: format_date(parse_date(created_at), '%B %Y')
+  created: format_date(parse_date(created_at), `"%B %Y"`)
 }'
 # {"login": "octocat", "created": "January 2011"}
 ```
@@ -51,6 +51,31 @@ Use jq when you already know it and the query is straightforward. Use a general
 programming language such as Python for control flow, joins across sources,
 retries, subprocess orchestration, or anything else that makes a query language
 fight the problem.
+
+## Agents
+
+jpx is meant to be called by coding agents from the shell. Piping a command's
+output through jpx keeps the JSON document out of the agent's context: only
+the query result comes back.
+
+```bash
+# Install the skills plugin for Claude Code and Codex (jpx stays on PATH)
+jpx --plugin install
+
+# Offline instructions and recipes, tested against this binary
+jpx --skills
+jpx --skills search csv
+
+# Large documents: save once, read the shape, query only what you need
+h=$(gh api 'repos/joshrotenberg/jpx/issues?state=all&per_page=50' | jpx --cache)
+jpx --from "$h" --schema
+jpx --from "$h" '[:3].{number: number, title: title}'
+```
+
+`--schema` prints a JSON Schema merged across every array element, so fields
+that only some elements have still show up. `--cache` saves the input under a
+content handle that `--from` reads back; `jpx --skills large-documents` covers
+the workflow.
 
 ## Query Libraries
 
@@ -89,7 +114,9 @@ docker run -i --rm ghcr.io/joshrotenberg/jpx-mcp
 
 ## MCP Server
 
-Give Claude (or any MCP client) the ability to query and transform JSON:
+For MCP clients without a shell, such as Claude Desktop chat, `jpx-mcp` gives
+the assistant exact JSON queries over data already in the conversation. Where
+the agent has a shell, prefer the CLI and plugin above.
 
 ```json
 {
@@ -101,7 +128,7 @@ Give Claude (or any MCP client) the ability to query and transform JSON:
 }
 ```
 
-**Tools** (31 total): `evaluate`, `batch_evaluate`, `validate`, `explain`, `functions`, `describe`, `batch_describe`, `search`, `similar`, `format`, `diff`, `patch`, `merge`, `stats`, `paths`, `keys`, plus an ephemeral process-scoped query store. See the [MCP docs](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
+**Tools** (23 total): evaluation (`evaluate`, `evaluate_json`, `batch_evaluate`, `evaluate_file`, `validate`, `explain`), document inspection (`inspect`, `stats`, `paths`, `keys`), function discovery (`search`, `describe`, `functions`, `similar`), and JSON utilities (`format`, `diff`, `patch`, `merge`). See the [MCP docs](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
 
 ## Function Categories
 
