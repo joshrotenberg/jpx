@@ -2318,48 +2318,119 @@ impl Function for InferSchemaFn {
 }
 
 fn infer_schema_recursive(value: &Value) -> Value {
-    match value {
-        Value::Null => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("null".to_string()));
-            Value::Object(schema)
-        }
-        Value::Bool(_) => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("boolean".to_string()));
-            Value::Object(schema)
-        }
-        Value::Number(_) => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("number".to_string()));
-            Value::Object(schema)
-        }
-        Value::String(_) => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("string".to_string()));
-            Value::Object(schema)
-        }
-        Value::Array(arr) => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("array".to_string()));
-            if !arr.is_empty() {
-                let items_schema = infer_schema_recursive(&arr[0]);
-                schema.insert("items".to_string(), items_schema);
-            }
-            Value::Object(schema)
-        }
-        Value::Object(obj) => {
-            let mut schema = Map::new();
-            schema.insert("type".to_string(), Value::String("object".to_string()));
+    let mut shape = Shape::default();
+    shape.add(value);
+    shape.to_schema()
+}
 
+/// The merged shape of every value seen at one position in a document.
+///
+/// Arrays merge all of their elements into one `items` shape, and objects
+/// merge their properties across every instance, so a field that appears only
+/// in a later element is still described.
+#[derive(Default)]
+struct Shape {
+    /// JSON Schema type names seen here.
+    types: std::collections::BTreeSet<&'static str>,
+    /// Number of objects merged into `properties`.
+    objects: usize,
+    /// Properties in first-seen order, with how many objects contained each.
+    properties: Vec<(String, Shape, usize)>,
+    property_index: std::collections::HashMap<String, usize>,
+    /// Merged shape of every array element seen here.
+    items: Option<Box<Shape>>,
+}
+
+impl Shape {
+    fn add(&mut self, value: &Value) {
+        match value {
+            Value::Null => {
+                self.types.insert("null");
+            }
+            Value::Bool(_) => {
+                self.types.insert("boolean");
+            }
+            Value::Number(n) => {
+                self.types.insert(if n.is_i64() || n.is_u64() {
+                    "integer"
+                } else {
+                    "number"
+                });
+            }
+            Value::String(_) => {
+                self.types.insert("string");
+            }
+            Value::Array(arr) => {
+                self.types.insert("array");
+                let items = self.items.get_or_insert_with(Default::default);
+                for element in arr {
+                    items.add(element);
+                }
+            }
+            Value::Object(obj) => {
+                self.types.insert("object");
+                self.objects += 1;
+                for (key, val) in obj {
+                    let index = match self.property_index.get(key) {
+                        Some(&index) => index,
+                        None => {
+                            self.properties.push((key.clone(), Shape::default(), 0));
+                            self.property_index
+                                .insert(key.clone(), self.properties.len() - 1);
+                            self.properties.len() - 1
+                        }
+                    };
+                    let (_, shape, count) = &mut self.properties[index];
+                    shape.add(val);
+                    *count += 1;
+                }
+            }
+        }
+    }
+
+    fn to_schema(&self) -> Value {
+        let mut schema = Map::new();
+        let mut types: Vec<&str> = self.types.iter().copied().collect();
+        // Every integer is a number, so a mix is just "number".
+        if self.types.contains("number") {
+            types.retain(|t| *t != "integer");
+        }
+        match types.as_slice() {
+            [] => {}
+            [single] => {
+                schema.insert("type".to_string(), Value::String(single.to_string()));
+            }
+            many => {
+                schema.insert(
+                    "type".to_string(),
+                    Value::Array(many.iter().map(|t| Value::String(t.to_string())).collect()),
+                );
+            }
+        }
+        if self.types.contains("object") {
             let mut properties = Map::new();
-            for (key, val) in obj.iter() {
-                let prop_schema = infer_schema_recursive(val);
-                properties.insert(key.clone(), prop_schema);
+            let mut required = Vec::new();
+            for (key, shape, count) in &self.properties {
+                properties.insert(key.clone(), shape.to_schema());
+                if *count == self.objects {
+                    required.push(key.clone());
+                }
             }
             schema.insert("properties".to_string(), Value::Object(properties));
-            Value::Object(schema)
+            if !required.is_empty() {
+                required.sort();
+                schema.insert(
+                    "required".to_string(),
+                    Value::Array(required.into_iter().map(Value::String).collect()),
+                );
+            }
         }
+        if let Some(items) = &self.items
+            && !items.types.is_empty()
+        {
+            schema.insert("items".to_string(), items.to_schema());
+        }
+        Value::Object(schema)
     }
 }
 
@@ -3938,29 +4009,116 @@ mod tests {
     // infer_schema tests
     // =========================================================================
 
+    fn infer(data: serde_json::Value) -> serde_json::Value {
+        let runtime = setup_runtime();
+        let expr = runtime.compile("infer_schema(@)").unwrap();
+        expr.search(&data).unwrap()
+    }
+
+    #[test]
+    fn test_infer_schema_scalars() {
+        assert_eq!(infer(json!(null)), json!({"type": "null"}));
+        assert_eq!(infer(json!(true)), json!({"type": "boolean"}));
+        assert_eq!(infer(json!(42)), json!({"type": "integer"}));
+        assert_eq!(infer(json!(-3)), json!({"type": "integer"}));
+        assert_eq!(infer(json!(2.5)), json!({"type": "number"}));
+        assert_eq!(infer(json!("s")), json!({"type": "string"}));
+    }
+
     #[test]
     fn test_infer_schema_object() {
-        let runtime = setup_runtime();
-        let data = json!({"name": "alice", "age": 30});
-        let expr = runtime.compile("infer_schema(@)").unwrap();
-        let result = expr.search(&data).unwrap();
-        let schema = result.as_object().unwrap();
-        assert_eq!(schema.get("type").unwrap().as_str().unwrap(), "object");
-        let props = schema.get("properties").unwrap().as_object().unwrap();
-        assert!(props.contains_key("name"));
-        assert!(props.contains_key("age"));
+        assert_eq!(
+            infer(json!({"name": "alice", "age": 30})),
+            json!({
+                "type": "object",
+                "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
+                "required": ["age", "name"]
+            })
+        );
+        assert_eq!(
+            infer(json!({})),
+            json!({"type": "object", "properties": {}})
+        );
     }
 
     #[test]
     fn test_infer_schema_array() {
-        let runtime = setup_runtime();
-        let data = json!([1, 2, 3]);
-        let expr = runtime.compile("infer_schema(@)").unwrap();
-        let result = expr.search(&data).unwrap();
-        let schema = result.as_object().unwrap();
-        assert_eq!(schema.get("type").unwrap().as_str().unwrap(), "array");
-        let items = schema.get("items").unwrap().as_object().unwrap();
-        assert_eq!(items.get("type").unwrap().as_str().unwrap(), "number");
+        assert_eq!(
+            infer(json!([1, 2, 3])),
+            json!({"type": "array", "items": {"type": "integer"}})
+        );
+        // Every integer is a number, so a mix reports number alone.
+        assert_eq!(
+            infer(json!([1, 2.5])),
+            json!({"type": "array", "items": {"type": "number"}})
+        );
+        assert_eq!(infer(json!([])), json!({"type": "array"}));
+    }
+
+    #[test]
+    fn test_infer_schema_merges_every_element() {
+        let schema = infer(json!([
+            {"a": 1},
+            {"b": "x", "a": null},
+            {"a": 2.5, "c": [1, "s"]}
+        ]));
+        assert_eq!(
+            schema,
+            json!({
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "a": {"type": ["null", "number"]},
+                        "b": {"type": "string"},
+                        "c": {"type": "array", "items": {"type": ["integer", "string"]}}
+                    },
+                    "required": ["a"]
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn test_infer_schema_mixed_and_nested() {
+        // Objects and scalars at one position: properties still describe the objects.
+        assert_eq!(
+            infer(json!([{"a": 1}, "s"])),
+            json!({
+                "type": "array",
+                "items": {
+                    "type": ["object", "string"],
+                    "properties": {"a": {"type": "integer"}},
+                    "required": ["a"]
+                }
+            })
+        );
+        // Nested arrays merge across parents; empty arrays add no element type.
+        assert_eq!(
+            infer(json!([[], [1], [2, null]])),
+            json!({
+                "type": "array",
+                "items": {"type": "array", "items": {"type": ["integer", "null"]}}
+            })
+        );
+        // Nested objects merge, and required is computed per level.
+        assert_eq!(
+            infer(json!([{"u": {"id": 1, "x": true}}, {"u": {"id": 2}}])),
+            json!({
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "u": {
+                            "type": "object",
+                            "properties": {"id": {"type": "integer"}, "x": {"type": "boolean"}},
+                            "required": ["id"]
+                        }
+                    },
+                    "required": ["u"]
+                }
+            })
+        );
     }
 
     // =========================================================================
