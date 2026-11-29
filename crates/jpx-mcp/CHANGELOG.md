@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.6.0...jpx-mcp-v0.7.0) - 2026-11-29
+
+### Changed
+
+- [**breaking**] `format_date` and the other datetime functions return null outside years -9999 through 9999, follow jiff's bundled time zone database (including DST after 2099), parse a leap second as `:59`, and return null for offsets of 24 hours or more, which used to panic ([#359](https://github.com/joshrotenberg/jpx/pull/359))
+- jpx-core, jpx-engine, jpx, and jpx-mcp now share one version, set in the workspace manifest; this release brings them all to 0.7.0
+
+### Other
+
+- move the documentation site from MkDocs to mdbook ([#361](https://github.com/joshrotenberg/jpx/pull/361))
+
 ## [0.6.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.5.3...jpx-mcp-v0.6.0) - 2026-11-29
 
 ### Changed

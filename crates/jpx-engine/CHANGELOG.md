@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.5.0...jpx-engine-v0.7.0) - 2026-11-29
+
+### Changed
+
+- [**breaking**] depend on jpx-core 0.7, whose types jpx-engine re-exports; `format_date` and the other datetime functions return null outside years -9999 through 9999, follow jiff's bundled time zone database (including DST after 2099), parse a leap second as `:59`, and return null for offsets of 24 hours or more, which used to panic ([#359](https://github.com/joshrotenberg/jpx/pull/359))
+- jpx-core, jpx-engine, jpx, and jpx-mcp now share one version, set in the workspace manifest. This release brings them all to 0.7.0, so there is no jpx-engine 0.6.0
+
 ## [0.5.0](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.4.3...jpx-engine-v0.5.0) - 2026-11-29
 
 ### Changed
