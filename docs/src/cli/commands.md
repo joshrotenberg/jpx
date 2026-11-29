@@ -27,6 +27,8 @@ output. Shipped topics:
 | `pipelines` | Filtering, reshaping and counting JSON from commands and files; NDJSON with `--stream` and `-s`; `-R` text input; `-l -r` lines for shell loops; `-x` conditionals; `--per-file`; `json_decode` |
 | `query-libraries` | Creating, validating and running `.jpx` query libraries |
 | `shell-quoting` | Single-quoting expressions, `--arg` and `--argjson` for shell values, string literals and apostrophes, quoted keys, moving long expressions into `.jpx` files |
+| `output-tables` | `-t`, `--csv` and `--tsv`; choosing and ordering columns with `--columns`; table styles; uneven rows and array cells |
+| `debugging-queries` | Why a query returns `[]` or nothing; `--paths --types`, `--stats`, `type()`, `-x`; flattening; parse errors; `--explain` |
 
 The assets are embedded in the binary: a copied binary works offline from an
 empty directory. Skills return before reading stdin, input files, configuration,
@@ -36,11 +38,14 @@ or initializing the query engine. Save a topic's stdout as
 | Option | Skills output |
 |--------|---------------|
 | `--skills [TOPIC]` | Exact Markdown (index when no topic is supplied) |
+| `--skills search <QUERY>` | Topics whose name or description mentions a query word, best match first |
 | `--skills [TOPIC] --json` | Pretty JSON |
 | `--skills [TOPIC] -c` | Compact JSON; also works with `--json` |
 
 JSON contains `content` (the exact Markdown) and either `topics` (an array of
-topic names for the index) or `topic` (the selected name). Only explicit flags
+topic names for the index) or `topic` (the selected name). Search JSON contains
+`query` and `matches`, an array of `{topic, description}`; no match is an empty
+array, not an error. Only explicit flags
 select the format; `JPX_COMPACT` and config defaults do not affect skills output.
 Other query, execution, and output flags conflict with `--skills`; use shell
 redirection to save the output. Unknown topics point back to `--skills`.

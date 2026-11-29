@@ -50,7 +50,7 @@ pub(crate) fn list_queries(query_path: &str, color_mode: &ColorMode) -> Result<(
         std::fs::read_to_string(file_path).map_err(|e| input::file_read_error(file_path, &e))?;
 
     let library = jpx::query_library::QueryLibrary::parse(&content)
-        .with_context(|| format!("Failed to parse query library: {}", file_path))?;
+        .map_err(|e| jpx::query_library::library_parse_error(file_path, e))?;
 
     let use_color = crate::util::should_colorize(color_mode, crate::util::stdout_is_terminal());
 
@@ -123,7 +123,7 @@ pub(crate) fn check_queries(
         std::fs::read_to_string(file_path).map_err(|e| input::file_read_error(file_path, &e))?;
 
     let library = jpx::query_library::QueryLibrary::parse(&content)
-        .with_context(|| format!("Failed to parse query library: {}", file_path))?;
+        .map_err(|e| jpx::query_library::library_parse_error(file_path, e))?;
 
     let use_color = crate::util::should_colorize(color_mode, crate::util::stdout_is_terminal());
 

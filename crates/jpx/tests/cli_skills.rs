@@ -27,6 +27,14 @@ const TOPICS: &[(&str, &str)] = &[
         "shell-quoting",
         include_str!("../skills/jpx-shell-quoting/SKILL.md"),
     ),
+    (
+        "output-tables",
+        include_str!("../skills/jpx-output-tables/SKILL.md"),
+    ),
+    (
+        "debugging-queries",
+        include_str!("../skills/jpx-debugging-queries/SKILL.md"),
+    ),
 ];
 
 fn topic_names() -> Vec<&'static str> {
@@ -468,7 +476,7 @@ fn skills_reject_execution_inputs_and_unsupported_formats() {
 
 #[test]
 fn unknown_topics_and_json_without_skills_fail_with_guidance() {
-    for topic in ["missing", "search", "../query-libraries", "Query-Libraries"] {
+    for topic in ["missing", "../query-libraries", "Query-Libraries"] {
         jpx()
             .args(["--skills", topic])
             .assert()
@@ -488,6 +496,93 @@ fn unknown_topics_and_json_without_skills_fail_with_guidance() {
                 "ordinary queries already output JSON by default",
             )),
         );
+}
+
+#[test]
+fn search_ranks_topics_by_matching_words() {
+    jpx()
+        .args(["--skills", "search", "csv spreadsheet"])
+        .assert()
+        .success()
+        .stderr("")
+        .stdout(predicate::str::starts_with("- `output-tables`: Print JSON"))
+        .stdout(predicate::str::ends_with(
+            "\nRead one with `jpx --skills <topic>`.\n",
+        ));
+
+    // Short words are ignored; every listed topic mentions a query word.
+    let output = jpx()
+        .args([
+            "--skills",
+            "search",
+            "why is my query returning nothing",
+            "-c",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let document: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(document["query"], "why is my query returning nothing");
+    let matches = document["matches"].as_array().unwrap();
+    assert_eq!(matches[0]["topic"], "debugging-queries");
+    for m in matches {
+        let topic = m["topic"].as_str().unwrap();
+        let (_, content) = TOPICS.iter().find(|(name, _)| *name == topic).unwrap();
+        assert!(content.contains(&format!(
+            "description: {}",
+            m["description"].as_str().unwrap()
+        )));
+    }
+
+    // No match is an empty result, not an error.
+    jpx()
+        .args(["--skills", "search", "zzzz", "--json"])
+        .assert()
+        .success()
+        .stdout("{\n  \"query\": \"zzzz\",\n  \"matches\": []\n}\n");
+    jpx()
+        .args(["--skills", "search", "zzzz"])
+        .assert()
+        .success()
+        .stdout(predicate::str::starts_with(
+            "No skills topics match 'zzzz'.",
+        ));
+
+    jpx()
+        .args(["--skills", "search"])
+        .assert()
+        .failure()
+        .stdout("")
+        .stderr(predicate::str::contains("Use --skills search <query>"));
+    jpx()
+        .args(["--skills", "pipelines", "extra"])
+        .assert()
+        .failure()
+        .code(2)
+        .stderr(predicate::str::contains(
+            "cannot be used with '--skills pipelines'",
+        ));
+}
+
+#[test]
+fn library_parse_errors_point_to_the_query_libraries_topic() {
+    let directory = tempfile::tempdir().unwrap();
+    let library = directory.path().join("broken.jpx");
+    fs::write(&library, "users[].name\n").unwrap();
+    let library = library.to_str().unwrap();
+    for args in [
+        vec!["-Q", library, "--check"],
+        vec!["-Q", library, "--list-queries"],
+        vec!["-Q", library, "-n"],
+    ] {
+        jpx().args(&args).assert().failure().stderr(
+            predicate::str::contains("Failed to parse query library")
+                .and(predicate::str::contains("-- :name <query-name>"))
+                .and(predicate::str::ends_with(
+                    "See: jpx --skills query-libraries\n",
+                )),
+        );
+    }
 }
 
 #[test]

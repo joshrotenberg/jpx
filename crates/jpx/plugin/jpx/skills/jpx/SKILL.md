@@ -29,6 +29,8 @@ non-trivial expressions:
 
 - `jpx --skills`: conventions and the topic list.
 - `jpx --skills pipelines`: commands, files, NDJSON, shell loops.
+- `jpx --skills debugging-queries`: a query returns `[]` or nothing.
+- `jpx --skills search <words>`: find the topic for a task.
 - `jpx --search <keyword>` and `jpx --describe <function>`: find extension
   functions.
 

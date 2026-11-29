@@ -8,6 +8,14 @@ use anyhow::{Context, Result, anyhow};
 // Re-export core types for convenience
 pub use jpx_engine::query_library::{NamedQuery, ParseError, QueryLibrary, is_query_library};
 
+/// Error for a `.jpx` file that is not a valid query library. It names the
+/// file and points at the embedded topic that documents the format.
+pub fn library_parse_error(file_path: &str, error: impl std::fmt::Display) -> anyhow::Error {
+    anyhow!(
+        "Failed to parse query library: {file_path}: {error}\nSee: jpx --skills query-libraries"
+    )
+}
+
 /// Parse a query file path that may contain a colon-separated query name.
 ///
 /// Examples:
@@ -67,9 +75,8 @@ pub fn load_query_expression(
     let is_library = file_path.ends_with(".jpx") || is_query_library(&content);
 
     if is_library {
-        let library = QueryLibrary::parse(&content)
-            .map_err(|e| anyhow!("{}", e))
-            .with_context(|| format!("Failed to parse query library: {}", file_path))?;
+        let library =
+            QueryLibrary::parse(&content).map_err(|e| library_parse_error(file_path, e))?;
 
         if list_mode {
             return Ok(LoadResult::List(library));
