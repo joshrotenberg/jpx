@@ -99,7 +99,7 @@ jpx -Q queries.jpx --list-queries
 jpx -Q queries.jpx --check
 ```
 
-See [Query Files](https://joshrotenberg.github.io/jpx/cli/query-files/) for the
+See [Query Files](https://joshrotenberg.github.io/jpx/cli/query-files.html) for the
 complete format and usage guide.
 
 ## Docker
@@ -128,7 +128,7 @@ the agent has a shell, prefer the CLI and plugin above.
 }
 ```
 
-**Tools** (23 total): evaluation (`evaluate`, `evaluate_json`, `batch_evaluate`, `evaluate_file`, `validate`, `explain`), document inspection (`inspect`, `stats`, `paths`, `keys`), function discovery (`search`, `describe`, `functions`, `similar`), and JSON utilities (`format`, `diff`, `patch`, `merge`). See the [MCP docs](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
+**Tools** (23 total): evaluation (`evaluate`, `evaluate_json`, `batch_evaluate`, `evaluate_file`, `validate`, `explain`), document inspection (`inspect`, `stats`, `paths`, `keys`), function discovery (`search`, `describe`, `functions`, `similar`), and JSON utilities (`format`, `diff`, `patch`, `merge`). See the [MCP docs](https://joshrotenberg.github.io/jpx/mcp/overview.html) for the full list.
 
 ## Function Categories
 

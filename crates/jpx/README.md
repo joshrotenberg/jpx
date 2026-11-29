@@ -38,7 +38,7 @@ jq '.name | ascii_upcase'               jpx 'upper(name)'
 
 **Choose jq** for: streaming large files, custom function definitions, complex recursive transformations.
 
-**[Full comparison →](https://joshrotenberg.github.io/jpx/cli/why-jpx/)**
+**[Full comparison →](https://joshrotenberg.github.io/jpx/cli/why-jpx.html)**
 
 ## Quick Start (Docker)
 
@@ -126,7 +126,7 @@ cargo install jpx-mcp
 docker run -i --rm ghcr.io/joshrotenberg/jpx-mcp
 ```
 
-See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview/) for setup instructions with Claude Desktop.
+See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview.html) for setup instructions with Claude Desktop.
 
 ## Usage
 
