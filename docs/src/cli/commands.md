@@ -44,8 +44,41 @@ select the format; `JPX_COMPACT` and config defaults do not affect skills output
 Other query, execution, and output flags conflict with `--skills`; use shell
 redirection to save the output. Unknown topics point back to `--skills`.
 
-`--json` is supported only with `--skills`. For ordinary queries, omit `--json`:
-JSON is already the default, and `-c` retains its usual compact-output behavior.
+`--json` is supported only with `--skills` and `--plugin`. For ordinary queries,
+omit `--json`: JSON is already the default, and `-c` retains its usual
+compact-output behavior.
+
+### Agent Plugin
+
+`jpx --plugin` installs a skills-only plugin for Claude Code and Codex. Its one
+skill tells an agent when to use jpx and points it at `jpx --skills`. No MCP
+server is started, and `jpx` must stay on PATH.
+
+```bash
+jpx --plugin install --dry-run   # show files and host commands, change nothing
+jpx --plugin install             # both hosts; a host whose CLI is missing is skipped
+jpx --plugin status
+jpx --plugin uninstall
+```
+
+`install` writes the package and a local marketplace named `jpx-local` to
+`$XDG_DATA_HOME/jpx` (default `~/.local/share/jpx`), then registers it with
+`claude plugin ...` and `codex plugin ...`, run without a shell. Running it
+again from a newer binary refreshes the package and the host copies. The
+plugin version is the binary's version. `uninstall` removes the registrations
+and the managed files. jpx refuses a non-empty directory it did not create and
+a `jpx-local` marketplace registered at another path.
+
+| Option | Description |
+|--------|-------------|
+| `--plugin <install\|uninstall\|status>` | Action |
+| `--host <both\|claude\|codex>` | Hosts to manage (default `both`); a host named explicitly must be installed |
+| `--dry-run` | Plan `install` or `uninstall` without writing files or running host commands |
+| `--install-dir <DIR>` | Package directory |
+| `--claude-bin <PATH>`, `--codex-bin <PATH>` | Host executables, for a nonstandard installation |
+| `--json`, `-c` | Report as pretty or compact JSON |
+
+Reload plugins or start a new host session after installing.
 
 ### Input/Output
 

@@ -193,16 +193,93 @@ impl TableStyle {
 ///
 /// A command-line tool for querying JSON data using JMESPath expressions
 /// with 470+ additional functions beyond the standard specification.
+/// Query, input, and output flags that cannot be combined with `--skills` or
+/// `--plugin`, which do no query work.
+const AGENT_EXCLUSIVE: [&str; 55] = [
+    "expressions",
+    "positional_expressions",
+    "query_file",
+    "query_name",
+    "list_queries",
+    "check_queries",
+    "arg",
+    "argjson",
+    "file",
+    "per_file",
+    "raw",
+    "join_output",
+    "indent",
+    "tab",
+    "sort_keys",
+    "yaml",
+    "toml_output",
+    "csv_output",
+    "tsv_output",
+    "lines_output",
+    "table",
+    "columns",
+    "table_style",
+    "null_input",
+    "slurp",
+    "raw_input",
+    "stream",
+    "unbuffered",
+    "color",
+    "output",
+    "exit_status",
+    "quiet",
+    "verbose",
+    "strict",
+    "completions",
+    "list_functions",
+    "cheatsheet",
+    "list_category",
+    "describe",
+    "search",
+    "similar",
+    "diff",
+    "patch",
+    "merge",
+    "explain",
+    "debug",
+    "repl",
+    "no_history",
+    "demo",
+    "stats",
+    "paths",
+    "types",
+    "values",
+    "bench",
+    "warmup",
+];
+
+/// `--plugin` actions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum PluginAction {
+    Install,
+    Uninstall,
+    Status,
+}
+
+/// Hosts managed by `--plugin`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Default)]
+pub(crate) enum PluginHost {
+    #[default]
+    Both,
+    Claude,
+    Codex,
+}
+
 #[derive(Parser, Debug)]
 #[command(name = "jpx")]
 #[command(version, about, long_about = None)]
 #[command(styles = STYLES)]
 #[command(disable_help_flag = true)]
 #[command(
-    after_help = "Use --help for examples and detailed documentation\nAgents: jpx --skills for offline instructions; jpx --skills <topic> for an installable SKILL.md"
+    after_help = "Use --help for examples and detailed documentation\nAgents: jpx --skills for offline instructions; jpx --skills <topic> for an installable SKILL.md;\n        jpx --plugin install to add the jpx plugin to Claude Code and Codex"
 )]
 #[command(after_long_help = concat!(
-    "Agents: jpx --skills for offline instructions; jpx --skills <topic> for an installable SKILL.md\n\n",
+    "Agents: jpx --skills for offline instructions; jpx --skills <topic> for an installable SKILL.md;\n        jpx --plugin install to add the jpx plugin to Claude Code and Codex\n\n",
     "GETTING STARTED:\n",
     "  JMESPath basics (work everywhere):\n",
     "    .field          Access object field       {\"name\": \"jo\"} | jpx 'name' -> \"jo\"\n",
@@ -276,17 +353,7 @@ pub(crate) struct Args {
         value_name = "TOPIC",
         num_args = 0..=1,
         default_missing_value = "",
-        conflicts_with_all = [
-            "expressions", "positional_expressions", "query_file", "query_name",
-            "list_queries", "check_queries", "arg", "argjson", "file", "per_file",
-            "raw", "join_output", "indent", "tab", "sort_keys", "yaml", "toml_output",
-            "csv_output", "tsv_output", "lines_output", "table", "columns", "table_style",
-            "null_input", "slurp", "raw_input", "stream", "unbuffered", "color", "output",
-            "exit_status", "quiet", "verbose", "strict", "completions", "list_functions",
-            "cheatsheet", "list_category", "describe", "search", "similar", "diff", "patch",
-            "merge", "explain", "debug", "repl", "no_history", "demo", "stats", "paths",
-            "types", "values", "bench", "warmup"
-        ],
+        conflicts_with_all = AGENT_EXCLUSIVE,
         help = "Read offline agent instructions (index or topic)",
         long_help = "Print the embedded index, or a complete SKILL.md for a topic\n\
             (pipelines, query-libraries).\n\
@@ -300,11 +367,70 @@ pub(crate) struct Args {
     /// Pretty JSON for embedded skills only
     #[arg(
         long,
-        help = "Pretty JSON for --skills (use -c for compact JSON)",
-        long_help = "Output --skills as pretty JSON, or compact JSON if -c is also set.\n\
-            Without --skills, remove --json: ordinary queries already output JSON by default."
+        help = "Pretty JSON for --skills or --plugin (use -c for compact JSON)",
+        long_help = "Output --skills or --plugin as pretty JSON, or compact JSON if -c is also set.\n\
+            Otherwise remove --json: ordinary queries already output JSON by default."
     )]
     pub(crate) json: bool,
+
+    /// Install, remove, or inspect the jpx agent plugin
+    #[arg(
+        long,
+        value_enum,
+        value_name = "ACTION",
+        conflicts_with_all = AGENT_EXCLUSIVE,
+        conflicts_with = "skills",
+        help = "Install, uninstall, or check the jpx plugin for Claude Code and Codex",
+        long_help = "Manage the jpx agent plugin: a routing skill that points agents at --skills.\n\
+            install    Write the package and a local marketplace (jpx-local), then register\n\
+                       them with each host's CLI. Re-run from a new binary to refresh it.\n\
+            uninstall  Remove the host registrations and the managed files.\n\
+            status     Show the installed package version and each host's registration.\n\
+            Package directory: $XDG_DATA_HOME/jpx, or ~/.local/share/jpx.\n\
+            Use --json for a JSON report (-c for compact). jpx must stay on PATH."
+    )]
+    #[cfg_attr(feature = "parquet", arg(conflicts_with = "parquet_output"))]
+    pub(crate) plugin: Option<PluginAction>,
+
+    /// Hosts for --plugin
+    #[arg(long, value_enum, default_value_t = PluginHost::Both, requires = "plugin",
+        help = "Hosts for --plugin; with both, hosts whose CLI is missing are skipped")]
+    pub(crate) host: PluginHost,
+
+    /// Preview --plugin without writing files or running host commands
+    #[arg(
+        long,
+        requires = "plugin",
+        help = "Preview --plugin install/uninstall without writing files or running hosts"
+    )]
+    pub(crate) dry_run: bool,
+
+    /// Package directory for --plugin
+    #[arg(
+        long,
+        value_name = "DIR",
+        requires = "plugin",
+        help = "Package directory for --plugin (default: $XDG_DATA_HOME/jpx or ~/.local/share/jpx)"
+    )]
+    pub(crate) install_dir: Option<std::path::PathBuf>,
+
+    /// Claude Code executable for --plugin
+    #[arg(
+        long,
+        value_name = "PATH",
+        requires = "plugin",
+        help = "Claude Code executable for --plugin (default: claude on PATH)"
+    )]
+    pub(crate) claude_bin: Option<std::path::PathBuf>,
+
+    /// Codex executable for --plugin
+    #[arg(
+        long,
+        value_name = "PATH",
+        requires = "plugin",
+        help = "Codex executable for --plugin (default: codex on PATH)"
+    )]
+    pub(crate) codex_bin: Option<std::path::PathBuf>,
 
     /// JMESPath expression(s) to evaluate
     #[arg(

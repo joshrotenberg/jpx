@@ -10,6 +10,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 const INDEX: &str = include_str!("../skills/index.md");
+/// The routing skill shipped in the agent plugin.
+#[cfg(unix)]
+const PLUGIN_SKILL: &str = include_str!("../plugin/jpx/skills/jpx/SKILL.md");
 /// Shipped topics in index order, matching `src/skills.rs`.
 const TOPICS: &[(&str, &str)] = &[
     (
@@ -633,33 +636,7 @@ fn every_embedded_shell_example_prints_its_documented_output() {
     .unwrap();
     assert!(shell_examples(INDEX).is_empty());
     for (topic, markdown) in TOPICS {
-        let examples = shell_examples(markdown);
-        assert!(!examples.is_empty(), "{topic} has no runnable example");
-        // A topic's examples run in order in one directory, as documented.
-        let directory = tempfile::tempdir().unwrap();
-        let config = directory.path().join("config.toml");
-        fs::write(&config, "").unwrap();
-        for example in &examples {
-            let output = Command::new("/bin/sh")
-                .env_clear()
-                .env("PATH", &path)
-                .env("JPX_CONFIG", &config)
-                .env("NO_COLOR", "1")
-                .current_dir(directory.path())
-                .args(["-eu", "-c", &example.script])
-                .timeout(Duration::from_secs(10))
-                .assert()
-                .success()
-                .stderr("")
-                .get_output()
-                .clone();
-            assert_eq!(
-                String::from_utf8(output.stdout).unwrap(),
-                example.stdout,
-                "{topic} example printed unexpected output:\n{}",
-                example.script
-            );
-        }
+        let directory = run_examples(topic, markdown, &path);
         // Every topic documents saving itself; the copy must be exact.
         assert_eq!(
             fs::read_to_string(
@@ -671,6 +648,41 @@ fn every_embedded_shell_example_prints_its_documented_output() {
             *markdown
         );
     }
+    // The plugin's routing skill is held to the same standard.
+    run_examples("plugin skill", PLUGIN_SKILL, &path);
+}
+
+/// Run a document's examples in order in one fresh directory, as documented,
+/// and return that directory.
+#[cfg(unix)]
+fn run_examples(name: &str, markdown: &str, path: &std::ffi::OsStr) -> tempfile::TempDir {
+    let examples = shell_examples(markdown);
+    assert!(!examples.is_empty(), "{name} has no runnable example");
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join("config.toml");
+    fs::write(&config, "").unwrap();
+    for example in &examples {
+        let output = Command::new("/bin/sh")
+            .env_clear()
+            .env("PATH", path)
+            .env("JPX_CONFIG", &config)
+            .env("NO_COLOR", "1")
+            .current_dir(directory.path())
+            .args(["-eu", "-c", &example.script])
+            .timeout(Duration::from_secs(10))
+            .assert()
+            .success()
+            .stderr("")
+            .get_output()
+            .clone();
+        assert_eq!(
+            String::from_utf8(output.stdout).unwrap(),
+            example.stdout,
+            "{name} example printed unexpected output:\n{}",
+            example.script
+        );
+    }
+    directory
 }
 
 #[test]

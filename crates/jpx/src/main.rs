@@ -5,6 +5,7 @@ mod explain;
 mod input;
 mod ops;
 mod output;
+mod plugin;
 mod repl;
 mod skills;
 mod stats;
@@ -63,9 +64,21 @@ fn run() -> Result<i32> {
         skills::print(topic, args.json, args.compact)?;
         return Ok(0);
     }
+    if let Some(action) = args.plugin {
+        return plugin::run(plugin::Options {
+            action,
+            host: args.host,
+            dry_run: args.dry_run,
+            install_dir: args.install_dir.clone(),
+            claude_bin: args.claude_bin.clone(),
+            codex_bin: args.codex_bin.clone(),
+            json: args.json,
+            compact: args.compact,
+        });
+    }
     if args.json {
         anyhow::bail!(
-            "--json is only supported with --skills.\n\
+            "--json is only supported with --skills or --plugin.\n\
              Add --skills to read agent instructions, or remove --json: ordinary queries already output JSON by default (use -c for compact JSON)."
         );
     }
