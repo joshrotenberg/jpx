@@ -270,22 +270,7 @@ impl Function for IsIsoDateFn {
 
         let s = args[0].as_str().unwrap();
 
-        // Try parsing as RFC3339 (subset of ISO 8601)
-        if chrono::DateTime::parse_from_rfc3339(s).is_ok() {
-            return Ok(Value::Bool(true));
-        }
-
-        // Try parsing as date only (YYYY-MM-DD)
-        if chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok() {
-            return Ok(Value::Bool(true));
-        }
-
-        // Try parsing as datetime without timezone
-        if chrono::NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S").is_ok() {
-            return Ok(Value::Bool(true));
-        }
-
-        Ok(Value::Bool(false))
+        Ok(Value::Bool(super::iso_date::is_valid(s)))
     }
 }
 

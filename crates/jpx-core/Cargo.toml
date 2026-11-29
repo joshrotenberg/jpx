@@ -34,10 +34,8 @@ uuid = { version = "1", features = ["v4"], optional = true }
 hex = { version = "0.4", optional = true }
 # Preserve unbiased integer/index sampling from rand 0.8.
 rand = { version = "0.10", features = ["unbiased"], optional = true }
-chrono = { version = "0.4", optional = true }
-chrono-tz = { version = "0.10", optional = true }
-interim = { version = "0.2", features = ["chrono_0_4"], optional = true }
-dateparser = { version = "0.3", optional = true }
+jiff = { version = "1", default-features = false, features = ["std"], optional = true }
+interim = { version = "0.2", features = ["jiff_1"], optional = true }
 strsim = { version = "0.11", optional = true }
 rphonetic = { version = "4.0", optional = true }
 geoutils = { version = "0.5", optional = true }
@@ -109,7 +107,7 @@ ext-lang = ["dep:whatlang"]
 # regex
 ext-regex = ["dep:regex"]
 # validation
-ext-validation = ["dep:regex", "dep:base64", "dep:chrono"]
+ext-validation = ["dep:regex", "dep:base64", "dep:jiff"]
 # hash
 ext-hash = ["dep:md-5", "dep:sha1", "dep:sha2", "dep:hmac", "dep:crc32fast", "dep:hex"]
 # encoding, url
@@ -117,7 +115,7 @@ ext-encoding = ["dep:base64", "dep:hex", "dep:urlencoding", "dep:url", "dep:form
 # uuid, rand, ids
 ext-ids = ["dep:uuid", "dep:rand", "dep:nanoid", "dep:ulid"]
 # datetime
-ext-time = ["dep:chrono", "dep:chrono-tz", "dep:interim", "dep:dateparser"]
+ext-time = ["dep:jiff", "jiff/tzdb-bundle-always", "dep:interim", "dep:regex"]
 # geo
 ext-geo = ["dep:geoutils", "dep:geohash"]
 # semver
