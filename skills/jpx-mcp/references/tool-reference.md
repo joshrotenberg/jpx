@@ -1,6 +1,6 @@
 # jpx MCP Tool Reference
 
-Complete parameter reference for all 34 tools.
+Complete parameter reference for all 23 tools.
 
 ## Evaluation Tools
 
@@ -154,70 +154,7 @@ Returns JSON text (no `structuredContent`):
 - `limits` (object): the applied `max_depth`, `max_paths`, `array_sample`, `max_bytes`
 - `paths` (array): records of `pointer` (RFC 6901 JSON Pointer, `""` is the root), `type` (object, array, string, number, boolean, null), `depth`, and for non-scalar nodes `length`. `truncated` is `depth` or `array_sample` when that node's children were skipped.
 
-## Query Store Tools
-
-### define_query
-Store a named query in ephemeral process memory. The store is shared across clients and cleared on restart.
-- `name` (string, required): Unique query name
-- `expression` (string, required): JMESPath expression
-- `description` (string, optional): What the query does
-
-Expression is validated before storing. Overwrites existing query with same name.
-
-### get_query
-Retrieve a stored query.
-- `name` (string, required): Query name
-
-### delete_query
-Delete a stored query.
-- `name` (string, required): Query name
-
-### list_queries
-List all stored queries. No parameters.
-
-### run_query
-Execute a stored query against input.
-- `name` (string, required): Query name
-- `input` (string, required): JSON input as string
-
-## Discovery Tools
-
-### register_tools
-Register an MCP server's tools for cross-server discovery.
-
-**Full spec format:**
-- `spec` (object): Complete DiscoverySpec with `server`, `tools`, `categories`
-- `replace` (boolean, optional, default true): Replace existing registration
-
-**Simplified format:**
-- `server_name` (string): Server name
-- `version` (string, optional): Server version
-- `tools` (array): List of `{name, description, tags}`
-- `replace` (boolean, optional, default true)
-
-### query_tools
-Search across all registered tools.
-- `query` (string, required): Search query
-- `top_k` (number, optional, default 10): Max results
-
-### similar_tools
-Find tools similar to a specified tool.
-- `tool_id` (string, required): Tool ID in "server:tool_name" format
-- `top_k` (number, optional, default 5): Max results
-
-### unregister_discovery
-Remove a server from the discovery index.
-- `server_name` (string, required): Server name to remove
-
-### list_discovery_servers
-List all registered servers. No parameters.
-
-### list_discovery_categories
-List tool categories from registered servers. No parameters.
-
 ## Engine Info
 
 ### engine_info
-Get engine information.
-- `include_schema` (boolean, optional, default false): Include discovery JSON schema
-- `include_index_stats` (boolean, optional, default false): Include BM25 index statistics
+Get engine version, strict mode, function count, and filesystem policy. Takes no arguments.

@@ -1,20 +1,13 @@
 # Available Tools
 
-The jpx MCP server provides **34 tools** organized into seven categories.
+The jpx MCP server provides **23 tools**. It is meant for hosts without a shell; see [MCP or the CLI?](./overview.md#mcp-or-the-cli).
 
 ## Server Info
 
 ### engine_info
 
 Get information about the jpx engine including version, mode, function count,
-effective filesystem policy, and ephemeral process state.
-
-```json
-{
-  "include_schema": false,
-  "include_index_stats": false
-}
-```
+and effective filesystem policy. Takes no arguments.
 
 Returns:
 ```json
@@ -32,8 +25,6 @@ Returns:
   }
 }
 ```
-
-Set `include_schema` to get the discovery registration JSON schema, or `include_index_stats` for discovery index statistics.
 
 ## Function Discovery
 
@@ -383,141 +374,3 @@ Apply RFC 7396 JSON Merge Patch.
 ```
 
 Returns: `{"a": 1, "c": 3}` (null removes keys)
-
-## Query Store
-
-Named queries for iterative development. They live in memory for the server process, are shared by every connected client, and disappear when the process exits.
-
-### define_query
-
-Store a named JMESPath query for reuse. The query is validated before storing.
-
-```json
-{
-  "name": "active_users",
-  "expression": "users[?status == 'active'].name",
-  "description": "Get names of active users"
-}
-```
-
-### get_query
-
-Retrieve a stored query by name.
-
-```json
-{
-  "name": "active_users"
-}
-```
-
-### run_query
-
-Execute a stored query by name against JSON input.
-
-```json
-{
-  "name": "active_users",
-  "input": "{\"users\": [{\"name\": \"Alice\", \"status\": \"active\"}, {\"name\": \"Bob\", \"status\": \"inactive\"}]}"
-}
-```
-
-### list_queries
-
-List all named queries stored in this server process.
-
-```json
-{}
-```
-
-### delete_query
-
-Delete a stored query by name.
-
-```json
-{
-  "name": "active_users"
-}
-```
-
-## Multi-Server Discovery
-
-Tools for semantic search across multiple MCP servers. See [Multi-Server Discovery](./discovery.md) for full documentation.
-
-### register_tools
-
-Register an MCP server's tools for BM25 indexing. Accepts either a full discovery spec (via `spec`) or a simplified format (via `server_name` + `tools`).
-
-Full spec:
-
-```json
-{
-  "spec": {
-    "server": {"name": "myserver", "version": "1.0.0"},
-    "tools": [
-      {"name": "tool_one", "description": "Does something useful", "category": "utils"}
-    ]
-  }
-}
-```
-
-Simplified:
-
-```json
-{
-  "server_name": "myserver",
-  "tools": [
-    {"name": "backup_db", "description": "Backup the database", "tags": ["database", "backup"]},
-    {"name": "restore_db", "description": "Restore from backup", "tags": ["database", "restore"]}
-  ]
-}
-```
-
-### query_tools
-
-Semantic search across all registered tools using BM25.
-
-```json
-{
-  "query": "backup database",
-  "top_k": 5
-}
-```
-
-Returns ranked results with BM25 scores.
-
-### similar_tools
-
-Find tools related to a specific tool.
-
-```json
-{
-  "tool_id": "myserver:tool_one",
-  "top_k": 5
-}
-```
-
-### unregister_discovery
-
-Remove a server from the registry.
-
-```json
-{
-  "server_name": "myserver"
-}
-```
-
-### list_discovery_servers
-
-List all registered servers with tool counts.
-
-```json
-{}
-```
-
-### list_discovery_categories
-
-List tool categories across all registered servers.
-
-```json
-{}
-```

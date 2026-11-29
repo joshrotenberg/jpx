@@ -11,7 +11,7 @@ This project includes [Agent Skills](https://agentskills.io/) in the `skills/` d
 | [`jmespath-query`](skills/jmespath-query/SKILL.md) | Writing JMESPath expressions (syntax, patterns, built-in functions) |
 | [`jpx-functions`](skills/jpx-functions/SKILL.md) | Using the 470+ extension functions (signatures, categories, examples) |
 | [`jpx-cli`](skills/jpx-cli/SKILL.md) | Using the jpx CLI (output formats, streaming, pipelines, REPL) |
-| [`jpx-mcp`](skills/jpx-mcp/SKILL.md) | Using the jpx MCP server (34 tools, discovery, query store) |
+| [`jpx-mcp`](skills/jpx-mcp/SKILL.md) | Using the jpx MCP server (23 tools, for hosts without a shell) |
 
 Each skill has a SKILL.md overview and a `references/` directory with detailed docs loaded on demand.
 
@@ -29,7 +29,7 @@ Written in Rust (edition 2024, rust-version 1.95), dual-licensed MIT/Apache-2.0.
 | `jpx` | `crates/jpx/` | CLI with REPL, streaming, multiple output formats (JSON, YAML, CSV, TSV, table) |
 | `jpx-core` | `crates/jpx-core/` | From-scratch JMESPath parser and interpreter, 490+ functions across 33 categories |
 | `jpx-engine` | `crates/jpx-engine/` | Query engine, introspection, BM25 discovery index, config |
-| `jpx-mcp` | `crates/jpx-mcp/` | MCP server (34 tools) built on `tower-mcp` |
+| `jpx-mcp` | `crates/jpx-mcp/` | MCP server (23 tools) built on `tower-mcp` |
 | `python` | `python/` | Python bindings via PyO3 (`jpx` on PyPI) |
 
 ## Error messages are a contract
@@ -207,7 +207,7 @@ Always use `describe` to check a function's exact signature before using it.
 
 ## MCP server tools
 
-The MCP server exposes 34 tools. Key patterns:
+The MCP server exposes 23 tools for hosts without a shell. Where a shell is available, use the jpx CLI so the document does not pass through the conversation. Key patterns:
 
 - **`evaluate`** / **`evaluate_file`**: run a JMESPath expression against JSON text or a file
 - **`batch_evaluate`**: run multiple expressions against the same JSON text
@@ -215,7 +215,6 @@ The MCP server exposes 34 tools. Key patterns:
 - **`validate`** — check expression syntax without executing
 - **`explain`** — break down an expression into steps
 - **`stats`** / **`paths`** / **`keys`** / **`inspect`**: analyze JSON structure before querying; `inspect` bounds traversal and output
-- **`define_query`** / **`run_query`** / **`list_queries`** — ephemeral, process-scoped named query store shared by connected clients
 - **`diff`** / **`patch`** / **`merge`** — JSON Patch (RFC 6902) and Merge Patch (RFC 7396)
 
 ### Native JSON evaluation
@@ -235,7 +234,6 @@ The MCP server exposes 34 tools. Key patterns:
 1. Use `stats` to understand the shape (type, size, depth, field frequency)
 2. Use `inspect` for a bounded preview, or `paths`/`keys` to see available fields
 3. Use `evaluate` to run exploratory queries
-4. Use `define_query` to save useful expressions for reuse
 
 ## Query files (.jpx)
 
