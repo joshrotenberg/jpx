@@ -3496,12 +3496,13 @@ features = ["core"]
 [[functions]]
 name = "infer_schema"
 category = "object"
-description = "Infer a JSON Schema-like type description from a value"
+description = "Infer a JSON Schema from a value, merging every array element"
 signature = "any -> object"
 examples = [
-    { code = "infer_schema(`42`) -> {type: \"number\"}", description = "Number type" },
-    { code = "infer_schema({name: \"alice\", age: 30}) -> {type: \"object\", properties: {name: {type: \"string\"}, age: {type: \"number\"}}}", description = "Object schema" },
-    { code = "infer_schema([1, 2, 3]) -> {type: \"array\", items: {type: \"number\"}}", description = "Array schema" },
+    { code = "infer_schema(`42`) -> {type: \"integer\"}", description = "Integer type" },
+    { code = "infer_schema({name: \"alice\", age: 30}) -> {type: \"object\", properties: {name: {type: \"string\"}, age: {type: \"integer\"}}, required: [\"age\", \"name\"]}", description = "Object schema" },
+    { code = "infer_schema([1, 2.5]) -> {type: \"array\", items: {type: \"number\"}}", description = "Integers mixed with non-integers are numbers" },
+    { code = "infer_schema([{a: 1}, {a: null, b: \"x\"}]) -> {type: \"array\", items: {type: \"object\", properties: {a: {type: [\"integer\", \"null\"]}, b: {type: \"string\"}}, required: [\"a\"]}}", description = "Every element is merged" },
 ]
 features = ["core"]
 
