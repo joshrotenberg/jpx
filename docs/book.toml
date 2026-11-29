@@ -1,0 +1,16 @@
+[book]
+title = "jpx - JMESPath Extended"
+description = "JMESPath CLI and libraries with 490+ functions"
+authors = ["Josh Rotenberg"]
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/jpx/"
+git-repository-url = "https://github.com/joshrotenberg/jpx"
+edit-url-template = "https://github.com/joshrotenberg/jpx/edit/main/docs/src/{path}"
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+[output.html.search]
+enable = true
