@@ -60,8 +60,22 @@ fn run() -> Result<i32> {
 
     // Skills are entirely embedded. Return before any config, input, or engine
     // work, so only explicit CLI flags select their output format.
-    if let Some(topic) = &args.skills {
-        skills::print(topic, args.json, args.compact)?;
+    if let Some(request) = &args.skills {
+        // Only `search` takes a second value. Anything else after a topic is an
+        // expression or input, which conflicts with --skills like any other.
+        if let [topic, extra] = request.as_slice()
+            && topic != "search"
+        {
+            Args::command()
+                .error(
+                    clap::error::ErrorKind::ArgumentConflict,
+                    format!(
+                        "'{extra}' cannot be used with '--skills {topic}'; --skills takes one topic, or search <query>"
+                    ),
+                )
+                .exit();
+        }
+        skills::print(request, args.json, args.compact)?;
         return Ok(0);
     }
     if let Some(action) = args.plugin {

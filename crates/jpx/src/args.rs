@@ -351,18 +351,18 @@ pub(crate) struct Args {
     #[arg(
         long,
         value_name = "TOPIC",
-        num_args = 0..=1,
-        default_missing_value = "",
+        num_args = 0..=2,
         conflicts_with_all = AGENT_EXCLUSIVE,
-        help = "Read offline agent instructions (index or topic)",
+        help = "Read offline agent instructions (index, topic, or search <query>)",
         long_help = "Print the embedded index, or a complete SKILL.md for a topic\n\
-            (pipelines, query-libraries, shell-quoting).\n\
+            (pipelines, query-libraries, shell-quoting, output-tables, debugging-queries).\n\
+            --skills search <query> lists topics whose name or description mentions a query word, best match first.\n\
             No stdin, files, configuration, or network access is needed.\n\
             Use --json for pretty JSON or -c for compact JSON; otherwise prints Markdown.\n\
             Query/execution and other output flags cannot be combined with --skills."
     )]
     #[cfg_attr(feature = "parquet", arg(conflicts_with = "parquet_output"))]
-    pub(crate) skills: Option<String>,
+    pub(crate) skills: Option<Vec<String>>,
 
     /// Pretty JSON for embedded skills only
     #[arg(

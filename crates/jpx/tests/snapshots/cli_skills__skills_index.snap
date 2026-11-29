@@ -15,9 +15,12 @@ offline, without reading stdin or configuration.
 - `query-libraries`: create, validate, and run named queries in `.jpx` files.
 - `shell-quoting`: keep backticks, `$variables` and quotes intact; pass shell
   values with `--arg`/`--argjson`; diagnose filters that return `[]`.
+- `output-tables`: tables, CSV, and TSV; choose and order columns.
+- `debugging-queries`: why a query returns `[]` or nothing; see real field
+  names and types; read parse errors.
 
 Read a complete, installable topic with `jpx --skills <topic>`, such as
-`jpx --skills pipelines`.
+`jpx --skills pipelines`. Find topics with `jpx --skills search <words>`.
 Use `jpx --skills` to return to this index. Add `--json` for pretty JSON or
 `-c` for compact JSON; the `content` field contains the exact Markdown.
 
