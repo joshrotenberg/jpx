@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.5.2...jpx-mcp-v0.5.3) - 2026-11-29
+
+### Other
+
+- *(mcp)* trim jpx-mcp to the no-shell tool set ([#347](https://github.com/joshrotenberg/jpx/pull/347))
+
 ## [0.5.2](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.5.1...jpx-mcp-v0.5.2) - 2026-11-02
 
 ### Added

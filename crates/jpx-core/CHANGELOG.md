@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.4.0...jpx-core-v0.4.1) - 2026-11-29
+
+### Fixed
+
+- return integers from integer-valued numeric functions ([#332](https://github.com/joshrotenberg/jpx/pull/332))
+
+### Other
+
+- *(deps)* bump json-patch from 4.2.0 to 5.0.0 ([#334](https://github.com/joshrotenberg/jpx/pull/334))
+
 ## [0.4.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.3.1...jpx-core-v0.4.0) - 2026-11-02
 
 ### Added
