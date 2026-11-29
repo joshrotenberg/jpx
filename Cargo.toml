@@ -66,6 +66,10 @@ auto-includes = true
 # Allow CI scripts to be manually modified
 allow-dirty = ["ci"]
 
+# GitHub retired the macos-14 runner that cargo-dist 0.30 picks for arm64 macOS.
+[workspace.metadata.dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
+
 # The profile that 'dist' will build with
 [profile.dist]
 inherits = "release"
