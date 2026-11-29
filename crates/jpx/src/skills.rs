@@ -27,6 +27,10 @@ const TOPICS: &[(&str, &str)] = &[
         "debugging-queries",
         include_str!("../skills/jpx-debugging-queries/SKILL.md"),
     ),
+    (
+        "large-documents",
+        include_str!("../skills/jpx-large-documents/SKILL.md"),
+    ),
 ];
 
 /// Field order is fixed by these structs so the JSON output does not depend on

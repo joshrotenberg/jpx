@@ -35,6 +35,10 @@ const TOPICS: &[(&str, &str)] = &[
         "debugging-queries",
         include_str!("../skills/jpx-debugging-queries/SKILL.md"),
     ),
+    (
+        "large-documents",
+        include_str!("../skills/jpx-large-documents/SKILL.md"),
+    ),
 ];
 
 fn topic_names() -> Vec<&'static str> {
@@ -766,6 +770,8 @@ fn run_examples(name: &str, markdown: &str, path: &std::ffi::OsStr) -> tempfile:
             .env("PATH", path)
             .env("JPX_CONFIG", &config)
             .env("NO_COLOR", "1")
+            // --cache examples write to a cache inside the scratch directory.
+            .env("XDG_CACHE_HOME", directory.path().join(".cache"))
             .current_dir(directory.path())
             .args(["-eu", "-c", &example.script])
             .timeout(Duration::from_secs(10))

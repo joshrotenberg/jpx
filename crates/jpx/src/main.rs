@@ -1,5 +1,6 @@
 mod args;
 mod bench;
+mod cache;
 mod discovery;
 mod explain;
 mod input;
@@ -108,6 +109,67 @@ fn run() -> Result<i32> {
         let name = cmd.get_name().to_string();
         generate(shell, &mut cmd, name, &mut io::stdout());
         return Ok(0);
+    }
+
+    if args.cache_list {
+        for entry in cache::list()? {
+            println!(
+                "{}  {:>10} bytes  used {:<8}  {}",
+                entry.handle,
+                entry.bytes,
+                cache::age(entry.last_used),
+                entry.doc.display()
+            );
+        }
+        return Ok(0);
+    }
+    if args.cache_clean {
+        let (count, bytes) = cache::clean()?;
+        println!(
+            "Removed {count} cached document{} ({bytes} bytes) from {}",
+            if count == 1 { "" } else { "s" },
+            cache::cache_dir()?.display()
+        );
+        return Ok(0);
+    }
+    if let Some(handle) = &args.from {
+        let doc = cache::resolve(handle)?;
+        args.file = vec![doc.to_string_lossy().into_owned()];
+    }
+    if args.cache {
+        if args.raw_input && !args.slurp {
+            return Err(anyhow::anyhow!(
+                "--cache stores one document, and -R without -s reads line by line.\n\
+                 Add -s to cache all lines as one array of strings."
+            ));
+        }
+        if args.file.len() > 1 {
+            return Err(anyhow::anyhow!(
+                "--cache stores one document; pass a single -f/--file."
+            ));
+        }
+        let data = input::read_input_as_value(&args)?;
+        let stored = cache::store(&data)?;
+        let nothing_else = args.expressions.is_empty()
+            && args.positional_expressions.is_empty()
+            && args.query_file.is_none()
+            && !args.schema
+            && !args.stats
+            && !args.paths;
+        if nothing_else {
+            println!("{}", stored.handle);
+            return Ok(0);
+        }
+        if !args.quiet {
+            eprintln!(
+                "jpx: cached {} bytes as {}; query it with --from {}",
+                stored.bytes, stored.handle, stored.handle
+            );
+        }
+        // Continue as if the cached document had been passed with -f.
+        args.file = vec![stored.doc.to_string_lossy().into_owned()];
+        args.slurp = false;
+        args.raw_input = false;
     }
 
     if !args.per_file && args.file.len() > 1 {
