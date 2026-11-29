@@ -36,6 +36,7 @@ colored_json.workspace = true
 colored = "3"
 rustyline = "19"
 dirs = "7.0.0"
+sha2 = "0.11"
 json-patch.workspace = true
 
 # Output format support

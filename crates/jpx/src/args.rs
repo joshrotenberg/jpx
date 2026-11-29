@@ -195,7 +195,7 @@ impl TableStyle {
 /// with 470+ additional functions beyond the standard specification.
 /// Query, input, and output flags that cannot be combined with `--skills` or
 /// `--plugin`, which do no query work.
-const AGENT_EXCLUSIVE: [&str; 56] = [
+const AGENT_EXCLUSIVE: [&str; 58] = [
     "expressions",
     "positional_expressions",
     "query_file",
@@ -247,6 +247,8 @@ const AGENT_EXCLUSIVE: [&str; 56] = [
     "demo",
     "stats",
     "schema",
+    "cache",
+    "from",
     "paths",
     "types",
     "values",
@@ -892,6 +894,56 @@ pub(crate) struct Args {
         long_help = concat!("Load a demo dataset when starting REPL mode.\nAvailable: ", env!("JPX_DEMO_NAMES"))
     )]
     pub(crate) demo: Option<String>,
+
+    /// Save the input to the jpx cache
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "from", "null_input", "per_file", "stream", "repl", "demo", "diff", "patch",
+            "merge", "list_queries", "check_queries", "explain",
+        ],
+        help = "Save the input to the jpx cache and print its handle",
+        long_help = "Save the parsed input as one JSON document in the jpx cache, with its schema,\n\
+            under a handle derived from its content. With no expression and no --schema,\n\
+            --stats or --paths, print only the handle. Otherwise report the handle on\n\
+            stderr and continue with the cached document as input.\n\
+            Query it later with --from <HANDLE> instead of re-running the command.\n\
+            Cache directory: $JPX_CACHE_DIR, else $XDG_CACHE_HOME/jpx, else ~/.cache/jpx.\n\
+            Entries unused for 7 days are removed, and the cache is kept under 1 GiB."
+    )]
+    pub(crate) cache: bool,
+
+    /// Read input from a cached document
+    #[arg(
+        long,
+        value_name = "HANDLE",
+        conflicts_with_all = [
+            "file", "null_input", "slurp", "raw_input", "stream", "per_file", "repl", "demo",
+        ],
+        help = "Read input from a document saved with --cache (handle or 4+ digit prefix)",
+        long_help = "Use the document saved under HANDLE by --cache as input, instead of stdin or\n\
+            -f. A unique prefix of at least 4 digits is enough. Works with expressions,\n\
+            --schema, --stats, --paths and output flags."
+    )]
+    pub(crate) from: Option<String>,
+
+    /// List cached documents
+    #[arg(
+        long,
+        conflicts_with_all = AGENT_EXCLUSIVE,
+        conflicts_with_all = ["skills", "plugin", "cache_clean"],
+        help = "List documents in the jpx cache: handle, size, last use, path"
+    )]
+    pub(crate) cache_list: bool,
+
+    /// Remove every cached document
+    #[arg(
+        long,
+        conflicts_with_all = AGENT_EXCLUSIVE,
+        conflicts_with_all = ["skills", "plugin"],
+        help = "Remove every document from the jpx cache"
+    )]
+    pub(crate) cache_clean: bool,
 
     /// Print the merged JSON Schema of the input or result
     #[arg(
