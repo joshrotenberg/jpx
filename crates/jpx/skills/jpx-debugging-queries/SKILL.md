@@ -1,6 +1,6 @@
 ---
 name: jpx-debugging-queries
-description: Find out why a jpx query returns [], prints nothing, or fails. Use when a filter matches nothing, a field comes back empty, an expression will not parse, or you need to see a document's real field names and types before writing a query.
+description: Find out why a jpx query returns [], prints nothing, or fails. Use when a filter matches nothing, a field comes back empty, an expression will not parse, or you need to see a document's real field names, types, or schema before writing a query.
 ---
 
 # Debug jpx queries
@@ -13,6 +13,20 @@ Run the examples in order in one scratch directory. Each `text` block shows
 exactly what the example prints.
 
 ## See the real field names and types
+
+`--schema` prints the document's JSON Schema, merged across every array
+element: a field that only some elements have is missing from `required`, and
+a field that is sometimes null has a type list. Add an expression to describe
+part of the document. `-S` keeps the key order stable:
+
+```sh
+printf '%s\n' '[{"id":1,"user":"ada"},{"id":2,"user":null,"tags":["x"]}]' > events.json
+jpx --schema -S -c -f events.json
+```
+
+```text
+{"items":{"properties":{"id":{"type":"integer"},"tags":{"items":{"type":"string"},"type":"array"},"user":{"type":["null","string"]}},"required":["id","user"],"type":"object"},"type":"array"}
+```
 
 `--paths --types` lists every path with its type. Filter it to the part you
 care about; `sort` keeps the order stable:
