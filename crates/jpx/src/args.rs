@@ -358,7 +358,8 @@ pub(crate) struct Args {
         conflicts_with_all = AGENT_EXCLUSIVE,
         help = "Read offline agent instructions (index, topic, or search <query>)",
         long_help = "Print the embedded index, or a complete SKILL.md for a topic\n\
-            (pipelines, query-libraries, shell-quoting, output-tables, debugging-queries).\n\
+            (pipelines, query-libraries, shell-quoting, output-tables, debugging-queries,\n\
+            large-documents).\n\
             --skills search <query> lists topics whose name or description mentions a query word, best match first.\n\
             No stdin, files, configuration, or network access is needed.\n\
             Use --json for pretty JSON or -c for compact JSON; otherwise prints Markdown.\n\

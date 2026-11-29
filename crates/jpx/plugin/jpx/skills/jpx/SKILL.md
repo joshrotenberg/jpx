@@ -15,8 +15,10 @@ Use it for:
   `aws`, `docker inspect`. Pipe it in: `cmd | jpx 'expr'`.
 - JSON or NDJSON files, one or many.
 - One-off filters, projections, counts, sorts, and group-bys.
-- Large documents: read the shape first with `jpx --schema -f big.json` (or
-  `cmd | jpx --schema`), then query only the fields needed.
+- Large documents: save the output once with `h=$(cmd | jpx --cache)`, read
+  its shape with `jpx --from "$h" --schema`, then query only the fields
+  needed with `jpx --from "$h" 'expr'`. `jpx --skills large-documents` has
+  the workflow.
 
 Do not use it to edit JSON files in place, or to carry state across many
 steps; write a script for that.
