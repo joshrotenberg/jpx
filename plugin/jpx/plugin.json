@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jpx",
+  "description": "Query, filter, and reshape JSON from commands and files with the local jpx CLI (JMESPath plus extension functions).",
+  "author": {
+    "name": "Josh Rotenberg"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "jpx",
+        "shortDescription": "Query and reshape JSON",
+        "longDescription": "Slice JSON from command output, API responses, and files with the local jpx CLI. Task recipes, conventions, and tested examples come from the installed binary through jpx --skills.",
+        "developerName": "Josh Rotenberg",
+        "category": "Developer Tools",
+        "defaultPrompt": "Use jpx to pull the fields I need out of this JSON."
+      }
+    }
+  }
+}
