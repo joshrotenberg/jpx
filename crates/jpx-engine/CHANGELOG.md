@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.5.0...jpx-engine-v0.5.1) - 2026-11-29
+
+### Other
+
+- updated the following local packages: jpx-core
+
 ## [0.5.0](https://github.com/joshrotenberg/jpx/compare/jpx-engine-v0.4.3...jpx-engine-v0.5.0) - 2026-11-29
 
 ### Changed

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1](https://github.com/joshrotenberg/jpx/compare/jpx-v0.6.0...jpx-v0.6.1) - 2026-11-29
+
+### Other
+
+- move the documentation site from MkDocs to mdbook ([#361](https://github.com/joshrotenberg/jpx/pull/361))
+- add an Agents section to the READMEs and update the MCP summary ([#358](https://github.com/joshrotenberg/jpx/pull/358))
+
 ## [0.6.0](https://github.com/joshrotenberg/jpx/compare/jpx-v0.5.3...jpx-v0.6.0) - 2026-11-29
 
 ### Changed

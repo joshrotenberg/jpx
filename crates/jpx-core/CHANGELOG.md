@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.5.0...jpx-core-v0.6.0) - 2026-11-29
+
+### Other
+
+- *(core)* [**breaking**] replace chrono with jiff in the datetime and validation extensions ([#359](https://github.com/joshrotenberg/jpx/pull/359))
+
 ## [0.5.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.4.1...jpx-core-v0.5.0) - 2026-11-29
 
 ### Added
