@@ -2351,8 +2351,11 @@ impl Shape {
                 self.types.insert("boolean");
             }
             Value::Number(n) => {
-                self.types
-                    .insert(if n.is_i64() || n.is_u64() { "integer" } else { "number" });
+                self.types.insert(if n.is_i64() || n.is_u64() {
+                    "integer"
+                } else {
+                    "number"
+                });
             }
             Value::String(_) => {
                 self.types.insert("string");
@@ -2371,8 +2374,7 @@ impl Shape {
                     let index = match self.property_index.get(key) {
                         Some(&index) => index,
                         None => {
-                            self.properties
-                                .push((key.clone(), Shape::default(), 0));
+                            self.properties.push((key.clone(), Shape::default(), 0));
                             self.property_index
                                 .insert(key.clone(), self.properties.len() - 1);
                             self.properties.len() - 1
@@ -4007,29 +4009,116 @@ mod tests {
     // infer_schema tests
     // =========================================================================
 
+    fn infer(data: serde_json::Value) -> serde_json::Value {
+        let runtime = setup_runtime();
+        let expr = runtime.compile("infer_schema(@)").unwrap();
+        expr.search(&data).unwrap()
+    }
+
+    #[test]
+    fn test_infer_schema_scalars() {
+        assert_eq!(infer(json!(null)), json!({"type": "null"}));
+        assert_eq!(infer(json!(true)), json!({"type": "boolean"}));
+        assert_eq!(infer(json!(42)), json!({"type": "integer"}));
+        assert_eq!(infer(json!(-3)), json!({"type": "integer"}));
+        assert_eq!(infer(json!(2.5)), json!({"type": "number"}));
+        assert_eq!(infer(json!("s")), json!({"type": "string"}));
+    }
+
     #[test]
     fn test_infer_schema_object() {
-        let runtime = setup_runtime();
-        let data = json!({"name": "alice", "age": 30});
-        let expr = runtime.compile("infer_schema(@)").unwrap();
-        let result = expr.search(&data).unwrap();
-        let schema = result.as_object().unwrap();
-        assert_eq!(schema.get("type").unwrap().as_str().unwrap(), "object");
-        let props = schema.get("properties").unwrap().as_object().unwrap();
-        assert!(props.contains_key("name"));
-        assert!(props.contains_key("age"));
+        assert_eq!(
+            infer(json!({"name": "alice", "age": 30})),
+            json!({
+                "type": "object",
+                "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
+                "required": ["age", "name"]
+            })
+        );
+        assert_eq!(
+            infer(json!({})),
+            json!({"type": "object", "properties": {}})
+        );
     }
 
     #[test]
     fn test_infer_schema_array() {
-        let runtime = setup_runtime();
-        let data = json!([1, 2, 3]);
-        let expr = runtime.compile("infer_schema(@)").unwrap();
-        let result = expr.search(&data).unwrap();
-        let schema = result.as_object().unwrap();
-        assert_eq!(schema.get("type").unwrap().as_str().unwrap(), "array");
-        let items = schema.get("items").unwrap().as_object().unwrap();
-        assert_eq!(items.get("type").unwrap().as_str().unwrap(), "number");
+        assert_eq!(
+            infer(json!([1, 2, 3])),
+            json!({"type": "array", "items": {"type": "integer"}})
+        );
+        // Every integer is a number, so a mix reports number alone.
+        assert_eq!(
+            infer(json!([1, 2.5])),
+            json!({"type": "array", "items": {"type": "number"}})
+        );
+        assert_eq!(infer(json!([])), json!({"type": "array"}));
+    }
+
+    #[test]
+    fn test_infer_schema_merges_every_element() {
+        let schema = infer(json!([
+            {"a": 1},
+            {"b": "x", "a": null},
+            {"a": 2.5, "c": [1, "s"]}
+        ]));
+        assert_eq!(
+            schema,
+            json!({
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "a": {"type": ["null", "number"]},
+                        "b": {"type": "string"},
+                        "c": {"type": "array", "items": {"type": ["integer", "string"]}}
+                    },
+                    "required": ["a"]
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn test_infer_schema_mixed_and_nested() {
+        // Objects and scalars at one position: properties still describe the objects.
+        assert_eq!(
+            infer(json!([{"a": 1}, "s"])),
+            json!({
+                "type": "array",
+                "items": {
+                    "type": ["object", "string"],
+                    "properties": {"a": {"type": "integer"}},
+                    "required": ["a"]
+                }
+            })
+        );
+        // Nested arrays merge across parents; empty arrays add no element type.
+        assert_eq!(
+            infer(json!([[], [1], [2, null]])),
+            json!({
+                "type": "array",
+                "items": {"type": "array", "items": {"type": ["integer", "null"]}}
+            })
+        );
+        // Nested objects merge, and required is computed per level.
+        assert_eq!(
+            infer(json!([{"u": {"id": 1, "x": true}}, {"u": {"id": 2}}])),
+            json!({
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "u": {
+                            "type": "object",
+                            "properties": {"id": {"type": "integer"}, "x": {"type": "boolean"}},
+                            "required": ["id"]
+                        }
+                    },
+                    "required": ["u"]
+                }
+            })
+        );
     }
 
     // =========================================================================

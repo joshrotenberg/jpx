@@ -29,7 +29,7 @@ Functions for transforming, merging, and inspecting objects.
 | [`has`](#has) | `any, string -> boolean` | Check if dot-separated path exists |
 | [`has_path`](#has_path) | `any, string -> boolean` | Check if dot-separated path exists |
 | [`has_same_shape`](#has_same_shape) | `any, any -> boolean` | Check if two values have the same structure (ignoring actual values) |
-| [`infer_schema`](#infer_schema) | `any -> object` | Infer a JSON Schema-like type description from a value |
+| [`infer_schema`](#infer_schema) | `any -> object` | Infer a JSON Schema from a value, merging every array element |
 | [`invert`](#invert) | `object -> object` | Swap keys and values |
 | [`items`](#items) | `object -> array` | Convert object to array of [key, value] pairs |
 | [`kebab_keys`](#kebab_keys) | `any -> any` | Recursively convert all keys to kebab-case |
@@ -440,19 +440,21 @@ has_same_shape([1, 2], [3, 4]) -> true
 
 ### infer_schema
 
-Infer a JSON Schema-like type description from a value
+Infer a JSON Schema from a value, merging every array element
 
 **Signature:** `any -> object`
 
 **Examples:**
 
 ```text
-# Number type
-infer_schema(`42`) -> {type: "number"}
+# Integer type
+infer_schema(`42`) -> {type: "integer"}
 # Object schema
-infer_schema({name: "alice", age: 30}) -> {type: "object", properties: {name: {type: "string"}, age: {type: "number"}}}
-# Array schema
-infer_schema([1, 2, 3]) -> {type: "array", items: {type: "number"}}
+infer_schema({name: "alice", age: 30}) -> {type: "object", properties: {name: {type: "string"}, age: {type: "integer"}}, required: ["age", "name"]}
+# Integers mixed with non-integers are numbers
+infer_schema([1, 2.5]) -> {type: "array", items: {type: "number"}}
+# Every element is merged
+infer_schema([{a: 1}, {a: null, b: "x"}]) -> {type: "array", items: {type: "object", properties: {a: {type: ["integer", "null"]}, b: {type: "string"}}, required: ["a"]}}
 ```
 
 ### invert
