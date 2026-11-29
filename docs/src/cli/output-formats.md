@@ -325,8 +325,7 @@ jpx '[*].{Function: name, Description: description}' -f functions.json -t --tabl
 
 ## Parquet Output
 
-!!! note
-    Parquet output requires jpx to be built with the `parquet` feature. Pre-built binaries include this feature.
+> **Note:** Parquet output requires jpx to be built with the `parquet` feature. Pre-built binaries include this feature.
 
 The `--parquet` flag writes query results as a Parquet file using Snappy compression. This requires `--output` (`-o`) to specify the output path.
 

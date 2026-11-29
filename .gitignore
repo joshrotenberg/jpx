@@ -17,7 +17,7 @@
 CLAUDE.md
 
 # Documentation build outputs
-/site/
+/docs/book/
 /docs/build/
 
 # Python bindings
