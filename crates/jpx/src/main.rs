@@ -298,7 +298,8 @@ fn run() -> Result<i32> {
 
     // Handle --stream or --raw-input (without slurp): process line by line.
     // Per-file raw input is read as one array of lines per file instead.
-    if args.stream || (args.raw_input && !args.slurp && !args.per_file) {
+    let line_by_line = args.stream || (args.raw_input && !args.slurp && !args.per_file);
+    if line_by_line && !args.schema {
         let had_truthy =
             streaming::run_streaming(&expressions, &args, &runtime, columns.as_deref())?;
         if args.exit_status && !had_truthy {
@@ -308,7 +309,13 @@ fn run() -> Result<i32> {
     }
 
     let start = Instant::now();
-    let (result, truthy_override) = if args.per_file {
+    let (result, truthy_override) = if line_by_line {
+        // --schema with --stream: one schema merged across every line.
+        (
+            streaming::stream_schema(&expressions, &args, &runtime)?,
+            None,
+        )
+    } else if args.per_file {
         let (result, had_truthy) = evaluate_per_file(&runtime, &registry, &expressions, &args)?;
         (result, Some(had_truthy))
     } else {
@@ -345,6 +352,24 @@ fn run() -> Result<i32> {
             evaluate_expressions(&runtime, &registry, &expressions, data, &args)?,
             None,
         )
+    };
+
+    // --schema replaces the result with its schema before the usual output path.
+    // Per-file results are merged into one schema rather than described as an
+    // array of per-file values.
+    let result = if args.schema && !line_by_line {
+        match (&result, args.per_file) {
+            (Value::Array(per_file), true) => {
+                let mut builder = jpx_engine::schema::SchemaBuilder::new();
+                for value in per_file {
+                    builder.add(value);
+                }
+                builder.to_schema()
+            }
+            _ => jpx_engine::schema::infer_schema(&result),
+        }
+    } else {
+        result
     };
 
     let total_elapsed = start.elapsed();

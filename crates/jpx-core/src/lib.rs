@@ -38,6 +38,7 @@ pub mod extensions;
 pub mod functions;
 pub mod query_library;
 pub mod registry;
+pub mod schema;
 pub mod value_ext;
 
 pub use crate::error::{ErrorReason, JmespathError, RuntimeError};

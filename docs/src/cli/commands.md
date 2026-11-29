@@ -28,7 +28,7 @@ output. Shipped topics:
 | `query-libraries` | Creating, validating and running `.jpx` query libraries |
 | `shell-quoting` | Single-quoting expressions, `--arg` and `--argjson` for shell values, string literals and apostrophes, quoted keys, moving long expressions into `.jpx` files |
 | `output-tables` | `-t`, `--csv` and `--tsv`; choosing and ordering columns with `--columns`; table styles; uneven rows and array cells |
-| `debugging-queries` | Why a query returns `[]` or nothing; `--paths --types`, `--stats`, `type()`, `-x`; flattening; parse errors; `--explain` |
+| `debugging-queries` | Why a query returns `[]` or nothing; `--schema`, `--paths --types`, `--stats`, `type()`, `-x`; flattening; parse errors; `--explain` |
 
 The assets are embedded in the binary: a copied binary works offline from an
 empty directory. Skills return before reading stdin, input files, configuration,
@@ -155,6 +155,7 @@ Default mode retains lexicographic string ordering.
 
 | Option | Description |
 |--------|-------------|
+| `--schema` | Print the JSON Schema of the input, or of the expression's result, merged across every array element (and across lines with `--stream`, files with `--per-file`) |
 | `--stats` | Show statistics about the input data |
 | `--paths` | List all paths in the input JSON |
 | `--types` | Show types alongside paths (use with `--paths`) |

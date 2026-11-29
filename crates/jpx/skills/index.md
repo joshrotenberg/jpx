@@ -24,7 +24,8 @@ Use `jpx --skills` to return to this index. Add `--json` for pretty JSON or
 
 Pipe JSON in (`cmd | jpx 'expr'`) or name a file with `-f`. `-c` prints
 compact JSON, `-l -r` prints one unquoted line per string, `--stream`
-evaluates NDJSON line by line, and a null result prints nothing.
+evaluates NDJSON line by line, and a null result prints nothing. Before
+querying a large document, read its shape with `jpx --schema`.
 
 A `.jpx` library starts each query with `-- :name <query-name>`, optionally
 followed by `-- :desc <description>`, then its JMESPath expression. Run a
