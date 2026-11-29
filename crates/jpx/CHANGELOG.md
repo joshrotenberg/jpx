@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0](https://github.com/joshrotenberg/jpx/compare/jpx-v0.5.3...jpx-v0.6.0) - 2026-11-29
+
+### Changed
+
+- [**breaking**] `infer_schema` merges every array element: output adds `required`, reports `integer` for integers, and uses a type array for mixed types ([#351](https://github.com/joshrotenberg/jpx/pull/351))
+
+### Added
+
+- *(cli)* add --cache and --from to save input once and query it later ([#354](https://github.com/joshrotenberg/jpx/pull/354))
+- *(cli)* add --schema to print the merged schema of the input or result ([#353](https://github.com/joshrotenberg/jpx/pull/353))
+- *(cli)* finish the agent skills: two topics, search, and error pointers ([#350](https://github.com/joshrotenberg/jpx/pull/350))
+
 ## [0.5.3](https://github.com/joshrotenberg/jpx/compare/jpx-v0.5.2...jpx-v0.5.3) - 2026-11-29
 
 ### Added
