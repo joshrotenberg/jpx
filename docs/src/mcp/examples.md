@@ -265,22 +265,3 @@ Result:
   date_diff(date1, date2, unit) - Difference between dates
   ...
 ```
-
-## Multi-Server Discovery
-
-When working with multiple MCP servers, use discovery tools to find the right tool across all servers:
-
-```
-[Uses query_tools tool]
-{
-  "query": "send email notification",
-  "top_k": 5
-}
-
-Result:
-  1. notifications:send_email (score: 12.4)
-  2. mailer:compose_message (score: 8.2)
-  3. alerts:notify_user (score: 6.1)
-```
-
-See [Multi-Server Discovery](./discovery.md) for more details on setting up cross-server tool search.

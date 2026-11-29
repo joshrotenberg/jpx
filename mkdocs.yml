@@ -95,7 +95,6 @@ nav:
     - Overview: mcp/overview.md
     - Setup: mcp/setup.md
     - Tools Reference: mcp/tools.md
-    - Discovery: mcp/discovery.md
     - Examples: mcp/examples.md
   - Functions:
     - Overview: functions/overview.md

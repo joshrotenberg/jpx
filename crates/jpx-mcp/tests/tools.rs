@@ -56,56 +56,43 @@ async fn test_list_tools() {
 
     let tools = client.list_tools().await;
 
-    assert_eq!(tools.len(), 34, "Expected 34 tools, got {}", tools.len());
-
     let tool_names: Vec<&str> = tools
         .iter()
         .filter_map(|t| t.get("name").and_then(|n| n.as_str()))
         .collect();
 
-    // Core evaluation tools
-    assert!(tool_names.contains(&"evaluate"));
-    assert!(tool_names.contains(&"batch_evaluate"));
-    assert!(tool_names.contains(&"evaluate_json"));
-    assert!(tool_names.contains(&"batch_evaluate_json"));
-    assert!(tool_names.contains(&"validate"));
-    assert!(tool_names.contains(&"evaluate_file"));
-
-    // Introspection tools
-    assert!(tool_names.contains(&"functions"));
-    assert!(tool_names.contains(&"describe"));
-    assert!(tool_names.contains(&"batch_describe"));
-    assert!(tool_names.contains(&"categories"));
-    assert!(tool_names.contains(&"search"));
-    assert!(tool_names.contains(&"similar"));
-
-    // JSON utilities
-    assert!(tool_names.contains(&"format"));
-    assert!(tool_names.contains(&"diff"));
-    assert!(tool_names.contains(&"patch"));
-    assert!(tool_names.contains(&"merge"));
-    assert!(tool_names.contains(&"keys"));
-    assert!(tool_names.contains(&"paths"));
-    assert!(tool_names.contains(&"stats"));
-    assert!(tool_names.contains(&"inspect"));
-
-    // Query store
-    assert!(tool_names.contains(&"define_query"));
-    assert!(tool_names.contains(&"get_query"));
-    assert!(tool_names.contains(&"delete_query"));
-    assert!(tool_names.contains(&"list_queries"));
-    assert!(tool_names.contains(&"run_query"));
-
-    // Discovery
-    assert!(tool_names.contains(&"register_tools"));
-    assert!(tool_names.contains(&"query_tools"));
-    assert!(tool_names.contains(&"similar_tools"));
-    assert!(tool_names.contains(&"unregister_discovery"));
-    assert!(tool_names.contains(&"list_discovery_servers"));
-    assert!(tool_names.contains(&"list_discovery_categories"));
-
-    // Engine info
-    assert!(tool_names.contains(&"engine_info"));
+    // The exact set: every tool costs schema tokens in each session, so
+    // additions and removals must be deliberate (#346).
+    let mut tool_names = tool_names;
+    tool_names.sort_unstable();
+    assert_eq!(
+        tool_names,
+        [
+            "batch_describe",
+            "batch_evaluate",
+            "batch_evaluate_json",
+            "categories",
+            "describe",
+            "diff",
+            "engine_info",
+            "evaluate",
+            "evaluate_file",
+            "evaluate_json",
+            "explain",
+            "format",
+            "functions",
+            "inspect",
+            "keys",
+            "merge",
+            "patch",
+            "paths",
+            "search",
+            "similar",
+            "stats",
+            "suggest_function",
+            "validate",
+        ]
+    );
 }
 
 // =============================================================================
@@ -605,171 +592,6 @@ async fn test_stats() {
 }
 
 // =============================================================================
-// Query store
-// =============================================================================
-
-#[tokio::test]
-async fn test_query_store_lifecycle() {
-    let mut client = create_client().await;
-
-    // Define a query
-    let result = client
-        .call_tool(
-            "define_query",
-            json!({
-                "name": "count_items",
-                "expression": "length(@)",
-                "description": "Count items in array"
-            }),
-        )
-        .await;
-    assert!(!result.is_error);
-
-    // Get the query
-    let result = client
-        .call_tool("get_query", json!({"name": "count_items"}))
-        .await;
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("length(@)"));
-
-    // List queries
-    let result = client.call_tool("list_queries", json!({})).await;
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("count_items"));
-
-    // Run the query
-    let result = client
-        .call_tool(
-            "run_query",
-            json!({
-                "name": "count_items",
-                "input": "[1, 2, 3, 4, 5]"
-            }),
-        )
-        .await;
-    assert!(!result.is_error);
-    assert_eq!(result.first_text(), Some("5"));
-
-    // Delete the query
-    let result = client
-        .call_tool("delete_query", json!({"name": "count_items"}))
-        .await;
-    assert!(!result.is_error);
-
-    // Verify it's gone
-    let result = client
-        .call_tool("get_query", json!({"name": "count_items"}))
-        .await;
-    assert!(result.is_error);
-}
-
-#[tokio::test]
-async fn test_define_invalid_query() {
-    let mut client = create_client().await;
-
-    // Invalid expression should cause an error (either JSON-RPC error or tool error)
-    let result = client
-        .call_tool_expect_error(
-            "define_query",
-            json!({
-                "name": "bad_query",
-                "expression": "users[*.name"  // Invalid
-            }),
-        )
-        .await;
-
-    // call_tool_expect_error returns if isError is true OR if there's a JSON-RPC error
-    // Either way proves the error was handled
-    assert!(
-        result.get("code").is_some()
-            || result.get("message").is_some()
-            || result.get("content").is_some()
-    );
-}
-
-// =============================================================================
-// Discovery
-// =============================================================================
-
-#[tokio::test]
-async fn test_discovery_lifecycle() {
-    let mut client = create_client().await;
-
-    // Register a server
-    let result = client
-        .call_tool(
-            "register_tools",
-            json!({
-                "server_name": "test-server",
-                "version": "1.0.0",
-                "tools": [
-                    {"name": "test_tool", "description": "A test tool", "tags": ["test"]}
-                ]
-            }),
-        )
-        .await;
-    assert!(!result.is_error);
-
-    // List servers
-    let result = client.call_tool("list_discovery_servers", json!({})).await;
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("test-server"));
-
-    // Query tools
-    let result = client
-        .call_tool("query_tools", json!({"query": "test", "top_k": 10}))
-        .await;
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("test_tool"));
-
-    // Unregister
-    let result = client
-        .call_tool(
-            "unregister_discovery",
-            json!({"server_name": "test-server"}),
-        )
-        .await;
-    assert!(!result.is_error);
-
-    // Verify it's gone
-    let result = client.call_tool("list_discovery_servers", json!({})).await;
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(!text.contains("test-server") || text.contains("[]"));
-}
-
-#[tokio::test]
-async fn test_engine_info_with_schema() {
-    let mut client = create_client().await;
-
-    let result = client
-        .call_tool("engine_info", json!({"include_schema": true}))
-        .await;
-
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("discovery_schema"));
-    assert!(text.contains("server") || text.contains("tools"));
-}
-
-#[tokio::test]
-async fn test_engine_info_with_index_stats() {
-    let mut client = create_client().await;
-
-    let result = client
-        .call_tool("engine_info", json!({"include_index_stats": true}))
-        .await;
-
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("index_stats"));
-}
-
-// =============================================================================
 // Engine info
 // =============================================================================
 
@@ -787,6 +609,8 @@ async fn test_engine_info() {
     assert!(text.contains("strict_mode"));
 
     let info: serde_json::Value = serde_json::from_str(text).unwrap();
+    assert!(info.get("stored_queries").is_none());
+    assert!(info.get("registered_discovery_servers").is_none());
     assert_eq!(info["filesystem"]["evaluate_file"]["mode"], "unrestricted");
     assert_eq!(
         info["filesystem"]["evaluate_file"]["allowed_roots"],
@@ -1124,75 +948,6 @@ fn test_file_access_policy_rejects_invalid_roots_prescriptively() {
 }
 
 // =============================================================================
-// Discovery extended
-// =============================================================================
-
-#[tokio::test]
-async fn test_list_discovery_categories() {
-    let mut client = create_client().await;
-
-    // Register a server with a categorized tool
-    client
-        .call_tool(
-            "register_tools",
-            json!({
-                "spec": {
-                    "server": {"name": "cat-test-server", "version": "1.0"},
-                    "tools": [
-                        {
-                            "name": "cat_tool",
-                            "category": "testing",
-                            "tags": ["test"],
-                            "description": "A categorized tool"
-                        }
-                    ],
-                    "categories": {}
-                },
-                "replace": true
-            }),
-        )
-        .await;
-
-    let result = client
-        .call_tool("list_discovery_categories", json!({}))
-        .await;
-
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("testing"));
-}
-
-#[tokio::test]
-async fn test_similar_tools_discovery() {
-    let mut client = create_client().await;
-
-    // Register two related tools
-    client
-        .call_tool(
-            "register_tools",
-            json!({
-                "server_name": "sim-test",
-                "tools": [
-                    {"name": "fetch_data", "description": "Fetch data from API", "tags": ["api", "http"]},
-                    {"name": "post_data", "description": "Post data to API", "tags": ["api", "http"]}
-                ]
-            }),
-        )
-        .await;
-
-    let result = client
-        .call_tool(
-            "similar_tools",
-            json!({"tool_id": "sim-test:fetch_data", "top_k": 5}),
-        )
-        .await;
-
-    assert!(!result.is_error);
-    let text = result.first_text().unwrap();
-    assert!(text.contains("post_data"));
-}
-
-// =============================================================================
 // Edge cases
 // =============================================================================
 
@@ -1250,17 +1005,6 @@ async fn test_batch_evaluate_empty_array() {
     let text = result.first_text().unwrap();
     // Should return an empty results array
     assert!(text.contains("[]") || text.contains("results"));
-}
-
-#[tokio::test]
-async fn test_query_store_recall_missing() {
-    let mut client = create_client().await;
-
-    let result = client
-        .call_tool("get_query", json!({"name": "nonexistent_query"}))
-        .await;
-
-    assert!(result.is_error);
 }
 
 #[tokio::test]

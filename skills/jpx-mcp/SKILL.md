@@ -1,6 +1,6 @@
 ---
 name: jpx-mcp
-description: "Invoke jpx MCP server tools for JMESPath evaluation, function discovery, JSON utilities, and cross-server tool discovery. Use when evaluating expressions via MCP, exploring functions, analyzing JSON structure, or managing named queries."
+description: "Invoke jpx MCP server tools for JMESPath evaluation, function discovery, and JSON utilities in hosts without a shell. Use when evaluating expressions via MCP, exploring functions, or analyzing JSON structure; with a shell, use the jpx CLI instead."
 license: MIT OR Apache-2.0
 metadata:
   author: joshrotenberg
@@ -10,7 +10,11 @@ compatibility: Requires jpx-mcp server (stdio or HTTP transport)
 
 # jpx MCP Server Guide
 
-The jpx MCP server exposes 34 tools for JMESPath evaluation, function discovery, JSON utilities, and more. It supports 470+ extension functions beyond the JMESPath specification.
+The jpx MCP server exposes 23 tools for JMESPath evaluation, function discovery, and JSON utilities. It supports 470+ extension functions beyond the JMESPath specification.
+
+Use it in hosts without a shell. With a shell, pipe JSON through the `jpx` CLI
+(`cmd | jpx 'expr'`): the document then never enters the conversation, while
+every tool here except `evaluate_file` needs the document in the request.
 
 ## Tool Groups
 
@@ -84,48 +88,11 @@ The jpx MCP server exposes 34 tools for JMESPath evaluation, function discovery,
 3. `keys` with `recursive: true` for nested structure
 4. `evaluate` with expressions informed by the structure
 
-### Query Store (5 tools)
-
-| Tool | Use when... |
-|------|-------------|
-| `define_query` | Saving a named query for reuse while this server process runs |
-| `get_query` | Retrieving a stored query's expression |
-| `delete_query` | Removing a stored query |
-| `list_queries` | Showing all stored queries |
-| `run_query` | Executing a stored query against new input |
-
-**Iterative query building:**
-1. `define_query` with an initial expression
-2. `run_query` to test against data
-3. Refine and `define_query` again (updates existing)
-4. `run_query` with different inputs
-
-Queries are validated on definition -- invalid expressions are rejected.
-
-### Cross-Server Discovery (6 tools)
-
-| Tool | Use when... |
-|------|-------------|
-| `register_tools` | Registering another MCP server's tools for searchable discovery |
-| `query_tools` | Searching across all registered tools (BM25 full-text search) |
-| `similar_tools` | Finding tools similar to a given tool |
-| `unregister_discovery` | Removing a server from the discovery index |
-| `list_discovery_servers` | Listing registered servers |
-| `list_discovery_categories` | Listing tool categories across servers |
-
-**Registration** supports two formats:
-- **Full spec:** Detailed `DiscoverySpec` with params, examples, categories, tags
-- **Simplified:** Just `server_name` + array of `{name, description, tags}`
-
-**Search** uses BM25 indexing across tool names, descriptions, tags, categories, and parameters.
-
 ### Engine Info (1 tool)
 
 | Tool | Use when... |
 |------|-------------|
-| `engine_info` | Checking server version, mode, function count, and process state |
-
-Optionally include the discovery JSON schema (`include_schema: true`) or index statistics (`include_index_stats: true`).
+| `engine_info` | Checking server version, mode, function count, and filesystem policy |
 
 ## Common Workflows
 
@@ -137,12 +104,6 @@ stats(input) -> paths(input) -> evaluate(expression, input)
 ### Find the right function
 ```
 search("group elements") -> describe("group_by") -> evaluate(...)
-```
-
-### Build complex queries iteratively
-```
-define_query("v1", "users[*].name") -> run_query("v1", data) ->
-define_query("v1", "users[?active].name | sort(@)") -> run_query("v1", data)
 ```
 
 ### Compare JSON documents

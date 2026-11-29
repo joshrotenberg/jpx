@@ -11,6 +11,20 @@ MCP is an open protocol that enables AI assistants to interact with external too
 - Use all 470+ extension functions
 - Explore available functions and their documentation
 
+## MCP or the CLI?
+
+Use the MCP server in hosts that have no shell, such as Claude Desktop chat or
+claude.ai. There the JSON is already in the conversation, and the tools compute
+exact answers (counts, filters, group-bys, diffs) instead of the model
+estimating them.
+
+Where the agent has a shell (Claude Code, Codex, most coding agents), use the
+jpx CLI instead. `cmd | jpx 'expr'` keeps the document out of the conversation
+entirely, while every MCP tool except `evaluate_file` needs the document in the
+request, so the model reads it and then writes it out again. Install the
+skills-only plugin with `jpx --plugin install`; see the
+[CLI reference](../cli/commands.md).
+
 ## Why Use jpx with Claude?
 
 When working with JSON data in Claude, jpx provides:
@@ -22,7 +36,7 @@ When working with JSON data in Claude, jpx provides:
 
 ## Available Tools
 
-The MCP server exposes **34 tools** organized by purpose:
+The MCP server exposes **23 tools** organized by purpose:
 
 ### Query Execution
 
@@ -72,36 +86,11 @@ Tools for JSON manipulation (RFC 6902/7396):
 | `paths` | Extract all paths in dot notation (e.g., `users[0].name`) |
 | `inspect` | Bounded JSON Pointer preview with depth, path, sample and byte limits |
 
-### Query Store
-
-Ephemeral, process-scoped named queries for iterative development:
-
-| Tool | Description |
-|------|-------------|
-| `define_query` | Store a named query for reuse |
-| `get_query` | Retrieve a stored query by name |
-| `delete_query` | Delete a stored query |
-| `list_queries` | List all stored queries |
-| `run_query` | Execute a stored query against JSON input |
-
-### Multi-Server Discovery
-
-Tools for semantic search across multiple MCP servers (see [Discovery](./discovery.md)):
-
-| Tool | Description |
-|------|-------------|
-| `register_tools` | Register an MCP server's tools for BM25 indexing |
-| `query_tools` | Semantic search across registered tools |
-| `similar_tools` | Find tools related to a specific tool |
-| `unregister_discovery` | Remove a server from the registry |
-| `list_discovery_servers` | List registered servers |
-| `list_discovery_categories` | List tool categories across servers |
-
 ### Server Info
 
 | Tool | Description |
 |------|-------------|
-| `engine_info` | Get engine version, function count, categories, and optional discovery schema |
+| `engine_info` | Get engine version, function count, strict mode, and filesystem policy |
 
 ## Typical Workflow for AI Agents
 
@@ -109,8 +98,7 @@ Tools for semantic search across multiple MCP servers (see [Discovery](./discove
 2. **Discover functions**: Use `search` to find relevant functions, `similar` to explore alternatives
 3. **Build query**: Use `validate` to check syntax, `explain` to understand complex expressions
 4. **Execute**: Use `evaluate`/`batch_evaluate` for JSON text or `evaluate_json`/`batch_evaluate_json` for native JSON values
-5. **Iterate**: Use `define_query` and `run_query` to save and refine queries
-6. **Transform**: Use `diff`, `patch`, or `merge` for modifications
+5. **Transform**: Use `diff`, `patch`, or `merge` for modifications
 
 ## Getting Started
 

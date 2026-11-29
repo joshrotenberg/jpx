@@ -2,7 +2,12 @@
 
 [![Crates.io](https://img.shields.io/crates/v/jpx-mcp.svg)](https://crates.io/crates/jpx-mcp)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI assistants 34 tools for querying and transforming JSON with JMESPath, powered by [jpx-engine](https://crates.io/crates/jpx-engine) and its 490+ functions.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI assistants 23 tools for querying and transforming JSON with JMESPath, powered by [jpx-engine](https://crates.io/crates/jpx-engine) and its 490+ functions.
+
+It is meant for hosts without a shell, such as Claude Desktop chat. Agents
+with a shell (Claude Code, Codex) should use the `jpx` CLI, which can pipe
+command output through a query without the document entering the
+conversation; `jpx --plugin install` installs a skills-only plugin for it.
 
 ## Run it
 
@@ -26,7 +31,7 @@ Register it with an MCP client (for example, Claude):
 
 ## Tools
 
-34 tools spanning evaluation, introspection, JSON utilities, an ephemeral process-scoped query store, and tool discovery, including `evaluate`, `batch_evaluate`, `evaluate_json`, `batch_evaluate_json`, `validate`, `explain`, `functions`, `describe`, `batch_describe`, `search`, `similar`, `format`, `diff`, `patch`, `merge`, `stats`, `paths`, and `inspect`. See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
+23 tools spanning evaluation, document inspection, function discovery, and JSON utilities, including `evaluate`, `batch_evaluate`, `evaluate_json`, `batch_evaluate_json`, `validate`, `explain`, `functions`, `describe`, `batch_describe`, `search`, `similar`, `format`, `diff`, `patch`, `merge`, `stats`, `paths`, and `inspect`. See the [MCP documentation](https://joshrotenberg.github.io/jpx/mcp/overview/) for the full list.
 
 ### Typed composition
 
