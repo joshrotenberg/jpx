@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.4.1...jpx-core-v0.5.0) - 2026-11-29
+
+### Added
+
+- *(cli)* add --schema to print the merged schema of the input or result ([#353](https://github.com/joshrotenberg/jpx/pull/353))
+
+### Fixed
+
+- *(core)* [**breaking**] merge every array element in infer_schema ([#351](https://github.com/joshrotenberg/jpx/pull/351))
+
 ## [0.4.1](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.4.0...jpx-core-v0.4.1) - 2026-11-29
 
 ### Fixed
