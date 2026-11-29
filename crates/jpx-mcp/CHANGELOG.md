@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.4](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.5.3...jpx-mcp-v0.5.4) - 2026-11-29
+## [0.6.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.5.3...jpx-mcp-v0.6.0) - 2026-11-29
+
+### Changed
+
+- [**breaking**] this version marks the removal shipped in 0.5.3 ([#347](https://github.com/joshrotenberg/jpx/pull/347)): `register_tools`, `query_tools`, `similar_tools`, `unregister_discovery`, `list_discovery_servers`, `list_discovery_categories`, `define_query`, `get_query`, `delete_query`, `list_queries`, and `run_query` are no longer available, and `engine_info` no longer takes `include_schema` or `include_index_stats`
+- `infer_schema` merges every array element ([#351](https://github.com/joshrotenberg/jpx/pull/351))
 
 ### Other
 
