@@ -269,7 +269,7 @@ fn describe(py: Python<'_>, name: &str) -> PyResult<Option<Py<PyAny>>> {
 // =============================================================================
 
 /// A compiled JMESPath expression for efficient repeated searches.
-#[pyclass(skip_from_py_object)]
+#[pyclass]
 #[derive(Clone)]
 struct CompiledExpression {
     expression: String,
