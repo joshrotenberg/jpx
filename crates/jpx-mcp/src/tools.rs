@@ -559,6 +559,7 @@ pub fn build_router_from_config_with_file_access(
     let patch = ToolBuilder::new("patch")
         .title("Apply JSON Patch")
         .description("Apply a JSON Patch (RFC 6902) to a JSON document. The patch is an array of operations (add, remove, replace, move, copy, test). Returns the patched document or an error if the patch cannot be applied. See https://datatracker.ietf.org/doc/html/rfc6902")
+        .read_only()
         .handler(move |params: PatchParams| {
             let engine = e.clone();
             async move {
@@ -577,6 +578,7 @@ pub fn build_router_from_config_with_file_access(
     let merge = ToolBuilder::new("merge")
         .title("JSON Merge Patch")
         .description("Apply a JSON Merge Patch (RFC 7396) to a JSON document. The merge patch is a JSON document that describes changes: values are replaced, null values remove keys, and objects are merged recursively. Simpler than JSON Patch but less expressive. See https://datatracker.ietf.org/doc/html/rfc7396")
+        .read_only()
         .handler(move |params: MergeParams| {
             let engine = e.clone();
             async move {

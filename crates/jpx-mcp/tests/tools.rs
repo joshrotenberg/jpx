@@ -95,6 +95,24 @@ async fn test_list_tools() {
     );
 }
 
+/// Every tool computes a result from its arguments and changes nothing, so
+/// each must declare `readOnlyHint: true`. Without it, clients assume the tool
+/// may be destructive and can ask for confirmation (#372).
+#[tokio::test]
+async fn test_every_tool_is_read_only() {
+    let mut client = create_client().await;
+    let tools = client.list_tools().await;
+    let missing: Vec<&str> = tools
+        .iter()
+        .filter(|tool| tool["annotations"]["readOnlyHint"] != json!(true))
+        .filter_map(|tool| tool["name"].as_str())
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "tools without readOnlyHint: {missing:?}"
+    );
+}
+
 // =============================================================================
 // Evaluation tools
 // =============================================================================
