@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "crates/jpx/tests/fixtures/compatibility_audit/cases.json"
-DOCUMENT = ROOT / "docs/src/configuration/compatibility-audit.md"
+DOCUMENT = ROOT / "docs/src/appendix/compatibility-audit.md"
 
 
 def code(text):
