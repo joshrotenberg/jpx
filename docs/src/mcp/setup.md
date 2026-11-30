@@ -86,7 +86,7 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json`:
 2. Look for the jpx tools in Claude's tool list
 3. Try a simple query:
 
-```
+```text
 User: I have this JSON: {"users": [{"name": "alice"}, {"name": "bob"}]}
       Get all the names.
 
@@ -121,7 +121,7 @@ jpx-mcp --transport http \
 
 ### CLI Options
 
-```
+```text
 jpx-mcp [OPTIONS]
 
 Options:
@@ -167,17 +167,17 @@ Or with Docker:
 
 ## Troubleshooting
 
-### jpx-mcp not found
+### jpx-Mcp Not Found
 
 Make sure jpx-mcp is in your PATH, or use the full path in the config.
 
-### Tools not appearing
+### Tools Not Appearing
 
 1. Check the config file syntax (must be valid JSON)
 2. Restart Claude Desktop completely
 3. Check Claude Desktop logs for errors
 
-### Filesystem access policy
+### Filesystem Access Policy
 
 `evaluate_file` accepts an absolute path to a UTF-8 JSON file no larger than
 50 MiB. Its default access depends on the transport:

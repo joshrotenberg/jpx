@@ -667,7 +667,7 @@ _All same values_
 
 **Signature:** `array, number? -> array`
 
-Find outliers using IQR method (values outside Q1-1.5*IQR to Q3+1.5*IQR)
+Find outliers using the IQR method (values outside `Q1 - 1.5 * IQR` to `Q3 + 1.5 * IQR`)
 
 ```
 outliers_iqr([1, 2, 3, 4, 100]) -> [100]

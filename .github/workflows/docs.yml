@@ -6,12 +6,14 @@ on:
     paths:
       - "docs/**"
       - "crates/jpx-core/functions.toml"
+      - ".mdbook-lint.toml"
       - ".github/workflows/docs.yml"
   pull_request:
     branches: [main]
     paths:
       - "docs/**"
       - "crates/jpx-core/functions.toml"
+      - ".mdbook-lint.toml"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -43,6 +45,14 @@ jobs:
 
       - name: Check generated function reference
         run: python docs/generate_function_docs.py --check
+
+      - name: Install mdbook-lint
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook-lint@0.16.2
+
+      - name: Lint docs
+        run: mdbook-lint lint -c .mdbook-lint.toml --output github docs/src
 
       - name: Build docs
         run: mdbook build docs

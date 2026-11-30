@@ -1,4 +1,4 @@
-# jpx
+# Introduction
 
 **jpx** is a command-line tool for querying and transforming JSON using [JMESPath](https://jmespath.org/) with 470+ extension functions.
 
@@ -14,7 +14,7 @@
 
 [JMESPath](https://jmespath.org/) is a query language for JSON. It allows you to declaratively specify how to extract and transform elements from a JSON document.
 
-## Why jpx?
+## Why `jpx`?
 
 Standard JMESPath has only 26 built-in functions. jpx adds 470+ more:
 

@@ -1,5 +1,7 @@
 # Installation
 
+jpx ships as a Docker image, Homebrew formula, prebuilt binaries, and a crate on crates.io.
+
 ## Docker (Quickest)
 
 Try jpx instantly without installing anything:
@@ -34,12 +36,13 @@ brew install jpx
 Download pre-built binaries for your platform from the [GitHub Releases](https://github.com/joshrotenberg/jpx/releases) page.
 
 Available platforms:
+
 - macOS (Apple Silicon / arm64)
 - macOS (Intel / x86_64)
 - Linux (x86_64)
 - Windows (x86_64)
 
-## Cargo (from crates.io)
+## Cargo (crates.io)
 
 If you have Rust installed:
 
@@ -76,7 +79,8 @@ jpx --version
 ```
 
 You should see output like:
-```
+
+```bash
 jpx 0.7.0
 ```
 

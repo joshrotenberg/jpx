@@ -4,12 +4,13 @@ The jpx MCP server provides **23 tools**. It is meant for hosts without a shell;
 
 ## Server Info
 
-### engine_info
+### `engine_info`
 
 Get information about the jpx engine including version, mode, function count,
 and effective filesystem policy. Takes no arguments.
 
 Example response over stdio with the default settings:
+
 ```json
 {
   "name": "jpx-mcp",
@@ -31,7 +32,7 @@ Example response over stdio with the default settings:
 
 Tools for exploring the 470+ JMESPath extension functions.
 
-### search
+### `search`
 
 Fuzzy search for functions by name, description, category, or signature.
 
@@ -42,7 +43,7 @@ Fuzzy search for functions by name, description, category, or signature.
 }
 ```
 
-### similar
+### `similar`
 
 Find functions related to a specified function.
 
@@ -54,7 +55,7 @@ Find functions related to a specified function.
 
 Returns functions with similar purpose (e.g., `lower`, `capitalize`, `title_case`).
 
-### suggest_function
+### `suggest_function`
 
 Describe a task in natural language and get ranked function suggestions with relevance notes.
 
@@ -65,7 +66,7 @@ Describe a task in natural language and get ranked function suggestions with rel
 }
 ```
 
-### functions
+### `functions`
 
 List available functions, optionally filtered by category.
 
@@ -75,7 +76,7 @@ List available functions, optionally filtered by category.
 }
 ```
 
-### describe
+### `describe`
 
 Get detailed documentation for a specific function including signature, parameters, return type, and examples.
 
@@ -85,7 +86,7 @@ Get detailed documentation for a specific function including signature, paramete
 }
 ```
 
-### batch_describe
+### `batch_describe`
 
 Get details for several functions in one call. Returns one `{name, detail}` entry per requested name, in order; unknown names yield a `null` detail rather than failing the whole batch.
 
@@ -95,7 +96,7 @@ Get details for several functions in one call. Returns one `{name, detail}` entr
 }
 ```
 
-### categories
+### `categories`
 
 List available function category names. To count functions in a category, count the entries from `functions` with that category filter.
 
@@ -107,7 +108,7 @@ List available function category names. To count functions in a category, count 
 
 Tools for running JMESPath expressions.
 
-### evaluate
+### `evaluate`
 
 Run a JMESPath expression against JSON input.
 
@@ -120,7 +121,7 @@ Run a JMESPath expression against JSON input.
 
 Returns: `["Alice"]`
 
-### evaluate_json
+### `evaluate_json`
 
 Evaluate a native JSON value directly. Only the required `input` and `expression`
 fields are accepted. `input` can be an object, array, string, number, boolean or
@@ -141,7 +142,7 @@ object envelope and allows **any JSON value** in `result`, including scalar or
 null results. Invalid requests, limit violations and single evaluation failures
 return `isError: true` with corrective text, without a success envelope.
 
-### batch_evaluate_json
+### `batch_evaluate_json`
 
 Accepts only required native JSON `input` and an `expressions` array of strings.
 Expressions run independently in input order using the same engine semantics
@@ -159,7 +160,7 @@ A completed mixed batch is a successful tool call; `expressions: []` returns
 `{"schema_version": 1, "results": []}`. Request/limit failures set `isError: true`.
 The entire envelope appears in both `structuredContent` and equivalent JSON text.
 
-#### Typed limits and precision
+#### Typed Limits and Precision
 
 Both typed tools accept at most **52,428,800 bytes (50 MiB)** of compact serialized
 UTF-8 `input`; the exact boundary is accepted. Count JSON punctuation, quotes and
@@ -180,7 +181,7 @@ cannot preserve integers in native values.
 
 `evaluate_json` and `batch_evaluate_json` are the typed evaluation tools. For a bounded preview of document structure, use [`inspect`](#inspect).
 
-### evaluate_file
+### `evaluate_file`
 
 Query a JSON file directly from disk. More efficient than passing large JSON
 content through the protocol. The path must be absolute, permitted by the
@@ -197,7 +198,7 @@ unrestricted when no roots are supplied for backward compatibility. Use
 }
 ```
 
-### batch_evaluate
+### `batch_evaluate`
 
 Run multiple expressions against the same input. Parses the input once and runs all expressions.
 
@@ -208,7 +209,7 @@ Run multiple expressions against the same input. Parses the input once and runs 
 }
 ```
 
-### validate
+### `validate`
 
 Check expression syntax without executing.
 
@@ -220,7 +221,7 @@ Check expression syntax without executing.
 
 Returns validation status and any syntax errors.
 
-### explain
+### `explain`
 
 Break down a JMESPath expression into steps. Returns node types, descriptions, functions used, and a complexity rating. Also works for invalid expressions (returns the parse error).
 
@@ -234,7 +235,7 @@ Break down a JMESPath expression into steps. Returns node types, descriptions, f
 
 Tools for understanding JSON structure before writing queries.
 
-### stats
+### `stats`
 
 Analyze JSON structure and statistics.
 
@@ -246,7 +247,7 @@ Analyze JSON structure and statistics.
 
 Returns type, size, depth, and field analysis.
 
-### paths
+### `paths`
 
 Extract all paths in a JSON document using dot notation.
 
@@ -258,7 +259,7 @@ Extract all paths in a JSON document using dot notation.
 }
 ```
 
-### inspect
+### `inspect`
 
 Bounded structural preview of a JSON document. Returns RFC 6901 JSON Pointer
 paths with their JSON type and depth, never leaf values. Use it on large or
@@ -310,7 +311,7 @@ The result is compact JSON text:
   full (up to the 50 MiB inline cap), so parsing time and memory are not bounded
   by these limits.
 
-### keys
+### `keys`
 
 Extract object keys, optionally recursive with dot notation.
 
@@ -325,7 +326,7 @@ Extract object keys, optionally recursive with dot notation.
 
 Tools for JSON manipulation following RFC standards (RFC 6902 for JSON Patch, RFC 7396 for Merge Patch).
 
-### format
+### `format`
 
 Pretty-print JSON with configurable indentation. Use `indent: 0` for compact output.
 
@@ -336,7 +337,7 @@ Pretty-print JSON with configurable indentation. Use `indent: 0` for compact out
 }
 ```
 
-### diff
+### `diff`
 
 Generate RFC 6902 JSON Patch between two documents.
 
@@ -349,7 +350,7 @@ Generate RFC 6902 JSON Patch between two documents.
 
 Returns patch operations: `[{"op": "replace", "path": "/a", "value": 2}, {"op": "add", "path": "/b", "value": 3}]`
 
-### patch
+### `patch`
 
 Apply RFC 6902 JSON Patch operations.
 
@@ -360,7 +361,7 @@ Apply RFC 6902 JSON Patch operations.
 }
 ```
 
-### merge
+### `merge`
 
 Apply RFC 7396 JSON Merge Patch.
 

@@ -76,6 +76,7 @@ EOF
 ```bash
 jpx --strict 'library.name' books.json
 ```
+
 Output: `"City Library"`
 
 ### Get All Books
@@ -89,7 +90,9 @@ jpx --strict 'library.books' books.json
 ```bash
 jpx --strict 'library.books[*].title' books.json
 ```
+
 Output:
+
 ```json
 ["The Great Gatsby", "To Kill a Mockingbird", "1984", "Pride and Prejudice", "The Catcher in the Rye", "Brave New World", "The Hobbit", "Animal Farm"]
 ```
@@ -99,7 +102,9 @@ Output:
 ```bash
 jpx --strict 'library.books[*].{title: title, author: author}' books.json
 ```
+
 Output:
+
 ```json
 [
   {"title": "The Great Gatsby", "author": "F. Scott Fitzgerald"},
@@ -117,7 +122,9 @@ Output:
 ```bash
 jpx --strict 'library.books[?available == `true`].title' books.json
 ```
+
 Output:
+
 ```json
 ["The Great Gatsby", "1984", "Pride and Prejudice", "Brave New World", "The Hobbit"]
 ```
@@ -127,7 +134,9 @@ Output:
 ```bash
 jpx --strict 'library.books[?rating >= `4.3`].{title: title, rating: rating}' books.json
 ```
+
 Output:
+
 ```json
 [
   {"title": "To Kill a Mockingbird", "rating": 4.5},
@@ -142,7 +151,9 @@ Output:
 ```bash
 jpx --strict 'library.books[?year >= `1940` && year < `1960`].title' books.json
 ```
+
 Output:
+
 ```json
 ["1984", "The Catcher in the Rye", "Animal Farm"]
 ```
@@ -153,7 +164,9 @@ Output:
 # Books by authors starting with "J"
 jpx --strict 'library.books[?starts_with(author, `"J"`)].{title: title, author: author}' books.json
 ```
+
 Output:
+
 ```json
 [
   {
@@ -177,7 +190,9 @@ Output:
 # Books with "The" in the title
 jpx --strict 'library.books[?contains(title, `"The"`)].title' books.json
 ```
+
 Output:
+
 ```json
 [
   "The Great Gatsby",
@@ -192,7 +207,9 @@ Output:
 # Books in the "dystopian" genre
 jpx --strict 'library.books[?contains(genres, `"dystopian"`)].title' books.json
 ```
+
 Output:
+
 ```json
 [
   "1984",
@@ -209,7 +226,9 @@ Output:
 ```bash
 jpx --strict 'sort_by(library.books, &year)[*].{title: title, year: year}' books.json
 ```
+
 Output (oldest first):
+
 ```json
 [
   {"title": "Pride and Prejudice", "year": 1813},
@@ -224,7 +243,9 @@ Output (oldest first):
 ```bash
 jpx --strict 'reverse(sort_by(library.books, &rating))[*].{title: title, rating: rating}' books.json
 ```
+
 Output (highest rated first):
+
 ```json
 [
   {"title": "The Hobbit", "rating": 4.6},
@@ -239,7 +260,9 @@ Output (highest rated first):
 ```bash
 jpx --strict 'sort(library.books[*].year)' books.json
 ```
+
 Output:
+
 ```json
 [1813, 1925, 1932, 1937, 1945, 1949, 1951, 1960]
 ```
@@ -253,6 +276,7 @@ Output:
 ```bash
 jpx --strict 'length(library.books)' books.json
 ```
+
 Output: `8`
 
 ### Count Filtered Items
@@ -260,6 +284,7 @@ Output: `8`
 ```bash
 jpx --strict 'length(library.books[?available == `true`])' books.json
 ```
+
 Output: `5`
 
 ### Sum Values
@@ -267,6 +292,7 @@ Output: `5`
 ```bash
 jpx --strict 'sum(library.books[*].year)' books.json
 ```
+
 Output: `15412`
 
 ### Average
@@ -274,6 +300,7 @@ Output: `15412`
 ```bash
 jpx --strict 'avg(library.books[*].rating)' books.json
 ```
+
 Output: `4.25`
 
 ### Min and Max
@@ -286,7 +313,9 @@ jpx --strict '{
   highest_rating: max(library.books[*].rating)
 }' books.json
 ```
+
 Output:
+
 ```json
 {
   "oldest_year": 1813,
@@ -302,7 +331,9 @@ Output:
 # Highest rated book
 jpx --strict 'max_by(library.books, &rating).{title: title, rating: rating}' books.json
 ```
+
 Output:
+
 ```json
 {"title": "The Hobbit", "rating": 4.6}
 ```
@@ -311,7 +342,9 @@ Output:
 # Oldest book
 jpx --strict 'min_by(library.books, &year).{title: title, year: year}' books.json
 ```
+
 Output:
+
 ```json
 {"title": "Pride and Prejudice", "year": 1813}
 ```
@@ -325,7 +358,9 @@ Output:
 ```bash
 jpx --strict 'keys(library.books[0])' books.json
 ```
+
 Output:
+
 ```json
 ["id", "title", "author", "year", "genres", "rating", "available"]
 ```
@@ -335,7 +370,9 @@ Output:
 ```bash
 jpx --strict 'values(library.books[0])' books.json
 ```
+
 Output:
+
 ```json
 [1, "The Great Gatsby", "F. Scott Fitzgerald", 1925, ["fiction", "classic"], 4.2, true]
 ```
@@ -345,7 +382,9 @@ Output:
 ```bash
 jpx --strict 'merge(library.books[0], {checked_out: `true`, due_date: `"2025-02-01"`})' books.json
 ```
+
 Output:
+
 ```json
 {
   "id": 1,
@@ -372,11 +411,13 @@ Output:
 ```bash
 jpx --strict 'type(library.books)' books.json
 ```
+
 Output: `"array"`
 
 ```bash
 jpx --strict 'type(library.books[0].rating)' books.json
 ```
+
 Output: `"number"`
 
 ### Convert to String
@@ -390,6 +431,7 @@ jpx --strict 'library.books[*].{title: title, year_str: to_string(year)}' books.
 ```bash
 echo '{"value": "42"}' | jpx --strict 'to_number(value)'
 ```
+
 Output: `42`
 
 ### Convert to Array
@@ -397,6 +439,7 @@ Output: `42`
 ```bash
 jpx --strict 'to_array(library.name)' books.json
 ```
+
 Output: `["City Library"]`
 
 ---
@@ -408,6 +451,7 @@ Output: `["City Library"]`
 ```bash
 jpx --strict 'join(`", "`, library.books[*].title)' books.json
 ```
+
 Output: `"The Great Gatsby, To Kill a Mockingbird, 1984, Pride and Prejudice, The Catcher in the Rye, Brave New World, The Hobbit, Animal Farm"`
 
 ### Check Prefix/Suffix
@@ -416,6 +460,7 @@ Output: `"The Great Gatsby, To Kill a Mockingbird, 1984, Pride and Prejudice, Th
 # Titles ending with specific words
 jpx --strict -c 'library.books[?ends_with(title, `"Rye"`)].title' books.json
 ```
+
 Output: `["The Catcher in the Rye"]`
 
 ---
@@ -428,7 +473,9 @@ The `map` function applies an expression to each element:
 # Extract just the year from each book
 jpx --strict 'map(&year, library.books)' books.json
 ```
+
 Output:
+
 ```json
 [1925, 1960, 1949, 1813, 1951, 1932, 1937, 1945]
 ```
@@ -447,6 +494,7 @@ jpx --strict 'map(&{book: title, published: year}, library.books)' books.json
 ```bash
 echo '{"a": null, "b": null, "c": "found"}' | jpx --strict 'not_null(a, b, c)'
 ```
+
 Output: `"found"`
 
 ### Null-Safe Field Access
@@ -455,7 +503,9 @@ Output: `"found"`
 echo '{"items": [{"name": "a", "value": 1}, {"name": "b"}]}' | \
   jpx --strict 'items[*].{name: name, value: not_null(value, `0`)}'
 ```
+
 Output:
+
 ```json
 [
   {"name": "a", "value": 1},
@@ -478,7 +528,9 @@ jpx --strict 'library.books
   | [:3] 
   | [*].{title: title, rating: rating}' books.json
 ```
+
 Output:
+
 ```json
 [
   {"title": "The Hobbit", "rating": 4.6},
@@ -515,6 +567,7 @@ jpx --strict '{
 ```
 
 Output:
+
 ```json
 {
   "library_name": "City Library",
@@ -583,6 +636,7 @@ Standard JMESPath is powerful for basic transformations, but you'll want extensi
 - **And 350+ more functions**
 
 To see what's available:
+
 ```bash
 jpx --list-functions
 jpx --search "group"

@@ -1,4 +1,4 @@
-# Why jpx?
+# Why `jpx`?
 
 "I could just write Python or JavaScript for this - why use jpx?"
 
@@ -75,6 +75,7 @@ Each step is independently testable. Add or remove transformations without rewri
 You describe *what* you want, not *how* to loop through it:
 
 **Imperative (Python):**
+
 ```python
 result = []
 for item in data["items"]:
@@ -83,6 +84,7 @@ for item in data["items"]:
 ```
 
 **Declarative (jpx):**
+
 ```bash
 jpx 'items[?active].{n: name, v: value}'
 ```
@@ -102,6 +104,7 @@ The jpx version is often more readable because it expresses intent directly.
 ## Consistent Interface
 
 Same syntax across:
+
 - CLI (`jpx 'query'`)
 - MCP server (for AI assistants)
 - Python bindings (`jpx.search('query', data)`)
@@ -158,6 +161,7 @@ jpx is for **ad-hoc JSON exploration and transformation**:
 - "Prototype a transformation before implementing it"
 
 **Use jpx when:**
+
 - Quick field extraction from JSON
 - Ad-hoc API exploration
 - Shell script data processing
@@ -165,6 +169,7 @@ jpx is for **ad-hoc JSON exploration and transformation**:
 - You need to explain the query to someone else
 
 **Use Python/JavaScript when:**
+
 - Complex business logic with many conditionals
 - Stateful transformations
 - Database operations
@@ -186,7 +191,7 @@ result = jpx.search('items[?active].{id: id, name: upper(name)}', data)
 save_to_database(result)
 ```
 
-## jpx vs jq
+## Comparing `jpx` and `jq`
 
 Both tools query and transform JSON from the command line. Here's how they compare.
 
@@ -235,6 +240,7 @@ Both tools query and transform JSON from the command line. Here's how they compa
 ### Examples Side-by-Side
 
 **Filter and transform:**
+
 ```bash
 # jq
 jq '[.[] | select(.active) | {name, score}]' data.json
@@ -244,6 +250,7 @@ jpx '[?active].{name: name, score: score}' data.json
 ```
 
 **Sort by field descending:**
+
 ```bash
 # jq
 jq 'sort_by(.score) | reverse' data.json
@@ -253,6 +260,7 @@ jpx 'sort_by(@, &score) | reverse(@)' data.json
 ```
 
 **String operations:**
+
 ```bash
 # jq
 jq '.name | ascii_upcase' data.json
@@ -262,6 +270,7 @@ jpx 'upper(name)' data.json
 ```
 
 **Aggregate:**
+
 ```bash
 # jq
 jq '[.[].score] | add / length' data.json
@@ -275,18 +284,21 @@ jpx 'avg([*].score)' data.json
 jq and jpx aren't really competing - they have different sweet spots.
 
 **jq excels at:**
+
 - **Recursive transformations**: Walking arbitrary nested structures with `..`
 - **Algorithmic work**: When you need variables, conditionals, custom functions
 - **Stream processing**: Native support for JSON streams
 - **When you know jq**: If you're fluent in jq, its expressive power is hard to beat
 
 **jpx excels at:**
+
 - **Domain-specific analysis**: NLP (tokenize, stem, stopwords), fuzzy matching (levenshtein, soundex), geo (distance calculations), dates, validation
 - **Explorability**: Built-in function search, describe, and similar - great when you're not sure what you need
 - **Cross-platform queries**: Same expressions work in CLI, Python, Rust, and MCP
 - **Quick data extraction**: Filter/project syntax reads like SQL, less cryptic than jq for simple cases
 
 **Use both together:**
+
 ```bash
 # jq for complex reshaping, jpx for domain functions
 echo '{"data":[{"type":"user","name":"Ada"}]}' | jq '[.data | .. | objects | select(.type == "user")]' | jpx '[*].{name: name, similarity: jaro_winkler(name, `"target"`)}'
@@ -298,4 +310,4 @@ The choice often comes down to: "Do I need jq's algorithmic power, or jpx's 490+
 
 jpx trades generality for ergonomics. It can't do everything Python can, but for its intended purpose - querying and transforming JSON - it's faster to write, easier to read, and simpler to maintain.
 
-The 10 minutes you spend learning JMESPath will save you hours of writing boilerplate data munging code.
+The 10 minutes you spend learning JMESPath saves you hours of writing boilerplate data munging code.

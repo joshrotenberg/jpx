@@ -59,39 +59,39 @@ KEY_FUNCTIONS = {
 }
 
 CATEGORIES = [
-    ("standard", "Standard JMESPath", "Standard functions defined by the JMESPath specification."),
-    ("string", "String", "Functions for transforming, inspecting, and formatting strings."),
-    ("array", "Array", "Functions for transforming, grouping, and inspecting arrays."),
-    ("object", "Object", "Functions for transforming, merging, and inspecting objects."),
-    ("math", "Math", "Mathematical and statistical functions."),
+    ("standard", "Standard JMESPath", "The 26 functions defined by the JMESPath specification, available in every mode including --strict."),
+    ("string", "String", "Functions for transforming, inspecting, and formatting strings, including case conversion, padding, and splitting."),
+    ("array", "Array", "Functions for transforming, grouping, and inspecting arrays, such as chunking, zipping, and set operations."),
+    ("object", "Object", "Functions for transforming, merging, and inspecting objects, including picking, renaming, and flattening keys."),
+    ("math", "Math", "Arithmetic, rounding, and statistical functions such as median, percentile, and standard deviation."),
     ("datetime", "Date/Time", "Functions for parsing, formatting, and calculating with dates and times."),
-    ("duration", "Duration", "Functions for parsing, formatting, and calculating durations."),
-    ("hash", "Hash", "Cryptographic and checksum hash functions."),
-    ("encoding", "Encoding", "Encoding and decoding functions."),
-    ("validation", "Validation", "Functions for validating common data formats."),
-    ("expression", "Expression", "Higher-order functions that evaluate JMESPath expression references."),
-    ("type", "Type", "Type conversion and inspection functions."),
-    ("regex", "Regular Expression", "Regular-expression matching and transformation functions."),
-    ("url", "URL", "Functions for parsing and constructing URLs and query strings."),
-    ("semver", "Semantic Versioning", "Functions for inspecting and comparing semantic versions."),
+    ("duration", "Duration", "Functions for parsing, formatting, and calculating durations written as strings such as 1h30m."),
+    ("hash", "Hash", "Cryptographic and checksum hash functions, including MD5, SHA-1, SHA-2, HMAC, and CRC32."),
+    ("encoding", "Encoding", "Functions for encoding and decoding Base64, hex, HTML entities, and JSON Web Tokens."),
+    ("validation", "Validation", "Functions that check whether a value matches a common format, such as an email address or UUID."),
+    ("expression", "Expression", "Higher-order functions that take a JMESPath expression reference (&expr) and apply it to each element."),
+    ("type", "Type", "Functions for converting values between types and inspecting the type of a value."),
+    ("regex", "Regular Expression", "Functions for matching, extracting, replacing, and splitting strings with regular expressions."),
+    ("url", "URL", "Functions for parsing, building, encoding, and decoding URLs and their query strings."),
+    ("semver", "Semantic Versioning", "Functions for parsing, inspecting, and comparing semantic version strings such as 1.2.3."),
     ("jsonpatch", "JSON Patch", "JSON Patch (RFC 6902) and JSON Merge Patch (RFC 7396) functions."),
-    ("multimatch", "Multi-Match", "Functions for matching and replacing multiple patterns."),
-    ("uuid", "UUID", "UUID generation functions."),
-    ("ids", "ID Generation", "Functions for generating and inspecting identifiers."),
-    ("rand", "Random", "Random number and sampling functions."),
-    ("text", "Text", "Text analysis and natural-language utility functions."),
-    ("language", "Language", "Language and writing-system detection functions."),
-    ("fuzzy", "Fuzzy", "String similarity and fuzzy-matching functions."),
-    ("discovery", "Discovery", "Functions for relevance-ranked discovery over collections."),
-    ("phonetic", "Phonetic", "Phonetic encoding and comparison functions."),
-    ("network", "Network", "IP address and CIDR utility functions."),
-    ("geo", "Geolocation", "Geographic distance, bearing, and geohash functions."),
-    ("path", "Path", "Portable file-path manipulation functions."),
-    ("format", "Format", "CSV and TSV conversion functions."),
-    ("color", "Color", "Color conversion and manipulation functions."),
-    ("computing", "Computing", "Bitwise and low-level computing utility functions."),
-    ("utility", "Utility", "General-purpose utility functions."),
-    ("units", "Units", "Unit conversion functions."),
+    ("multimatch", "Multi-Match", "Functions for matching, extracting, and replacing many patterns in a string in one pass."),
+    ("uuid", "UUID", "Functions for generating random UUIDs (version 4) for use as identifiers in output. Each call returns a new value, so results differ between runs and between elements of a projection. Use the IDs category for sortable or shorter identifiers such as ULID and nanoid."),
+    ("ids", "ID Generation", "Functions for generating and inspecting compact identifiers such as nanoid and ULID."),
+    ("rand", "Random", "Functions for random numbers, random choices, sampling, and shuffling. Results differ on each run."),
+    ("text", "Text", "Functions for analyzing text: tokens, n-grams, word and sentence counts, stems, and reading time."),
+    ("language", "Language", "Functions that detect the natural language or writing system of a piece of text."),
+    ("fuzzy", "Fuzzy", "Functions that measure string similarity, such as Levenshtein distance and Jaro-Winkler."),
+    ("discovery", "Discovery", "Functions that rank items in a collection by fuzzy relevance to a search query."),
+    ("phonetic", "Phonetic", "Functions that encode words by how they sound, such as Soundex and Metaphone, and compare them."),
+    ("network", "Network", "Functions for IP addresses and CIDR ranges, such as checking membership and converting formats."),
+    ("geo", "Geolocation", "Functions for geographic coordinates: distance, bearing, midpoint, and geohash encoding."),
+    ("path", "Path", "Functions for splitting and joining file paths: base name, directory, extension, and stem."),
+    ("format", "Format", "Functions for converting between JSON values and CSV or TSV text."),
+    ("color", "Color", "Functions for converting colors between hex and RGB and for adjusting them, such as lightening."),
+    ("computing", "Computing", "Bitwise operations and other low-level computing helpers on integer values."),
+    ("utility", "Utility", "General-purpose helpers for defaults, conditionals, environment variables, timestamps, and JSON encoding."),
+    ("units", "Units", "Functions for converting temperature, length, mass, and other quantities between units."),
 ]
 
 
@@ -130,11 +130,11 @@ def category_page(title: str, intro: str, functions: list[dict]) -> str:
 
     lines.extend(["", "## Functions", ""])
     for function in functions:
-        for alias in function.get("aliases", []):
-            lines.append(f'<a id="{alias}"></a>')
+        if aliases := function.get("aliases"):
+            lines.extend([f'<a id="{alias}"></a>' for alias in aliases] + [""])
         lines.extend(
             [
-                f"### {function['name']}",
+                f"### `{function['name']}`",
                 "",
                 function["description"],
                 "",

@@ -54,6 +54,7 @@ The search API returns:
 ```
 
 Key fields:
+
 - `title` - Story headline (always present)
 - `story_text` - Full text for Ask HN / Show HN posts (HTML)
 - `url` - External link (null for Ask HN)
@@ -423,6 +424,7 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 ## Tips for HN Data
 
 1. **HTML in story_text**: Always strip HTML tags before NLP processing
+
    ```bash
    jpx 'hits[0].story_text | regex_replace(@, `"<[^>]+>"`, `" "`)' hn_ask.json
    ```
@@ -430,16 +432,19 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 2. **Rate limiting**: The Algolia API is generous but cache results locally for iteration
 
 3. **Pagination**: Use `page` parameter for more results
+
    ```bash
    curl "https://hn.algolia.com/api/v1/search?tags=ask_hn&page=2&hitsPerPage=50"
    ```
 
 4. **Date filtering**: Use `numericFilters` for time ranges
+
    ```bash
    curl "https://hn.algolia.com/api/v1/search?numericFilters=created_at_i>1700000000"
    ```
 
 5. **Combining with fuzzy search**: Use jpx's `fuzzy_search` on processed results
+
    ```bash
    jpx 'fuzzy_search(hits, `"title"`, `"database"`)' hn_front.json
    ```
