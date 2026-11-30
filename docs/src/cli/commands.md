@@ -136,7 +136,7 @@ See [Output Formats](./output-formats.md) for detailed examples.
 |--------|-------------|
 | `--strict` | Standard JMESPath functions and comparison semantics |
 | `-v, --verbose` | Show expression details and timing |
-| `-q, --quiet` | Suppress errors and warnings |
+| `-q, --quiet` | Suppress informational messages and warnings about skipped records. Fatal errors still go to stderr. |
 | `-x, --exit-status` | Exit 1 when the result is false or null |
 
 In strict mode, `<`, `<=`, `>` and `>=` compare numbers only. Other operand
@@ -165,6 +165,8 @@ Default mode retains lexicographic string ordering.
 | `--paths` | List all paths in the input JSON |
 | `--types` | Show types alongside paths (use with `--paths`) |
 | `--values` | Show values alongside paths (use with `--paths`) |
+
+Cache handles contain 12 lowercase hexadecimal digits. A unique prefix of at least four digits also works with `--from`. Writing a new entry prunes entries unused for more than seven days, then removes the least recently used entries until the cache fits within 1 GiB. The new entry is always kept.
 
 ### Benchmarking
 
@@ -241,9 +243,10 @@ new session numbers its loaded history from 1 again.
 | `JPX_RAW=1` | Output raw strings |
 | `JPX_COMPACT=1` | Compact output |
 | `JPX_CONFIG=<PATH>` | Use a specific configuration file |
+| `JPX_CACHE_DIR=<PATH>` | Cache directory. Defaults to `$XDG_CACHE_HOME/jpx` if set, otherwise `~/.cache/jpx`. |
 
 Environment variables are overridden by command-line flags.
-The default config locations are `~/.config/jpx/config.toml` and `~/.jpxrc`.
+Without an explicit config file, the CLI looks for `jpx/config.toml` under the platform config directory (by default `~/.config` on Linux and `~/Library/Application Support` on macOS), then checks `~/.jpxrc`.
 Run `jpx --help` for parser-enforced conflicts and the current detailed help.
 
 ## Quick Examples
@@ -280,4 +283,5 @@ jpx -Q queries.jpx:active-users -f data.json
 | Code | Meaning |
 |------|---------|
 | 0 | Success |
-| 1 | Error (invalid expression, file not found, etc.) |
+| 1 | Evaluation or input error, or a false or null result under `-x` |
+| 2 | Invalid command-line usage |

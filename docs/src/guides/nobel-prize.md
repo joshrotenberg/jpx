@@ -103,13 +103,13 @@ jpx 'length(laureates)' laureates.json
 ### Find Physics Laureates
 
 ```bash
-jpx 'laureates[?nobelPrizes[0].category.en == `Physics`].knownName.en' laureates.json
+jpx 'laureates[?nobelPrizes[0].category.en == `"Physics"`].knownName.en' laureates.json
 ```
 
 ### Find Female Laureates
 
 ```bash
-jpx 'laureates[?gender == `female`].{
+jpx 'laureates[?gender == `"female"`].{
   name: knownName.en,
   category: nobelPrizes[0].category.en,
   year: nobelPrizes[0].awardYear
@@ -128,7 +128,7 @@ jpx 'laureates[?death == null].{
 ### Find Laureates Born in a Specific Country
 
 ```bash
-jpx 'laureates[?birth.place.country.en == `USA`].{
+jpx 'laureates[?birth.place.country.en == `"USA"`].{
   name: knownName.en,
   city: birth.place.city.en
 }' laureates.json
@@ -185,22 +185,22 @@ jpx 'laureates[*].{
 ### Extract Birth Years
 
 ```bash
-jpx 'laureates[*].{
+jpx 'laureates[?birth.date].{
   name: knownName.en,
-  birth_year: split(birth.date, `-`)[0]
+  birth_year: split(birth.date, `"-"`)[0]
 }' laureates.json
 ```
 
 ### Calculate Age at Award
 
 ```bash
-jpx 'laureates[?birth.date != null].{
+jpx 'laureates[?birth.date].{
   name: knownName.en,
-  born: split(birth.date, `-`)[0],
+  born: split(birth.date, `"-"`)[0],
   awarded: nobelPrizes[0].awardYear,
   age_at_award: subtract(
     to_number(nobelPrizes[0].awardYear),
-    to_number(split(birth.date, `-`)[0])
+    to_number(split(birth.date, `"-"`)[0])
   )
 }' laureates.json
 ```
@@ -208,7 +208,7 @@ jpx 'laureates[?birth.date != null].{
 ### Find Laureates Born Before 1900
 
 ```bash
-jpx 'laureates[?to_number(split(birth.date, `-`)[0]) < `1900`].{
+jpx 'laureates[?birth.date && to_number(split(birth.date, `"-"`)[0]) < `1900`].{
   name: knownName.en,
   born: birth.date
 }' laureates.json
@@ -221,13 +221,10 @@ jpx 'laureates[?to_number(split(birth.date, `-`)[0]) < `1900`].{
 ### Laureates by Birth Country
 
 ```bash
-jpx 'laureates[*].birth.place.country.en' laureates.json | jpx -s 'group_by(@, &@) | @.{
-  country: [0],
-  count: length(@)
-}'
+jpx 'frequencies(laureates[*].birth.place.country.en) | items(@) | [*].{country: [0], count: [1]}' laureates.json
 ```
 
-Or using `frequencies`:
+For an object keyed by country:
 
 ```bash
 jpx 'frequencies(laureates[*].birth.place.country.en)' laureates.json
@@ -272,7 +269,7 @@ jpx 'laureates[*].nobelPrizes[0].{
 The `portion` field shows how the prize was split:
 
 ```bash
-jpx 'laureates[?nobelPrizes[0].portion != `1`].{
+jpx 'laureates[?nobelPrizes[0].portion != `"1"`].{
   name: knownName.en,
   portion: nobelPrizes[0].portion,
   year: nobelPrizes[0].awardYear
@@ -282,7 +279,7 @@ jpx 'laureates[?nobelPrizes[0].portion != `1`].{
 ### Find Solo Winners
 
 ```bash
-jpx 'laureates[?nobelPrizes[0].portion == `1`].{
+jpx 'laureates[?nobelPrizes[0].portion == `"1"`].{
   name: knownName.en,
   category: nobelPrizes[0].category.en,
   year: nobelPrizes[0].awardYear
@@ -306,7 +303,7 @@ jpx 'laureates[*].{
 ### Find Stanford Affiliates
 
 ```bash
-jpx 'laureates[?contains(to_string(nobelPrizes[*].affiliations[*].name.en), `Stanford`)].knownName.en' laureates.json
+jpx 'laureates[?contains(to_string(nobelPrizes[*].affiliations[*].name.en), `"Stanford"`)].knownName.en' laureates.json
 ```
 
 ---
@@ -318,13 +315,13 @@ jpx 'laureates[?contains(to_string(nobelPrizes[*].affiliations[*].name.en), `Sta
 Find laureates whose work involved "quantum":
 
 ```bash
-jpx 'laureates[?contains(lower(to_string(nobelPrizes[*].motivation.en)), `quantum`)].{
+jpx 'laureates[?contains(lower(to_string(nobelPrizes[*].motivation.en)), `"quantum"`)].{
   name: knownName.en,
   motivation: nobelPrizes[0].motivation.en
 }' laureates.json
 ```
 
-### Extract Key Terms from Motivations
+### Extract Motivation Text
 
 ```bash
 jpx 'laureates[*].nobelPrizes[0].motivation.en' laureates.json
@@ -370,51 +367,46 @@ jpx --csv 'laureates[*].{
 
 ```bash
 jpx '{
-  physics: length(laureates[?nobelPrizes[0].category.en == `Physics`]),
-  chemistry: length(laureates[?nobelPrizes[0].category.en == `Chemistry`]),
-  medicine: length(laureates[?contains(nobelPrizes[0].category.en, `Medicine`) || contains(nobelPrizes[0].category.en, `Physiology`)]),
-  literature: length(laureates[?nobelPrizes[0].category.en == `Literature`]),
-  peace: length(laureates[?nobelPrizes[0].category.en == `Peace`]),
-  economics: length(laureates[?contains(nobelPrizes[0].category.en, `Economic`)])
+  physics: length(laureates[?nobelPrizes[0].category.en == `"Physics"`]),
+  chemistry: length(laureates[?nobelPrizes[0].category.en == `"Chemistry"`]),
+  medicine: length(laureates[?contains(nobelPrizes[0].category.en, `"Medicine"`) || contains(nobelPrizes[0].category.en, `"Physiology"`)]),
+  literature: length(laureates[?nobelPrizes[0].category.en == `"Literature"`]),
+  peace: length(laureates[?nobelPrizes[0].category.en == `"Peace"`]),
+  economics: length(laureates[?contains(nobelPrizes[0].category.en, `"Economic"`)])
 }' laureates.json
 ```
 
 ### Gender Distribution by Decade
 
 ```bash
-jpx 'laureates[*].{
-  decade: concat(slice(nobelPrizes[0].awardYear, `0`, `3`), `0s`),
+jpx 'laureates[?gender].{
+  decade: join(`""`, [slice(nobelPrizes[0].awardYear, `0`, `3`), `"0s"`]),
   gender: gender
-}' laureates.json
+} | group_by(@, &decade) | map_values(&frequencies([*].gender), @)' laureates.json
 ```
 
 ### Youngest and Oldest Winners
 
 ```bash
-jpx '{
-  dataset: laureates[?birth.date != null] | [*].{
-    name: knownName.en,
-    age: subtract(to_number(nobelPrizes[0].awardYear), to_number(split(birth.date, `-`)[0]))
-  },
-  youngest: min_by(@.dataset, &age),
-  oldest: max_by(@.dataset, &age)
-}' laureates.json
+jpx 'let $rows = laureates[?birth.date].{
+  name: knownName.en,
+  age: subtract(to_number(nobelPrizes[0].awardYear), to_number(split(birth.date, `"-"`)[0]))
+} in {dataset: $rows, youngest: min_by($rows, &age), oldest: max_by($rows, &age)}' laureates.json
 ```
 
 ---
 
 ## Using Query Libraries
 
-Instead of typing these queries repeatedly, save them in a `.jpx` query library. See [examples/nobel-prize.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/nobel-prize.jpx) for a ready-to-use library:
+The [examples/nobel-prize.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/nobel-prize.jpx) query library includes the named queries below. Use the inline examples above for filtering by gender, counting categories, and calculating age at award in 0.7.0.
 
 ```bash
 # List available queries
 jpx -Q examples/nobel-prize.jpx --list-queries
 
 # Run common analyses
-jpx -Q examples/nobel-prize.jpx:summary-by-category laureates.json
-jpx -Q examples/nobel-prize.jpx:female laureates.json
-jpx -Q examples/nobel-prize.jpx:age-at-award laureates.json
+jpx -Q examples/nobel-prize.jpx:name-year-category laureates.json
+jpx -Q examples/nobel-prize.jpx:country-frequency laureates.json
 
 # Export as CSV
 jpx --csv -Q examples/nobel-prize.jpx:flatten-export laureates.json

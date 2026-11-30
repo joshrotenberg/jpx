@@ -76,7 +76,7 @@ echo '{"x": 10, "y": 20}' \
 
 ```bash
 echo '{"threshold": 30, "people": [{"name": "Alice", "age": 25}, {"name": "Bob", "age": 35}]}' \
-  | jpx 'let $min_age = threshold in people[?age >= $min_age][*].name'
+  | jpx -c 'let $min_age = threshold in people[?age >= $min_age].name'
 # ["Bob"]
 ```
 
@@ -97,11 +97,12 @@ echo '{"data": [3, 1, 4, 1, 5, 9, 2, 6]}' \
 
 ## Strict Mode
 
-Let expressions are a JEP-18 extension to the JMESPath specification. They are **disabled in strict mode** (`--strict` or `JPX_STRICT=1`), which enforces standard JMESPath compliance only.
+Ordinary strict evaluation (`--strict` or `JPX_STRICT=1`) rejects JEP-18 let expressions. In 0.7.0 the CLI accepts them under `--stream --strict`. The [compatibility audit](../configuration/compatibility-audit.md) describes the shared parser and the scope of strict mode.
 
 ```bash
 echo '{"x": 1}' | jpx --strict 'let $a = x in $a'
-# Error: Let expressions are not available in strict mode
+# jpx: Let expressions are not available in strict mode (standard JMESPath only).
+# Remove --strict or unset JPX_STRICT to use let expressions.
 ```
 
 ## When to Use Let Expressions

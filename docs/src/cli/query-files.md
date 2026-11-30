@@ -33,14 +33,14 @@ users[?active].{name: name, email: email}
 
 -- :name admin-emails
 -- :desc Extract just the admin email addresses
-users[?role == `admin`].email
+users[?role == `"admin"`].email
 
 -- :name user-stats
 -- :desc Summary statistics about users
 {
   total: length(users),
   active: length(users[?active]),
-  admins: length(users[?role == `admin`])
+  admins: length(users[?role == `"admin"`])
 }
 ```
 
@@ -71,7 +71,7 @@ Output:
 Queries in queries.jpx:
 
   NAME          DESCRIPTION
-  -----------   ----------------------------------------
+  ------------  ----------------------------------------
   active-users  Get all active users with their contact info
   admin-emails  Extract just the admin email addresses
   user-stats    Summary statistics about users
@@ -91,9 +91,9 @@ Output:
 ```
 Validating queries.jpx...
 
-  ✓ active-users
-  ✓ admin-emails
-  ✓ user-stats
+  [OK] active-users
+  [OK] admin-emails
+  [OK] user-stats
 
 All queries valid.
 ```
@@ -118,7 +118,7 @@ A query definition begins at its `-- :name` directive and ends at the next `-- :
 
 ```
 library     = { query }+
-query       = name_line [ desc_line ] { comment | blank | expr_line }+
+query       = name_line { desc_line | comment | blank | expr_line }+
 name_line   = "-- :name " NAME
 desc_line   = "-- :desc " TEXT
 comment     = "-- " TEXT | "--"
@@ -128,7 +128,7 @@ expr_line   = any non-blank line not starting with "-- "
 
 - **NAME**: Non-empty text after `-- :name `, trimmed of leading/trailing whitespace
 - **TEXT**: Arbitrary text for the rest of the line
-- Expression lines are joined with newlines in order, then the result is trimmed
+- Each query requires at least one nonblank expression line. Expression lines are joined with newlines in order, then trimmed.
 
 ### Multi-Line Expressions
 
@@ -139,7 +139,7 @@ Expression lines are concatenated with newline separators, preserving indentatio
 {
   total: length(users),
   active: length(users[?active]),
-  admins: length(users[?role == `admin`])
+  admins: length(users[?role == `"admin"`])
 }
 ```
 
@@ -149,7 +149,7 @@ The resulting expression is:
 {
   total: length(users),
   active: length(users[?active]),
-  admins: length(users[?role == `admin`])
+  admins: length(users[?role == `"admin"`])
 }
 ```
 
@@ -217,7 +217,7 @@ Create reusable text processing pipelines:
 ```
 -- :name clean-html
 -- :desc Strip HTML tags and normalize whitespace
-regex_replace(@, `<[^>]+>`, ` `) | collapse_whitespace(@)
+regex_replace(@, `"<[^>]+>"`, `" "`) | collapse_whitespace(@)
 
 -- :name extract-keywords
 -- :desc Get top keywords from text (stemmed, no stopwords)
@@ -225,7 +225,7 @@ tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)
 
 -- :name title-keywords
 -- :desc Extract keywords from article titles
-hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)
+hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)
 
 -- :name reading-stats
 -- :desc Get reading time and word count
@@ -266,7 +266,7 @@ Standardize how you extract data from APIs:
   title: title,
   state: state,
   author: user.login,
-  labels: labels[*].name | join(`, `, @)
+  labels: labels[*].name | join(`", "`, @)
 }
 
 -- :name paginated-total
@@ -296,13 +296,13 @@ Common transformations for ETL pipelines:
 
 -- :name aggregate-by-status
 -- :desc Group and count records by status
-group_by(@, &status) | map(&{ status: [0].status, count: length(@) }, @)
+group_by(@, &status) | items(@) | [*].{status: [0], count: length([1])}
 
 -- :name enrich-timestamps
--- :desc Add formatted date fields
+-- :desc Add formatted date fields from epoch seconds
 [*] | map(&merge(@, {
-  created_date: format_datetime(created_at, '%Y-%m-%d'),
-  created_time: format_datetime(created_at, '%H:%M:%S')
+  created_date: format_date(created_at, `"%Y-%m-%d"`),
+  created_time: format_date(created_at, `"%H:%M:%S"`)
 }), @)
 ```
 
@@ -313,15 +313,15 @@ Queries for processing structured logs:
 ```
 -- :name errors-only
 -- :desc Filter to just error-level logs
-[?level == `error` || level == `ERROR`]
+[?level == `"error"` || level == `"ERROR"`]
 
 -- :name errors-by-service
 -- :desc Count errors grouped by service name
-[?level == `error`] | group_by(@, &service) | map(&{ service: [0].service, count: length(@) }, @)
+[?level == `"error"`] | group_by(@, &service) | items(@) | [*].{service: [0], count: length([1])}
 
 -- :name recent-errors
--- :desc Errors from the last hour with context
-[?level == `error`] | sort_by(@, &timestamp) | reverse(@) | [:20].{
+-- :desc Latest 20 errors with context
+[?level == `"error"`] | sort_by(@, &timestamp) | reverse(@) | [:20].{
   time: timestamp,
   service: service,
   message: message,
@@ -425,7 +425,7 @@ Just add `-- :name` headers to combine them:
 users[?active].{name: name, email: email}
 
 -- :name admin-emails
-users[?role == `admin`].email
+users[?role == `"admin"`].email
 
 -- :name user-stats
 {total: length(users), active: length(users[?active])}

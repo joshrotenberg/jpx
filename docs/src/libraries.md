@@ -21,13 +21,13 @@ Query engine with introspection, function discovery, configuration, and query st
 - Function introspection with BM25 search indexing
 - Session-scoped query store for named queries
 - JSON utilities: format, diff (RFC 6902), patch, merge (RFC 7396), stats, paths
-- Layered configuration via `jpx.toml` with discovery (cwd, home, XDG)
+- Layered configuration from the platform global file, the nearest project `jpx.toml`, then the file named by `JPX_CONFIG`
 
 [crates.io](https://crates.io/crates/jpx-engine) | [docs.rs](https://docs.rs/jpx-engine)
 
 ## jpx-mcp
 
-Model Context Protocol server exposing 34 JMESPath tools to AI assistants, built on jpx-engine. Run it as a binary or embed the router in your own transport.
+Model Context Protocol server exposing 23 JMESPath tools to AI assistants, built on jpx-engine. Run it as a binary or embed the router in your own transport.
 
 - 23 tools across evaluation, document inspection, function discovery, and JSON utilities, for hosts without a shell
 - Install with `cargo install jpx-mcp`, or run the `ghcr.io/joshrotenberg/jpx-mcp` image

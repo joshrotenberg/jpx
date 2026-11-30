@@ -1,6 +1,6 @@
 # Strict Mode
 
-Strict mode disables all extension functions and [let expressions](../guides/let-expressions.md), limiting jpx to only the 26 standard JMESPath functions. This is useful for writing portable queries that work with any JMESPath implementation.
+Ordinary strict evaluation limits queries to the 26 standard JMESPath functions and rejects [let expressions](../guides/let-expressions.md). In 0.7.0, the CLI streaming path accepts `let` under `--stream --strict`.
 
 The [compatibility audit](compatibility-audit.md) records limited original and
 Community specification probes against current default/strict behavior. Strict
@@ -59,20 +59,20 @@ In strict mode, only these functions are available:
 
 ### Portable Queries
 
-If you're writing queries that need to work across different JMESPath implementations (AWS CLI, Python jmespath, etc.), use strict mode to ensure compatibility:
+For queries you plan to use across implementations, exercise their standard functions in strict mode.
 
 ```bash
 # Test your query works with standard JMESPath
-jpx --strict '[?status == `active`].name | sort(@)'
+jpx --strict '[?status == `"active"`].name | sort(@)' -f users.json
 ```
 
 ### CI/CD Validation
 
-Ensure queries in your codebase don't accidentally use extensions:
+Use `--check` to validate library syntax. To catch extension calls, also execute each named query under `--strict` with a fixture that reaches its function calls.
 
 ```bash
-# In your CI pipeline
-jpx --strict -Q queries.jpx --check
+jpx -Q queries.jpx --check
+jpx --strict -Q queries.jpx:active-users -f data.json
 ```
 
 ### Gradual Migration

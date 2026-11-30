@@ -19,24 +19,27 @@ into its context window. That costs tokens and has hard limits:
 | 46 MB (50K records) | 15,000,000 | No |
 | 196 MB (200K records) | 65,000,000 | Absolutely not |
 
-With jpx as an MCP sidecar, the file stays on disk. The agent sends a
-short expression and gets back only the result — typically a few hundred
-tokens regardless of input size.
+Use the Parquet-enabled CLI to query this dataset on disk. An agent with shell access can read just the query result. For MCP hosts, [`evaluate_file`](../mcp/tools.md#evaluate_file) reads permitted UTF-8 JSON files up to 50 MiB.
 
 ## Getting the data
 
 ```bash
 # Download 200K recent Chicago crime records (≈196 MB)
-for offset in 0 50000 100000 150000; do
-  curl -s "https://data.cityofchicago.org/resource/ijzp-q8t2.json?\$limit=50000&\$offset=$offset"
-done | python3 -c "
-import json, sys
+python3 - <<'PY'
+import json
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+endpoint = "https://data.cityofchicago.org/resource/ijzp-q8t2.json"
 records = []
-for line in sys.stdin:
-    records.extend(json.loads(line))
-json.dump(records, open('chicago_crimes.json', 'w'))
-print(f'{len(records)} records')
-"
+for offset in range(0, 200_000, 50_000):
+    query = urlencode({"$limit": 50_000, "$offset": offset, "$order": "date DESC, id DESC"})
+    with urlopen(f"{endpoint}?{query}") as response:
+        records.extend(json.load(response))
+
+with open("chicago_crimes.json", "w") as output:
+    json.dump(records, output)
+PY
 ```
 
 ## Converting to Parquet
@@ -294,19 +297,17 @@ Query time is similar — the JMESPath evaluation dominates.
 The Parquet advantage is **storage** (29x smaller) and **transfer**
 (faster to download, copy, or send to a remote agent).
 
-## The AI sidecar argument
+## Query the same document from an agent
 
-When jpx runs as an MCP server, `evaluate_file` reads the Parquet file
-on disk and returns only the query result. The token math:
+Save a JSON producer's output once and pass its handle to later queries. Here the saved Chicago download supplies the JSON.
 
-| | Tokens |
-|---|---|
-| 200K records as raw JSON in context | ~65,000,000 (impossible) |
-| jpx expression + result | ~150 |
+```bash
+handle=$(cat chicago_crimes.json | jpx --cache)
+jpx --from "$handle" --schema
+jpx --from "$handle" '[0].primary_type'
+```
 
-The data never enters the context window. The result is deterministic —
-the query engine processes 200K rows, not the LLM. Same query, same
-answer, every time.
+Run `jpx --skills large-documents` for the offline agent guide. Use `--cache-list` to inspect entries and `--cache-clean` to remove them. See the [CLI reference](../cli/commands.md#data-analysis) for retention and handle prefixes.
 
 ## More datasets to try
 

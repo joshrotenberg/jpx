@@ -246,7 +246,7 @@ echo '[{"id": 1}, {"id": 2}, {"id": 3}]' | jpx '@' -l
 ```bash
 # Process each line with another tool
 jpx '[*]' -f events.json --lines | while read -r line; do
-  echo "$line" | jpx '.timestamp'
+  echo "$line" | jpx 'timestamp'
 done
 
 # Filter with grep
@@ -264,12 +264,12 @@ The `--table` flag renders arrays of objects as formatted tables, perfect for te
 echo '[{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]' | jpx '@' --table
 ```
 ```
-┌───────┬─────┐
+╭─────┬───────╮
 │ age │ name  │
-├───────┼─────┤
+├─────┼───────┤
 │ 30  │ alice │
 │ 25  │ bob   │
-└───────┴─────┘
+╰─────┴───────╯
 ```
 
 ### Table Styles
@@ -291,11 +291,11 @@ Use `--table-style` to choose different table formats:
 echo '[{"name": "alice", "age": 30}]' | jpx '@' -t --table-style ascii
 ```
 ```
-+-------+-----+
-| name  | age |
-+-------+-----+
-| alice | 30  |
-+-------+-----+
++-----+-------+
+| age | name  |
++-----+-------+
+| 30  | alice |
++-----+-------+
 ```
 
 ```bash
@@ -303,10 +303,10 @@ echo '[{"name": "alice", "age": 30}]' | jpx '@' -t --table-style ascii
 echo '[{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]' | jpx '@' -t --table-style markdown
 ```
 ```
-| name  | age |
-|-------|-----|
-| alice | 30  |
-| bob   | 25  |
+| age | name  |
+|-----|-------|
+| 30  | alice |
+| 25  | bob   |
 ```
 
 ### Use Cases
@@ -325,14 +325,11 @@ jpx '[*].{Function: name, Description: description}' -f functions.json -t --tabl
 
 ## Parquet Output
 
-> **Note:** Parquet output requires jpx to be built with the `parquet` feature. Pre-built binaries include this feature.
+Parquet input and output require the `parquet` Cargo feature. To enable it, install with `cargo install jpx --features parquet`. Check for `--parquet` in `jpx --help` to see whether your build supports it.
 
 The `--parquet` flag writes query results as a Parquet file using Snappy compression. This requires `--output` (`-o`) to specify the output path.
 
 ```bash
-# Export filtered data as Parquet
-jpx '[?status == `active`]' -f users.json --parquet -o active-users.parquet
-
 # Convert JSON to Parquet for analytics
 jpx '@' -f events.json --parquet -o events.parquet
 ```
@@ -384,7 +381,7 @@ echo '[{"name": "alice", "age": 30, "email": "alice@example.com"}]' | \
 
 ```bash
 # Filter and export as CSV
-jpx '[?status == `active`].{id: id, name: name}' -f users.json --csv
+jpx '[?status == `"active"`].{id: id, name: name}' -f users.json --csv
 ```
 
 ```bash
@@ -398,7 +395,7 @@ total = 100
 
 ## Output to Files
 
-All output formats work with the `-o` flag:
+Use `-o` for formatted output such as JSON, YAML, CSV, and TOML. Ordinary raw string (`-r`) and joined (`-j`) output goes to stdout. Use shell redirection to save it.
 
 ```bash
 # Save as YAML

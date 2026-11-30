@@ -16,7 +16,7 @@ JMESPath's entire syntax fits on an index card:
 | Functions | `name(args)` | Call a function |
 | Literals | `` `"string"` ``, `` `123` ``, `` `true` `` | Literal values |
 
-That's it. No `for`, `if`, `def`, `import`, `class`, `let`, `const`, `=>`, `async`, `await`...
+The original JMESPath grammar has no variable bindings. In default mode, jpx also supports [`let` expressions](../guides/let-expressions.md).
 
 You can learn the entire language in 10 minutes. The power comes from composing simple pieces, not memorizing syntax - the same insight that makes Lisp and shell pipelines compelling.
 
@@ -143,14 +143,10 @@ Python requires knowing what to import before you start. jpx lets you explore fi
 
 ## Safe for Automation
 
-JMESPath expressions are pure functions with no side effects:
+JMESPath expressions transform values in memory. For scripts and automation:
 
-- No "oops I overwrote my file" moments
-- No network calls from within queries
-- No shell injection vulnerabilities
-- Predictable, deterministic behavior
-
-This makes jpx safe to use in scripts and automation.
+- Use deterministic functions when you need reproducible results. Functions such as `now()` and `uuid()` can change between runs.
+- Single-quote shell expressions and pass external values with `--arg` or `--argjson`. See [String Literals and Escaping](escaping.md) for examples.
 
 ## When to Use What
 
@@ -293,7 +289,7 @@ jq and jpx aren't really competing - they have different sweet spots.
 **Use both together:**
 ```bash
 # jq for complex reshaping, jpx for domain functions
-curl api.example.com | jq '.data | recurse | select(.type == "user")' | jpx '[*].{name: name, similarity: jaro_winkler(name, `"target"`)}'
+echo '{"data":[{"type":"user","name":"Ada"}]}' | jq '[.data | .. | objects | select(.type == "user")]' | jpx '[*].{name: name, similarity: jaro_winkler(name, `"target"`)}'
 ```
 
 The choice often comes down to: "Do I need jq's algorithmic power, or jpx's 490+ functions?"

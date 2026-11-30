@@ -179,12 +179,12 @@ jpx 'near_earth_objects[0].{
 
 ## Close Approach Data
 
-### Get Next Close Approach
+### Get the First Recorded Close Approach
 
 ```bash
 jpx 'near_earth_objects[*].{
   name: name_limited,
-  next_approach: close_approach_data[0].close_approach_date,
+  first_recorded_approach: close_approach_data[0].close_approach_date,
   miss_distance_km: close_approach_data[0].miss_distance.kilometers
 }' neo_browse.json
 ```
@@ -194,14 +194,14 @@ jpx 'near_earth_objects[*].{
 One lunar distance = 384,400 km (distance to the Moon):
 
 ```bash
-jpx 'near_earth_objects[*].close_approach_data[*].{
-  asteroid: @.@.@.name_limited,
+jpx 'map(&let $name = name_limited in close_approach_data[*].{
+  asteroid: $name,
   date: close_approach_date,
-  lunar_distances: miss_distance.lunar
-} | flatten(@)' neo_browse.json
+  lunar_distances: to_number(miss_distance.lunar)
+}, near_earth_objects)[] | sort_by(@, &lunar_distances)' neo_browse.json
 ```
 
-### Sort by Miss Distance
+### Sort First Recorded Approaches by Miss Distance
 
 ```bash
 jpx 'near_earth_objects[*].{
@@ -213,11 +213,11 @@ jpx 'near_earth_objects[*].{
 ### Find High-Speed Approaches
 
 ```bash
-jpx 'near_earth_objects[*].{
-  name: name_limited,
-  speed_kph: to_number(close_approach_data[0].relative_velocity.kilometers_per_hour),
-  date: close_approach_data[0].close_approach_date
-} | [?speed_kph > `50000`]' neo_browse.json
+jpx 'map(&let $name = name_limited in close_approach_data[*].{
+  name: $name,
+  speed_kph: to_number(relative_velocity.kilometers_per_hour),
+  date: close_approach_date
+}, near_earth_objects)[] | [?speed_kph > `50000`]' neo_browse.json
 ```
 
 ---
@@ -333,7 +333,7 @@ jpx 'near_earth_objects[*].{
   diameter_min_km: estimated_diameter.kilometers.estimated_diameter_min,
   diameter_max_km: estimated_diameter.kilometers.estimated_diameter_max,
   is_hazardous: is_potentially_hazardous_asteroid,
-  next_approach_date: close_approach_data[0].close_approach_date,
+  first_recorded_approach: close_approach_data[0].close_approach_date,
   miss_distance_km: close_approach_data[0].miss_distance.kilometers,
   velocity_kph: close_approach_data[0].relative_velocity.kilometers_per_hour,
   jpl_url: nasa_jpl_url
@@ -348,7 +348,7 @@ jpx --csv 'near_earth_objects[*].{
   magnitude: absolute_magnitude_h,
   max_diameter_km: estimated_diameter.kilometers.estimated_diameter_max,
   is_hazardous: is_potentially_hazardous_asteroid,
-  approach_date: close_approach_data[0].close_approach_date
+  first_recorded_approach: close_approach_data[0].close_approach_date
 }' neo_browse.json
 ```
 
@@ -360,7 +360,7 @@ jpx --csv 'near_earth_objects[*].{
 
 ```bash
 jpx '{
-  report_title: `Near Earth Object Risk Assessment`,
+  report_title: `"Near Earth Object Risk Assessment"`,
   total_objects: page.total_elements,
   sample_size: length(near_earth_objects),
   potentially_hazardous: {
@@ -368,13 +368,13 @@ jpx '{
     objects: near_earth_objects[?is_potentially_hazardous_asteroid == `true`] | [*].{
       name: name,
       diameter_km: round(estimated_diameter.kilometers.estimated_diameter_max, `2`),
-      next_approach: close_approach_data[0].close_approach_date,
+      first_recorded_approach: close_approach_data[0].close_approach_date,
       miss_lunar: close_approach_data[0].miss_distance.lunar
     }
   },
-  largest_objects: sort_by(near_earth_objects, &estimated_diameter.kilometers.estimated_diameter_max) 
-    | reverse(@) 
-    | [:3] 
+  largest_objects: sort_by(near_earth_objects, &estimated_diameter.kilometers.estimated_diameter_max)
+    | reverse(@)
+    | [:3]
     | [*].{name: name_limited, km: round(estimated_diameter.kilometers.estimated_diameter_max, `1`)}
 }' neo_browse.json
 ```
@@ -389,13 +389,13 @@ jpx 'near_earth_objects
   | reverse(@)
   | [*].{
       name: name,
-      size_category: `LARGE PHA`,
-      diameter_range: concat(
+      size_category: `"LARGE PHA"`,
+      diameter_range: join(`""`, [
         to_string(round(estimated_diameter.kilometers.estimated_diameter_min, `1`)),
-        ` - `,
+        `" - "`,
         to_string(round(estimated_diameter.kilometers.estimated_diameter_max, `1`)),
-        ` km`
-      )
+        `" km"`
+      ])
     }' neo_browse.json
 ```
 
@@ -431,7 +431,7 @@ jpx 'near_earth_objects."2024-01-15"[*].name' neo_day.json
 
 ## Using Query Libraries
 
-Instead of typing these queries repeatedly, save them in a `.jpx` query library. See [examples/nasa-neo.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/nasa-neo.jpx) for a ready-to-use library:
+The [examples/nasa-neo.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/nasa-neo.jpx) query library includes the named queries below. For the risk report in 0.7.0, use the [inline expression](#risk-assessment-report).
 
 ```bash
 # List available queries
@@ -439,7 +439,6 @@ jpx -Q examples/nasa-neo.jpx --list-queries
 
 # Run common analyses
 jpx -Q examples/nasa-neo.jpx:hazardous neo_browse.json
-jpx -Q examples/nasa-neo.jpx:risk-report neo_browse.json
 jpx -Q examples/nasa-neo.jpx:top-5-largest neo_browse.json
 
 # Output as table
