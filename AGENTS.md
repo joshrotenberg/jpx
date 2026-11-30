@@ -260,7 +260,7 @@ List queries: `jpx -Q file.jpx --list-queries`
 - Commit messages: concise, imperative, focused on "why" not "what"
 - PRs: short title (under 70 chars), bulleted summary + test plan in body
 - Tests: add tests for new functions and bug fixes; run full suite before PRing
-- Docs: mdbook site in `docs/` (`book.toml`, pages and `SUMMARY.md` in `docs/src/`); build with `mdbook build docs`; regenerate the function reference with `python3 docs/generate_function_docs.py`
+- Docs: mdbook site in `docs/` (`book.toml`, pages and `SUMMARY.md` in `docs/src/`); build with `mdbook build docs` and check links with `python3 docs/check_links.py docs/book`; regenerate the function reference with `python3 docs/generate_function_docs.py`
 - CI skips Rust/Python jobs for docs-only changes (paths filter on `.md`, `docs/**`)
 
 ### User-facing errors are an interface
