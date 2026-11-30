@@ -360,6 +360,10 @@ fn run() -> Result<i32> {
 
             explain::print_ast(&ast, 0);
             println!();
+            for name in jpx_engine::quoted_comparison_fields(expression, &ast) {
+                println!("Warning: {}", jpx_engine::quoted_field_warning(&name));
+                println!();
+            }
         }
         return Ok(0);
     }
@@ -444,6 +448,13 @@ fn run() -> Result<i32> {
     if args.verbose {
         eprintln!("Total time: {:.3}ms", total_elapsed.as_secs_f64() * 1000.0);
         eprintln!();
+    }
+
+    // An empty result from a comparison with a double-quoted "string" is
+    // almost always a field name mistaken for a string. The hint goes to
+    // stderr; the result and exit code are unchanged.
+    if !args.quiet && !args.schema && is_empty_result(&result) {
+        print_quoted_field_hints(&expressions);
     }
 
     // Determine exit code for --exit-status before output
@@ -856,6 +867,33 @@ fn resolve_positional_input_files(args: &mut Args) -> Result<()> {
 
 /// Parse --arg and --argjson flags and wrap each expression with let bindings.
 /// Returns the expressions unchanged if no variables are defined.
+/// Whether a result is empty: `null`, `[]`, `{}`, `0`, or `false`. A filter
+/// with a mistaken field name matches nothing, so its count is 0 and a test
+/// on it is false.
+fn is_empty_result(result: &Value) -> bool {
+    match result {
+        Value::Null => true,
+        Value::Array(items) => items.is_empty(),
+        Value::Object(map) => map.is_empty(),
+        Value::Number(n) => n.as_f64() == Some(0.0),
+        Value::Bool(b) => !b,
+        Value::String(_) => false,
+    }
+}
+
+/// Print a hint on stderr for each double-quoted identifier compared as if it
+/// were a string.
+fn print_quoted_field_hints(expressions: &[String]) {
+    for expression in expressions {
+        let Ok(ast) = jpx_engine::parse(expression) else {
+            continue;
+        };
+        for name in jpx_engine::quoted_comparison_fields(expression, &ast) {
+            eprintln!("jpx: hint: {}", jpx_engine::quoted_field_warning(&name));
+        }
+    }
+}
+
 fn wrap_with_variable_bindings(expressions: Vec<String>, args: &Args) -> Result<Vec<String>> {
     if args.arg.is_empty() && args.argjson.is_empty() {
         return Ok(expressions);

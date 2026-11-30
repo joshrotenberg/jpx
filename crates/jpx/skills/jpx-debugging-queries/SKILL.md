@@ -129,6 +129,22 @@ A comparison between different types never matches. `` `1` `` is a number,
 `--arg` are strings; use `--argjson` for numbers and booleans.
 `jpx --skills shell-quoting` covers the shell side of this.
 
+A double-quoted word is also a field name, not a string, unlike in jq or SQL.
+`ns == "prod"` compares `ns` with a field called `prod`, so it matches nothing.
+jpx prints a hint on stderr when that leaves an empty result. Write the string
+as `` `"prod"` `` or `'prod'`:
+
+```sh
+jpx -c 'items[?ns == "prod"].name' -f pods.json 2>&1
+jpx -c "items[?ns == 'prod'].name" -f pods.json
+```
+
+```text
+jpx: hint: "prod" is a field name in JMESPath, not a string; for the string, write `"prod"` (backticks) or 'prod'
+[]
+["api-7f9","worker-2c1"]
+```
+
 ## Read parse errors
 
 Parse errors point at the failing position and often suggest a fix. An unknown
