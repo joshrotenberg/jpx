@@ -1,39 +1,36 @@
-# Working with Files
+# Input and Output
 
-jpx provides several ways to read input and write output, making it flexible for different workflows.
+How jpx reads JSON, writes results, and handles several inputs, query files,
+and patches.
 
 ## Reading Input
 
-### From stdin (default)
+jpx can read JSON from multiple sources:
 
-Pipe JSON directly to jpx:
+### Standard Input (stdin)
 
 ```bash
-echo '{"name": "alice"}' | jpx 'name'
-# "alice"
+echo '{"name": "Alice"}' | jpx 'name'
+# "Alice"
 
 cat data.json | jpx 'users[*].name'
-
-curl -s https://api.example.com/data | jpx 'items[0]'
+curl -s https://api.example.com/data | jpx 'results[0]'
 ```
 
-### From a File
-
-Pass the file as a trailing argument (jq-style):
+### File Input
 
 ```bash
+# Trailing argument (jq-style)
 jpx 'users[*].name' data.json
 
-jpx 'settings.theme' config.json
+# Explicit input and expression flags
+jpx -e 'users[*].name' -f data.json
+jpx --file users.json 'length(@)'
 ```
 
-Or use `-f` / `--file` explicitly:
+With `jpx EXPR FILE`, an existing trailing file supplies the input. When using `-e`, pass the input explicitly with `-f`.
 
-```bash
-jpx -f data.json 'users[*].name'
-
-jpx --file config.json 'settings.theme'
-```
+See [Processing Multiple Files](#processing-multiple-files) to evaluate several files in one run.
 
 ### Null Input
 
@@ -52,35 +49,70 @@ jpx -cn 'range(`1`, `5`)'
 
 ## Writing Output
 
-### To stdout (default)
+### Pretty Printing (default)
 
-Output goes to stdout with pretty-printing by default:
+By default, jpx pretty-prints JSON output with colors:
 
 ```bash
-jpx -f data.json 'users[0]'
-# {
-#   "name": "alice",
-#   "age": 30
-# }
+echo '{"a":1,"b":2}' | jpx '@'
 ```
 
-### To a File
-
-Use `-o` or `--output` to write to a file:
-
-```bash
-jpx -f data.json 'users[?active]' -o active-users.json
-
-jpx -f input.json '@' --output result.json
+Output:
+```json
+{
+  "a": 1,
+  "b": 2
+}
 ```
 
 ### Compact Output
 
-Use `-c` or `--compact` for single-line JSON (no pretty-printing):
+Use `-c` for single-line output:
 
 ```bash
-jpx -c -f data.json 'users[0]'
-# {"name":"alice","age":30}
+echo '{"a":1,"b":2}' | jpx -c '@'
+```
+
+Output:
+```json
+{"a":1,"b":2}
+```
+
+### Raw Strings
+
+Use `-r` to output strings without quotes:
+
+```bash
+echo '{"msg": "hello"}' | jpx -r 'msg'
+```
+
+Output:
+```
+hello
+```
+
+### Output to File
+
+Write results to a file:
+
+```bash
+jpx 'users[*].email' -f data.json -o emails.json
+# (writes to emails.json)
+```
+
+## Slurp Mode
+
+Read multiple JSON objects into an array:
+
+```bash
+echo '{"a":1}
+{"b":2}
+{"c":3}' | jpx -s 'length(@)'
+```
+
+Output:
+```
+3
 ```
 
 ## Processing Multiple Files
@@ -159,6 +191,38 @@ across all records (counts, `group_by`, sorting), use `--slurp` instead;
 Tested recipes live in
 [`crates/jpx/tests/fixtures/agent_recipes/recipes.json`](https://github.com/joshrotenberg/jpx/blob/main/crates/jpx/tests/fixtures/agent_recipes/recipes.json).
 
+## Expression as Positional Argument
+
+The expression can be the first positional argument, with an optional trailing file:
+
+```bash
+jpx 'users[*].name' data.json
+jpx 'users[*].name' -f data.json
+```
+
+Or use `-e` / `--expression`:
+
+```bash
+jpx -e 'users[*].name' -f data.json
+```
+
+## Chaining Expressions
+
+Three ways to chain transformations:
+
+```bash
+# 1. Pipes within a single expression (most common)
+jpx 'users | [*].name | sort(@)' -f data.json
+
+# 2. Multiple positional arguments
+jpx 'users' '[*].name' 'sort(@)' -f data.json
+
+# 3. Multiple -e flags
+jpx -e 'users' -e '[*].name' -e 'sort(@)' -f data.json
+```
+
+All three are equivalent - each expression receives the output of the previous one.
+
 ## Query Files
 
 Store queries in files for reuse:
@@ -225,6 +289,46 @@ Apply a JSON Merge Patch (RFC 7396):
 jpx --merge updates.json -f document.json
 ```
 
+## Verbose Mode
+
+See expression details and timing:
+
+```bash
+echo '{"x": 1}' | jpx -v 'x'
+```
+
+Output:
+```
+Input: object (1 keys)
+
+[1] Expression: x
+[1] Result: number (1)
+[1] Time: 0.040ms
+
+Total time: 0.214ms
+1
+```
+
+## Quiet Mode
+
+Quiet mode suppresses warnings about skipped streaming records. Fatal errors still go to stderr.
+
+```bash
+printf '%s\n' '1' 'bad' '2' | jpx -q --stream '@'
+# 1
+# 2
+```
+
+## Color Control
+
+Control colorized output:
+
+```bash
+jpx --color=always 'name' -f data.json  # Force colors
+jpx --color=never 'name' -f data.json   # No colors
+jpx --color=auto 'name' -f data.json    # Auto-detect (default)
+```
+
 ## Tips
 
 ### Checking File Validity
@@ -258,7 +362,7 @@ jpx --from "$handle" --schema
 jpx --from "$handle" 'users[*].name'
 ```
 
-See the [CLI reference](commands.md#data-analysis) for cache listing and cleanup.
+See the [CLI reference](./commands.md#data-analysis) for cache listing and cleanup.
 
 ### Benchmarking File Operations
 

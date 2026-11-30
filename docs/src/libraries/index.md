@@ -31,7 +31,7 @@ Model Context Protocol server exposing 23 JMESPath tools to AI assistants, built
 
 - 23 tools across evaluation, document inspection, function discovery, and JSON utilities, for hosts without a shell
 - Install with `cargo install jpx-mcp`, or run the `ghcr.io/joshrotenberg/jpx-mcp` image
-- See the [MCP Server](mcp/overview.md) section for setup and the full tool list
+- See the [MCP Server](../mcp/overview.md) section for setup and the full tool list
 
 [crates.io](https://crates.io/crates/jpx-mcp) | [docs.rs](https://docs.rs/jpx-mcp)
 

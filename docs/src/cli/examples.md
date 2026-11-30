@@ -421,7 +421,7 @@ jpx -Q examples/cookbook.jpx --list-queries
 jpx -Q examples/cookbook.jpx:filter-sort-transform data.json
 ```
 
-See [Query Files](query-files.md) for more on creating and using query libraries.
+See [Query Files](./query-files.md) for more on creating and using query libraries.
 
 ### Debug complex expressions
 

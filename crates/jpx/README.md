@@ -38,7 +38,7 @@ jq '.name | ascii_upcase'               jpx 'upper(name)'
 
 **Choose jq** for: streaming large files, custom function definitions, complex recursive transformations.
 
-**[Full comparison →](https://joshrotenberg.github.io/jpx/cli/why-jpx.html)**
+**[Full comparison →](https://joshrotenberg.com/jpx/appendix/why-jpx.html)**
 
 ## Quick Start (Docker)
 

@@ -34,7 +34,7 @@ The test measures the full serialized `CallToolResult`, including text content
 and `structuredContent`. JSON-RPC framing adds another 34 bytes for the example
 response with numeric request ID `1`; other IDs and transports can add different
 overhead. The 50 MiB input ceiling does not bound this response size or evaluation
-allocations. See [typed limits and precision](tools.md#typed-limits-and-precision).
+allocations. See [typed limits and precision](./tools.md#typed-limits-and-precision).
 
 ## Data Exploration
 
