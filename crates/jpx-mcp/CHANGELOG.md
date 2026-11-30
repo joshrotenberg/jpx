@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.8.0...jpx-mcp-v0.8.1) - 2026-11-30
+
+### Other
+
+- update Cargo.lock dependencies
+
 ## [0.8.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.7.2...jpx-mcp-v0.8.0) - 2026-11-30
 
 ### Added
