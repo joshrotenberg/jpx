@@ -43,4 +43,4 @@ Use jpx functions in Python via the `jpx` package on PyPI.
 - `CompiledExpression` class for reusing compiled expressions
 - `JpxEngine` class wrapping the full engine
 
-[PyPI](https://pypi.org/project/jpx/)
+See [Python](./python.md) for usage. [PyPI](https://pypi.org/project/jpx/)

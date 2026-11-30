@@ -45,20 +45,21 @@ jpx.describe("group_by")        # metadata for a single function
 
 `JpxEngine` exposes the complete engine: batch evaluation, function
 introspection, JSON utilities (diff, patch, merge, stats, paths), and a named
-query store scoped to that `JpxEngine` instance.
+query store scoped to that `JpxEngine` instance. The JSON utilities take JSON
+strings.
 
 ```python
 from jpx import JpxEngine
 
 engine = JpxEngine()
 engine.evaluate("a.b", {"a": {"b": 1}})
-engine.diff({"a": 1}, {"a": 2})        # RFC 6902 patch
-engine.stats({"a": [1, 2, 3]})          # structural stats
+engine.diff('{"a": 1}', '{"a": 2}')  # RFC 6902 patch
+engine.stats('{"a": [1, 2, 3]}')        # structural stats
 ```
 
 ## Links
 
-- Documentation: https://joshrotenberg.github.io/jpx/
+- Documentation: https://joshrotenberg.com/jpx/libraries/python.html
 - Source and issues: https://github.com/joshrotenberg/jpx
 
 ## License
