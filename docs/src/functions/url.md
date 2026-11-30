@@ -78,13 +78,13 @@ URL decode a string
 
 ```text
 # Decode space
-url_decode('hello%20world') -> \"hello world\"
+url_decode('hello%20world') -> "hello world"
 # Decode plus sign
-url_decode('a%2Bb') -> \"a+b\"
+url_decode('a%2Bb') -> "a+b"
 # Decode percent
-url_decode('100%25') -> \"100%\"
+url_decode('100%25') -> "100%"
 # No encoding
-url_decode('hello') -> \"hello\"
+url_decode('hello') -> "hello"
 ```
 
 ### url_encode
@@ -97,13 +97,13 @@ URL encode a string
 
 ```text
 # Encode space
-url_encode('hello world') -> \"hello%20world\"
+url_encode('hello world') -> "hello%20world"
 # Encode plus
-url_encode('a+b') -> \"a%2Bb\"
+url_encode('a+b') -> "a%2Bb"
 # Encode percent
-url_encode('100%') -> \"100%25\"
+url_encode('100%') -> "100%25"
 # No special chars
-url_encode('hello') -> \"hello\"
+url_encode('hello') -> "hello"
 ```
 
 ### url_parse

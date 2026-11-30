@@ -12,7 +12,7 @@ Functions for transforming, inspecting, and formatting strings.
 | [`camel_case`](#camel_case) | `string -> string` | Convert to camelCase |
 | [`capitalize`](#capitalize) | `string -> string` | Capitalize the first character |
 | [`center`](#center) | `string, number, string? -> string` | Center-pad string to given width |
-| [`concat`](#concat) | `string... -> string` | Concatenate strings |
+| [`concat`](#concat) | `array\|string, string... -> string` | Concatenate strings, or join an array of strings with an optional separator |
 | [`deburr`](#deburr) | `string -> string` | Remove diacritical marks by mapping Latin-1 accented characters to ASCII equivalents |
 | [`escape`](#escape) | `string -> string` | Escape HTML special characters (& < > " ') into entities |
 | [`escape_regex`](#escape_regex) | `string -> string` | Escape regular-expression metacharacters with a backslash |
@@ -73,11 +73,11 @@ Truncate string with ellipsis suffix
 
 ```text
 # Default ellipsis
-abbreviate('hello world', `8`) -> \"hello...\"
+abbreviate('hello world', `8`) -> "hello..."
 # No truncation needed
-abbreviate('hello', `10`) -> \"hello\"
+abbreviate('hello', `10`) -> "hello"
 # Custom suffix
-abbreviate('hello world', `8`, '>>') -> \"hello >>\"
+abbreviate('hello world', `8`, '>>') -> "hello >>"
 ```
 
 ### camel_case
@@ -90,11 +90,11 @@ Convert to camelCase
 
 ```text
 # From snake_case
-camel_case('hello_world') -> \"helloWorld\"
+camel_case('hello_world') -> "helloWorld"
 # From kebab-case
-camel_case('hello-world') -> \"helloWorld\"
+camel_case('hello-world') -> "helloWorld"
 # From title case
-camel_case('Hello World') -> \"helloWorld\"
+camel_case('Hello World') -> "helloWorld"
 ```
 
 ### capitalize
@@ -107,11 +107,11 @@ Capitalize the first character
 
 ```text
 # Basic capitalize
-capitalize('hello') -> \"Hello\"
+capitalize('hello') -> "Hello"
 # Already uppercase
-capitalize('HELLO') -> \"HELLO\"
+capitalize('HELLO') -> "HELLO"
 # Empty string
-capitalize('') -> \"\"
+capitalize('') -> ""
 ```
 
 ### center
@@ -124,28 +124,30 @@ Center-pad string to given width
 
 ```text
 # Center with spaces
-center('hi', `6`) -> \"  hi  \"
+center('hi', `6`) -> "  hi  "
 # Center with dashes
-center('hi', `6`, '-') -> \"--hi--\"
+center('hi', `6`, '-') -> "--hi--"
 # Already wider
-center('hello', `3`) -> \"hello\"
+center('hello', `3`) -> "hello"
 ```
 
 ### concat
 
-Concatenate strings
+Concatenate strings, or join an array of strings with an optional separator
 
-**Signature:** `string... -> string`
+**Signature:** `array|string, string... -> string`
 
 **Examples:**
 
 ```text
 # Multiple strings
-concat('hello', ' ', 'world') -> \"hello world\"
+concat('hello', ' ', 'world') -> "hello world"
+# Array with a separator
+concat(['a', 'b', 'c'], '-') -> "a-b-c"
 # Two strings
-concat('a', 'b') -> \"ab\"
+concat('a', 'b') -> "ab"
 # Single string
-concat('only') -> \"only\"
+concat('only') -> "only"
 ```
 
 ### deburr
@@ -158,9 +160,9 @@ Remove diacritical marks by mapping Latin-1 accented characters to ASCII equival
 
 ```text
 # Strips accents
-deburr('déjà vu') -> \"deja vu\"
+deburr('déjà vu') -> "deja vu"
 # Plain ASCII unchanged
-deburr('hello') -> \"hello\"
+deburr('hello') -> "hello"
 ```
 
 ### escape
@@ -173,7 +175,7 @@ Escape HTML special characters (& < > " ') into entities
 
 ```text
 # Escapes < and &
-escape('a < b & c') -> \"a &lt; b &amp; c\"
+escape('a < b & c') -> "a &lt; b &amp; c"
 ```
 
 ### escape_regex
@@ -186,7 +188,7 @@ Escape regular-expression metacharacters with a backslash
 
 ```text
 # Escapes parentheses
-escape_regex('(group)') -> \"\\(group\\)\"
+escape_regex('(group)') -> "\\(group\\)"
 ```
 
 ### explode
@@ -254,9 +256,9 @@ Substitute placeholders in a template using positional ({0}) or named ({key}) re
 
 ```text
 # Positional substitution
-format('Hello {0}', 'World') -> \"Hello World\"
+format('Hello {0}', 'World') -> "Hello World"
 # Named substitution
-format('Hello {name}', {name: 'World'}) -> \"Hello World\"
+format('Hello {name}', {name: 'World'}) -> "Hello World"
 ```
 
 ### humanize
@@ -269,9 +271,9 @@ Convert an identifier to a human-readable phrase (first word capitalized, rest l
 
 ```text
 # From snake_case
-humanize('first_name') -> \"First name\"
+humanize('first_name') -> "First name"
 # From camelCase
-humanize('helloWorld') -> \"Hello world\"
+humanize('helloWorld') -> "Hello world"
 ```
 
 ### implode
@@ -284,11 +286,11 @@ Convert an array of Unicode codepoints to a string
 
 ```text
 # ASCII codepoints
-implode([97, 98, 99]) -> \"abc\"
+implode([97, 98, 99]) -> "abc"
 # Unicode codepoints
-implode([65, 9786]) -> \"A☺\"
+implode([65, 9786]) -> "A☺"
 # Empty array
-implode([]) -> \"\"
+implode([]) -> ""
 ```
 
 ### indices
@@ -352,11 +354,11 @@ Convert to kebab-case
 
 ```text
 # From camelCase
-kebab_case('helloWorld') -> \"hello-world\"
+kebab_case('helloWorld') -> "hello-world"
 # From snake_case
-kebab_case('hello_world') -> \"hello-world\"
+kebab_case('hello_world') -> "hello-world"
 # From title case
-kebab_case('Hello World') -> \"hello-world\"
+kebab_case('Hello World') -> "hello-world"
 ```
 
 ### lower
@@ -371,11 +373,11 @@ Convert string to lowercase
 
 ```text
 # All uppercase
-lower('HELLO') -> \"hello\"
+lower('HELLO') -> "hello"
 # Mixed case
-lower('Hello World') -> \"hello world\"
+lower('Hello World') -> "hello world"
 # Already lowercase
-lower('hello') -> \"hello\"
+lower('hello') -> "hello"
 ```
 
 ### lower_case
@@ -388,7 +390,7 @@ Lowercase every character (no word splitting; same as lower)
 
 ```text
 # Per-character lowercase
-lower_case('fooBar') -> \"foobar\"
+lower_case('fooBar') -> "foobar"
 ```
 
 ### ltrimstr
@@ -401,11 +403,11 @@ Remove prefix from string if present
 
 ```text
 # Remove prefix
-ltrimstr('foobar', 'foo') -> \"bar\"
+ltrimstr('foobar', 'foo') -> "bar"
 # Prefix not found
-ltrimstr('foobar', 'bar') -> \"foobar\"
+ltrimstr('foobar', 'bar') -> "foobar"
 # Empty prefix
-ltrimstr('hello', '') -> \"hello\"
+ltrimstr('hello', '') -> "hello"
 ```
 
 ### normalize_whitespace
@@ -418,11 +420,11 @@ Collapse multiple whitespace to single space
 
 ```text
 # Multiple spaces
-normalize_whitespace('a  b  c') -> \"a b c\"
+normalize_whitespace('a  b  c') -> "a b c"
 # Newlines to space
-normalize_whitespace('a\\n\\nb') -> \"a b\"
+normalize_whitespace('a\\n\\nb') -> "a b"
 # Already normalized
-normalize_whitespace('hello') -> \"hello\"
+normalize_whitespace('hello') -> "hello"
 ```
 
 ### obscure
@@ -435,11 +437,11 @@ Mask all but the last N characters, with an optional mask character (defaults to
 
 ```text
 # Credit card
-obscure('4111111111111111', `4`) -> \"************1111\"
+obscure('4111111111111111', `4`) -> "************1111"
 # Mask all
-obscure('secret', `0`) -> \"******\"
+obscure('secret', `0`) -> "******"
 # Custom mask char
-obscure('password', `4`, '#') -> \"####word\"
+obscure('password', `4`, '#') -> "####word"
 ```
 
 ### pad_left
@@ -454,11 +456,11 @@ Pad string on the left to reach target length
 
 ```text
 # Zero-pad number
-pad_left('5', `3`, '0') -> \"005\"
+pad_left('5', `3`, '0') -> "005"
 # Right-align text
-pad_left('hi', `5`, ' ') -> \"   hi\"
+pad_left('hi', `5`, ' ') -> "   hi"
 # Already long enough
-pad_left('hello', `3`, '0') -> \"hello\"
+pad_left('hello', `3`, '0') -> "hello"
 ```
 
 ### pad_right
@@ -473,11 +475,11 @@ Pad string on the right to reach target length
 
 ```text
 # Pad with zeros
-pad_right('5', `3`, '0') -> \"500\"
+pad_right('5', `3`, '0') -> "500"
 # Left-align text
-pad_right('hi', `5`, ' ') -> \"hi   \"
+pad_right('hi', `5`, ' ') -> "hi   "
 # Already long enough
-pad_right('hello', `3`, '0') -> \"hello\"
+pad_right('hello', `3`, '0') -> "hello"
 ```
 
 ### pascal_case
@@ -490,9 +492,9 @@ Convert to PascalCase (UpperCamelCase) with no separators
 
 ```text
 # From snake_case
-pascal_case('hello_world') -> \"HelloWorld\"
+pascal_case('hello_world') -> "HelloWorld"
 # From kebab-case
-pascal_case('hello-world') -> \"HelloWorld\"
+pascal_case('hello-world') -> "HelloWorld"
 ```
 
 ### redact_pattern
@@ -505,11 +507,11 @@ Redact regex pattern matches with replacement
 
 ```text
 # Redact email
-redact_pattern('email: test@example.com', '\\S+@\\S+', '[EMAIL]') -> \"email: [EMAIL]\"
+redact_pattern('email: test@example.com', '\\S+@\\S+', '[EMAIL]') -> "email: [EMAIL]"
 # Redact phone
-redact_pattern('call 555-1234', '\\d{3}-\\d{4}', '[PHONE]') -> \"call [PHONE]\"
+redact_pattern('call 555-1234', '\\d{3}-\\d{4}', '[PHONE]') -> "call [PHONE]"
 # No matches
-redact_pattern('no match', 'xyz', '[X]') -> \"no match\"
+redact_pattern('no match', 'xyz', '[X]') -> "no match"
 ```
 
 ### repeat
@@ -522,11 +524,11 @@ Repeat a string n times
 
 ```text
 # Repeat 3 times
-repeat('ab', `3`) -> \"ababab\"
+repeat('ab', `3`) -> "ababab"
 # Create separator
-repeat('-', `5`) -> \"-----\"
+repeat('-', `5`) -> "-----"
 # Zero times
-repeat('x', `0`) -> \"\"
+repeat('x', `0`) -> ""
 ```
 
 ### replace
@@ -541,11 +543,11 @@ Replace occurrences of a substring. Use backtick-JSON syntax: replace(text, `"\n
 
 ```text
 # Replace all occurrences
-replace(`"hello"`, `"l"`, `"L"`) -> \"heLLo\"
+replace(`"hello"`, `"l"`, `"L"`) -> "heLLo"
 # Replace newlines
-replace(`"line1\\nline2"`, `"\\n"`, `" "`) -> \"line1 line2\"
+replace(`"line1\\nline2"`, `"\\n"`, `" "`) -> "line1 line2"
 # Replace all
-replace(`"aaa"`, `"a"`, `"b"`) -> \"bbb\"
+replace(`"aaa"`, `"a"`, `"b"`) -> "bbb"
 ```
 
 ### reverse_string
@@ -558,11 +560,11 @@ Reverse a string
 
 ```text
 # Reverse word
-reverse_string('hello') -> \"olleh\"
+reverse_string('hello') -> "olleh"
 # Two chars
-reverse_string('ab') -> \"ba\"
+reverse_string('ab') -> "ba"
 # Empty string
-reverse_string('') -> \"\"
+reverse_string('') -> ""
 ```
 
 ### rtrimstr
@@ -575,13 +577,13 @@ Remove suffix from string if present
 
 ```text
 # Remove suffix
-rtrimstr('foobar', 'bar') -> \"foo\"
+rtrimstr('foobar', 'bar') -> "foo"
 # Remove file extension
-rtrimstr('hello.txt', '.txt') -> \"hello\"
+rtrimstr('hello.txt', '.txt') -> "hello"
 # Suffix not present
-rtrimstr('hello', 'xyz') -> \"hello\"
+rtrimstr('hello', 'xyz') -> "hello"
 # Only removes once
-rtrimstr('barbar', 'bar') -> \"bar\"
+rtrimstr('barbar', 'bar') -> "bar"
 ```
 
 ### shell_escape
@@ -594,13 +596,13 @@ Escape a string for safe use in shell commands (POSIX sh compatible, jq parity)
 
 ```text
 # Simple string unchanged
-shell_escape('hello') -> \"hello\"
+shell_escape('hello') -> "hello"
 # Spaces get quoted
-shell_escape('hello world') -> \"'hello world'\"
+shell_escape('hello world') -> "'hello world'"
 # Variables are escaped
-shell_escape('$PATH') -> \"'$PATH'\"
+shell_escape('$PATH') -> "'$PATH'"
 # Single quotes escaped
-shell_escape('it'\\''s') -> \"'it'\\\\''s'\"
+shell_escape('it'\\''s') -> "'it'\\\\''s'"
 ```
 
 ### shouty_kebab_case
@@ -613,9 +615,9 @@ Convert to SHOUTY-KEBAB-CASE (uppercase words joined by hyphens)
 
 ```text
 # From camelCase
-shouty_kebab_case('helloWorld') -> \"HELLO-WORLD\"
+shouty_kebab_case('helloWorld') -> "HELLO-WORLD"
 # From snake_case
-shouty_kebab_case('hello_world') -> \"HELLO-WORLD\"
+shouty_kebab_case('hello_world') -> "HELLO-WORLD"
 ```
 
 ### shouty_snake_case
@@ -628,9 +630,9 @@ Convert to SHOUTY_SNAKE_CASE (uppercase words joined by underscores)
 
 ```text
 # From camelCase
-shouty_snake_case('helloWorld') -> \"HELLO_WORLD\"
+shouty_snake_case('helloWorld') -> "HELLO_WORLD"
 # From kebab-case
-shouty_snake_case('hello-world') -> \"HELLO_WORLD\"
+shouty_snake_case('hello-world') -> "HELLO_WORLD"
 ```
 
 ### slice
@@ -643,13 +645,13 @@ Extract substring by start and end index
 
 ```text
 # Middle slice
-slice('hello', `1`, `4`) -> \"ell\"
+slice('hello', `1`, `4`) -> "ell"
 # From start
-slice('hello', `0`, `2`) -> \"he\"
+slice('hello', `0`, `2`) -> "he"
 # To end
-slice('hello', `3`, `5`) -> \"lo\"
+slice('hello', `3`, `5`) -> "lo"
 # Two characters
-slice('abcdef', `2`, `4`) -> \"cd\"
+slice('abcdef', `2`, `4`) -> "cd"
 ```
 
 ### snake_case
@@ -662,13 +664,13 @@ Convert to snake_case
 
 ```text
 # From camelCase
-snake_case('helloWorld') -> \"hello_world\"
+snake_case('helloWorld') -> "hello_world"
 # From PascalCase
-snake_case('HelloWorld') -> \"hello_world\"
+snake_case('HelloWorld') -> "hello_world"
 # From kebab-case
-snake_case('hello-world') -> \"hello_world\"
+snake_case('hello-world') -> "hello_world"
 # From UPPER_CASE
-snake_case('HELLO_WORLD') -> \"hello_world\"
+snake_case('HELLO_WORLD') -> "hello_world"
 ```
 
 ### split
@@ -683,13 +685,13 @@ Split string by delimiter. Use backtick-JSON syntax for literals: split(text, `"
 
 ```text
 # Basic split
-split(`"a,b,c"`, `","`) -> [\"a\", \"b\", \"c\"]
+split(`"a,b,c"`, `","`) -> ["a", "b", "c"]
 # Split by space
-split(`"hello world"`, `" "`) -> [\"hello\", \"world\"]
+split(`"hello world"`, `" "`) -> ["hello", "world"]
 # Split on newline
-split(`"line1\\nline2"`, `"\\n"`) -> [\"line1\", \"line2\"]
+split(`"line1\\nline2"`, `"\\n"`) -> ["line1", "line2"]
 # No delimiter found
-split(`"no-delim"`, `","`) -> [\"no-delim\"]
+split(`"no-delim"`, `","`) -> ["no-delim"]
 ```
 
 ### sprintf
@@ -702,13 +704,13 @@ Printf-style string formatting
 
 ```text
 # Float formatting
-sprintf('Pi is %.2f', `3.14159`) -> \"Pi is 3.14\"
+sprintf('Pi is %.2f', `3.14159`) -> "Pi is 3.14"
 # String interpolation
-sprintf('Hello %s', 'world') -> \"Hello world\"
+sprintf('Hello %s', 'world') -> "Hello world"
 # Integer formatting
-sprintf('%d items', `42`) -> \"42 items\"
+sprintf('%d items', `42`) -> "42 items"
 # Multiple args
-sprintf('%s: %d', 'count', `5`) -> \"count: 5\"
+sprintf('%s: %d', 'count', `5`) -> "count: 5"
 ```
 
 ### start_case
@@ -721,9 +723,9 @@ Convert to Start Case: capitalize each word, lowercase the rest, space-separated
 
 ```text
 # From snake_case
-start_case('hello_world') -> \"Hello World\"
+start_case('hello_world') -> "Hello World"
 # From camelCase
-start_case('helloWorld') -> \"Hello World\"
+start_case('helloWorld') -> "Hello World"
 ```
 
 ### substr
@@ -736,13 +738,13 @@ Extract substring by start index and length
 
 ```text
 # From index 1, length 3
-substr('hello', `1`, `3`) -> \"ell\"
+substr('hello', `1`, `3`) -> "ell"
 # From start
-substr('hello', `0`, `2`) -> \"he\"
+substr('hello', `0`, `2`) -> "he"
 # Middle portion
-substr('abcdef', `2`, `2`) -> \"cd\"
+substr('abcdef', `2`, `2`) -> "cd"
 # Single character
-substr('hello', `4`, `1`) -> \"o\"
+substr('hello', `4`, `1`) -> "o"
 ```
 
 ### title
@@ -755,13 +757,13 @@ Convert to title case
 
 ```text
 # Basic title case
-title('hello world') -> \"Hello World\"
+title('hello world') -> "Hello World"
 # From uppercase
-title('HELLO WORLD') -> \"Hello World\"
+title('HELLO WORLD') -> "Hello World"
 # Single word
-title('hello') -> \"Hello\"
+title('hello') -> "Hello"
 # Single letters
-title('a b c') -> \"A B C\"
+title('a b c') -> "A B C"
 ```
 
 ### title_case
@@ -774,9 +776,9 @@ Convert to Title Case with space-separated capitalized words
 
 ```text
 # From snake_case
-title_case('hello_world') -> \"Hello World\"
+title_case('hello_world') -> "Hello World"
 # From camelCase
-title_case('fooBar') -> \"Foo Bar\"
+title_case('fooBar') -> "Foo Bar"
 ```
 
 ### train_case
@@ -789,9 +791,9 @@ Convert to Train-Case: capitalized words joined by hyphens
 
 ```text
 # From snake_case
-train_case('hello_world') -> \"Hello-World\"
+train_case('hello_world') -> "Hello-World"
 # From camelCase
-train_case('fooBar') -> \"Foo-Bar\"
+train_case('fooBar') -> "Foo-Bar"
 ```
 
 ### trim
@@ -806,13 +808,13 @@ Remove leading and trailing whitespace
 
 ```text
 # Remove both sides
-trim('  hello  ') -> \"hello\"
+trim('  hello  ') -> "hello"
 # No whitespace
-trim('hello') -> \"hello\"
+trim('hello') -> "hello"
 # Only whitespace
-trim('   ') -> \"\"
+trim('   ') -> ""
 # Tabs and newlines
-trim('\t\nhello\t\n') -> \"hello\"
+trim('\t\nhello\t\n') -> "hello"
 ```
 
 ### trim_left
@@ -827,13 +829,13 @@ Remove leading whitespace
 
 ```text
 # Remove leading spaces
-trim_left('  hello') -> \"hello\"
+trim_left('  hello') -> "hello"
 # Trailing preserved
-trim_left('hello  ') -> \"hello  \"
+trim_left('hello  ') -> "hello  "
 # Remove tabs
-trim_left('\t\thello') -> \"hello\"
+trim_left('\t\thello') -> "hello"
 # No change needed
-trim_left('hello') -> \"hello\"
+trim_left('hello') -> "hello"
 ```
 
 ### trim_right
@@ -848,13 +850,13 @@ Remove trailing whitespace
 
 ```text
 # Remove trailing spaces
-trim_right('hello  ') -> \"hello\"
+trim_right('hello  ') -> "hello"
 # Leading preserved
-trim_right('  hello') -> \"  hello\"
+trim_right('  hello') -> "  hello"
 # Remove tabs
-trim_right('hello\t\t') -> \"hello\"
+trim_right('hello\t\t') -> "hello"
 # No change needed
-trim_right('hello') -> \"hello\"
+trim_right('hello') -> "hello"
 ```
 
 ### truncate
@@ -867,9 +869,9 @@ Truncate to a maximum length, appending a suffix (default "...") that counts tow
 
 ```text
 # Truncate to 5 chars incl ellipsis
-truncate('hello world', `5`) -> \"he...\"
+truncate('hello world', `5`) -> "he..."
 # Shorter than max, unchanged
-truncate('hi', `10`) -> \"hi\"
+truncate('hi', `10`) -> "hi"
 ```
 
 ### unescape
@@ -882,7 +884,7 @@ Unescape HTML entities (&amp; &lt; &gt; &quot; &#39;) back to characters
 
 ```text
 # Unescapes &lt; and &amp;
-unescape('a &lt; b &amp; c') -> \"a < b & c\"
+unescape('a &lt; b &amp; c') -> "a < b & c"
 ```
 
 ### upper
@@ -897,13 +899,13 @@ Convert string to uppercase
 
 ```text
 # Basic uppercase
-upper('hello') -> \"HELLO\"
+upper('hello') -> "HELLO"
 # Mixed case
-upper('Hello World') -> \"HELLO WORLD\"
+upper('Hello World') -> "HELLO WORLD"
 # Already uppercase
-upper('HELLO') -> \"HELLO\"
+upper('HELLO') -> "HELLO"
 # With numbers
-upper('abc123') -> \"ABC123\"
+upper('abc123') -> "ABC123"
 ```
 
 ### upper_case
@@ -916,7 +918,7 @@ Uppercase every character (no word splitting; same as upper)
 
 ```text
 # Per-character uppercase
-upper_case('fooBar') -> \"FOOBAR\"
+upper_case('fooBar') -> "FOOBAR"
 ```
 
 ### words
@@ -944,11 +946,11 @@ Wrap text to specified width
 
 ```text
 # Wrap at word boundary
-wrap('hello world', `5`) -> \"hello\\nworld\"
+wrap('hello world', `5`) -> "hello\\nworld"
 # Multiple wraps
-wrap('a b c d e', `3`) -> \"a b\\nc d\\ne\"
+wrap('a b c d e', `3`) -> "a b\\nc d\\ne"
 # No wrap needed
-wrap('short', `10`) -> \"short\"
+wrap('short', `10`) -> "short"
 # Longer text
-wrap('one two three', `7`) -> \"one two\\nthree\"
+wrap('one two three', `7`) -> "one two\\nthree"
 ```

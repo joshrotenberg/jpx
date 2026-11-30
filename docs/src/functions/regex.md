@@ -43,9 +43,9 @@ Extract regex matches. Use backtick-JSON syntax: regex_extract(text, `"\\w+"`)
 
 ```text
 # Extract numbers
-regex_extract(`"a1b2"`, `"\\\\d+"`) -> [\"1\", \"2\"]
+regex_extract(`"a1b2"`, `"\\\\d+"`) -> ["1", "2"]
 # Extract words
-regex_extract(`"hello world"`, `"\\\\w+"`) -> [\"hello\", \"world\"]
+regex_extract(`"hello world"`, `"\\\\w+"`) -> ["hello", "world"]
 # No matches
 regex_extract(`"abc"`, `"\\\\d+"`) -> []
 ```
@@ -77,11 +77,11 @@ Replace regex matches. Use backtick-JSON syntax: regex_replace(text, `"\\d+"`, `
 
 ```text
 # Replace digits
-regex_replace(`"a1b2"`, `"\\\\d+"`, `"X"`) -> \"aXbX\"
+regex_replace(`"a1b2"`, `"\\\\d+"`, `"X"`) -> "aXbX"
 # Replace spaces
-regex_replace(`"hello world"`, `"\\\\s+"`, `"-"`) -> \"hello-world\"
+regex_replace(`"hello world"`, `"\\\\s+"`, `"-"`) -> "hello-world"
 # No match unchanged
-regex_replace(`"abc"`, `"x"`, `"y"`) -> \"abc\"
+regex_replace(`"abc"`, `"x"`, `"y"`) -> "abc"
 ```
 
 ### regex_split
@@ -94,9 +94,9 @@ Split a string by a regex pattern. Use backtick-JSON syntax: regex_split(text, `
 
 ```text
 # Split by comma
-regex_split(`"a,b,c"`, `","`) -> [\"a\", \"b\", \"c\"]
+regex_split(`"a,b,c"`, `","`) -> ["a", "b", "c"]
 # Split by whitespace
-regex_split(`"hello   world"`, `"\\\\s+"`) -> [\"hello\", \"world\"]
+regex_split(`"hello   world"`, `"\\\\s+"`) -> ["hello", "world"]
 # No match returns single element
-regex_split(`"abc"`, `","`) -> [\"abc\"]
+regex_split(`"abc"`, `","`) -> ["abc"]
 ```

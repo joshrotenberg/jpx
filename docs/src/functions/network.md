@@ -28,11 +28,11 @@ Get broadcast address from CIDR
 
 ```text
 # /24 network
-cidr_broadcast('192.168.1.0/24') -> \"192.168.1.255\"
+cidr_broadcast('192.168.1.0/24') -> "192.168.1.255"
 # /8 network
-cidr_broadcast('10.0.0.0/8') -> \"10.255.255.255\"
+cidr_broadcast('10.0.0.0/8') -> "10.255.255.255"
 # /16 network
-cidr_broadcast('172.16.0.0/16') -> \"172.16.255.255\"
+cidr_broadcast('172.16.0.0/16') -> "172.16.255.255"
 ```
 
 ### cidr_contains
@@ -62,11 +62,11 @@ Get network address from CIDR
 
 ```text
 # /24 network
-cidr_network('192.168.1.0/24') -> \"192.168.1.0\"
+cidr_network('192.168.1.0/24') -> "192.168.1.0"
 # /8 network
-cidr_network('10.0.0.0/8') -> \"10.0.0.0\"
+cidr_network('10.0.0.0/8') -> "10.0.0.0"
 # Host in network
-cidr_network('192.168.1.100/24') -> \"192.168.1.0\"
+cidr_network('192.168.1.100/24') -> "192.168.1.0"
 ```
 
 ### cidr_prefix
@@ -96,11 +96,11 @@ Convert integer to IP address
 
 ```text
 # Private IP
-int_to_ip(`3232235777`) -> \"192.168.1.1\"
+int_to_ip(`3232235777`) -> "192.168.1.1"
 # Zero
-int_to_ip(`0`) -> \"0.0.0.0\"
+int_to_ip(`0`) -> "0.0.0.0"
 # Max value
-int_to_ip(`4294967295`) -> \"255.255.255.255\"
+int_to_ip(`4294967295`) -> "255.255.255.255"
 ```
 
 ### ip_to_int

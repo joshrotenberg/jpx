@@ -153,7 +153,7 @@ Check if string is valid JSON
 
 ```text
 # Valid JSON object
-is_json('{\"a\": 1}') -> true
+is_json('{"a": 1}') -> true
 # Valid JSON array
 is_json('[1, 2, 3]') -> true
 # Invalid JSON

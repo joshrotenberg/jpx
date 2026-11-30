@@ -149,11 +149,11 @@ Returns array elements joined into a string with a separator
 
 ```text
 # Join with comma
-join(', ', ['a', 'b', 'c']) -> \"a, b, c\"
+join(', ', ['a', 'b', 'c']) -> "a, b, c"
 # Join date parts
-join('-', ['2024', '01', '15']) -> \"2024-01-15\"
+join('-', ['2024', '01', '15']) -> "2024-01-15"
 # Join without separator
-join('', ['a', 'b', 'c']) -> \"abc\"
+join('', ['a', 'b', 'c']) -> "abc"
 ```
 
 ### keys
@@ -166,9 +166,9 @@ Returns an array of keys from an object
 
 ```text
 # Get object keys
-keys({a: 1, b: 2}) -> [\"a\", \"b\"]
+keys({a: 1, b: 2}) -> ["a", "b"]
 # Keys sorted alphabetically
-keys({name: \"John\", age: 30}) -> [\"age\", \"name\"]
+keys({name: "John", age: 30}) -> ["age", "name"]
 # Empty object
 keys({}) -> []
 ```
@@ -302,9 +302,9 @@ Returns the first non-null argument
 
 ```text
 # Skip nulls
-not_null(`null`, 'a', 'b') -> \"a\"
+not_null(`null`, 'a', 'b') -> "a"
 # First non-null
-not_null('first', 'second') -> \"first\"
+not_null('first', 'second') -> "first"
 # Multiple nulls
 not_null(`null`, `null`, `1`) -> 1
 ```
@@ -404,7 +404,7 @@ Converts a value to an array
 
 ```text
 # String to array
-to_array('hello') -> [\"hello\"]
+to_array('hello') -> ["hello"]
 # Array unchanged
 to_array([1, 2]) -> [1, 2]
 # Number to array
@@ -438,11 +438,11 @@ Converts a value to a string
 
 ```text
 # Number to string
-to_string(`42`) -> \"42\"
+to_string(`42`) -> "42"
 # Boolean to string
-to_string(`true`) -> \"true\"
+to_string(`true`) -> "true"
 # String unchanged
-to_string('hello') -> \"hello\"
+to_string('hello') -> "hello"
 ```
 
 ### type
@@ -455,13 +455,13 @@ Returns the type of a value as a string
 
 ```text
 # String type
-type('hello') -> \"string\"
+type('hello') -> "string"
 # Number type
-type(`42`) -> \"number\"
+type(`42`) -> "number"
 # Array type
-type([1, 2]) -> \"array\"
+type([1, 2]) -> "array"
 # Object type
-type({a: 1}) -> \"object\"
+type({a: 1}) -> "object"
 ```
 
 ### values

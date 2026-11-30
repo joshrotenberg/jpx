@@ -125,7 +125,7 @@ Get ISO 8601 string for end of day (23:59:59)
 
 ```text
 # From ISO string
-end_of_day('2023-12-13T15:30:00Z') -> \"2023-12-13T23:59:59Z\"
+end_of_day('2023-12-13T15:30:00Z') -> "2023-12-13T23:59:59Z"
 # From timestamp
 end_of_day(`1702483200`) -> end of that day
 # From date only
@@ -146,7 +146,7 @@ Current Unix timestamp in milliseconds (alias for now_ms)
 # Current time in ms
 epoch_ms() -> 1702483200000
 # Convert to seconds
-epoch_ms() / `1000` -> seconds
+divide(epoch_ms(), `1000`) -> seconds
 # Calculate duration
 epoch_ms() - start_ms -> elapsed
 ```
@@ -161,11 +161,11 @@ Format timestamp to string
 
 ```text
 # ISO date format
-format_date(`1705276800`, '%Y-%m-%d') -> \"2024-01-15\"
+format_date(`1705276800`, '%Y-%m-%d') -> "2024-01-15"
 # Long date format
-format_date(ts, '%B %d, %Y') -> \"January 15, 2024\"
+format_date(ts, '%B %d, %Y') -> "January 15, 2024"
 # Time only
-format_date(ts, '%H:%M:%S') -> \"10:30:00\"
+format_date(ts, '%H:%M:%S') -> "10:30:00"
 # Full ISO 8601
 format_date(ts, '%Y-%m-%dT%H:%M:%SZ') -> ISO string
 ```
@@ -180,9 +180,9 @@ Convert Unix timestamp (seconds) to ISO 8601 string
 
 ```text
 # Convert seconds
-from_epoch(`1702483200`) -> \"2023-12-13T16:00:00Z\"
+from_epoch(`1702483200`) -> "2023-12-13T16:00:00Z"
 # Unix epoch
-from_epoch(`0`) -> \"1970-01-01T00:00:00Z\"
+from_epoch(`0`) -> "1970-01-01T00:00:00Z"
 # Convert field
 from_epoch(created_at) -> ISO string
 # Current time
@@ -199,9 +199,9 @@ Convert Unix timestamp (milliseconds) to ISO 8601 string
 
 ```text
 # From milliseconds
-from_epoch_ms(`1702483200000`) -> \"2023-12-13T16:00:00Z\"
+from_epoch_ms(`1702483200000`) -> "2023-12-13T16:00:00Z"
 # Unix epoch
-from_epoch_ms(`0`) -> \"1970-01-01T00:00:00Z\"
+from_epoch_ms(`0`) -> "1970-01-01T00:00:00Z"
 # JS timestamp
 from_epoch_ms(js_timestamp) -> ISO
 # Current time
@@ -416,11 +416,11 @@ Human-readable relative time from timestamp
 
 ```text
 # One hour ago
-relative_time(now() - 3600) -> \"1 hour ago\"
+relative_time(now() - 3600) -> "1 hour ago"
 # One minute ago
-relative_time(now() - 60) -> \"1 minute ago\"
+relative_time(now() - 60) -> "1 minute ago"
 # One day ago
-relative_time(now() - 86400) -> \"1 day ago\"
+relative_time(now() - 86400) -> "1 day ago"
 # From field
 relative_time(created_at) -> human readable
 ```
@@ -435,7 +435,7 @@ Get ISO 8601 string for start of day (00:00:00)
 
 ```text
 # From ISO string
-start_of_day('2023-12-13T15:30:00Z') -> \"2023-12-13T00:00:00Z\"
+start_of_day('2023-12-13T15:30:00Z') -> "2023-12-13T00:00:00Z"
 # From timestamp
 start_of_day(`1702483200`) -> start of that day
 # Today start
@@ -454,13 +454,13 @@ Get ISO 8601 string for start of month
 
 ```text
 # From ISO string
-start_of_month('2023-12-13T15:30:00Z') -> \"2023-12-01T00:00:00Z\"
+start_of_month('2023-12-13T15:30:00Z') -> "2023-12-01T00:00:00Z"
 # Current month start
 start_of_month(now()) -> first of month
 # From timestamp
 start_of_month(`1702483200`) -> month start
 # March start
-start_of_month('2024-03-15') -> \"2024-03-01T00:00:00Z\"
+start_of_month('2024-03-15') -> "2024-03-01T00:00:00Z"
 ```
 
 ### start_of_week
@@ -473,13 +473,13 @@ Get ISO 8601 string for start of week (Monday 00:00:00)
 
 ```text
 # Wednesday to Monday
-start_of_week('2023-12-13T15:30:00Z') -> \"2023-12-11T00:00:00Z\"
+start_of_week('2023-12-13T15:30:00Z') -> "2023-12-11T00:00:00Z"
 # Current week start
 start_of_week(now()) -> this Monday
 # From timestamp
 start_of_week(`1702483200`) -> week start
 # Monday stays Monday
-start_of_week('2024-01-15') -> \"2024-01-15T00:00:00Z\"
+start_of_week('2024-01-15') -> "2024-01-15T00:00:00Z"
 ```
 
 ### start_of_year
@@ -492,13 +492,13 @@ Get ISO 8601 string for start of year
 
 ```text
 # From ISO string
-start_of_year('2023-12-13T15:30:00Z') -> \"2023-01-01T00:00:00Z\"
+start_of_year('2023-12-13T15:30:00Z') -> "2023-01-01T00:00:00Z"
 # Current year start
 start_of_year(now()) -> Jan 1st
 # From timestamp
 start_of_year(`1702483200`) -> year start
 # Mid-year to Jan 1
-start_of_year('2024-06-15') -> \"2024-01-01T00:00:00Z\"
+start_of_year('2024-06-15') -> "2024-01-01T00:00:00Z"
 ```
 
 ### time_ago
@@ -511,13 +511,13 @@ Human-readable time since date (accepts timestamps or date strings)
 
 ```text
 # From date string
-time_ago('2020-01-01') -> \"4 years ago\"
+time_ago('2020-01-01') -> "4 years ago"
 # One hour ago
-time_ago(now() - 3600) -> \"1 hour ago\"
+time_ago(now() - 3600) -> "1 hour ago"
 # From field
 time_ago(created_at) -> human readable
 # Months ago
-time_ago('2023-12-01') -> \"X months ago\"
+time_ago('2023-12-01') -> "X months ago"
 ```
 
 ### timezone_convert
@@ -530,7 +530,7 @@ Convert timestamp between timezones (IANA timezone names)
 
 ```text
 # NY to London
-timezone_convert('2024-01-15T10:00:00', 'America/New_York', 'Europe/London') -> \"2024-01-15T15:00:00\"
+timezone_convert('2024-01-15T10:00:00', 'America/New_York', 'Europe/London') -> "2024-01-15T15:00:00"
 # UTC to Pacific
 timezone_convert(time, 'UTC', 'America/Los_Angeles') -> PST time
 # Tokyo to UTC

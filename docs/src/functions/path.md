@@ -13,7 +13,7 @@ Portable file-path manipulation functions.
 | [`path_ext`](#path_ext) | `string -> string` | Get file extension |
 | [`path_is_absolute`](#path_is_absolute) | `string -> boolean` | Check if path is absolute |
 | [`path_is_relative`](#path_is_relative) | `string -> boolean` | Check if path is relative |
-| [`path_join`](#path_join) | `string... -> string` | Join path segments |
+| [`path_join`](#path_join) | `array\|string... -> string` | Join path segments; each argument is a segment or an array of segments |
 | [`path_stem`](#path_stem) | `string -> string` | Get filename without extension |
 
 ## Functions
@@ -28,11 +28,11 @@ Get filename from path
 
 ```text
 # Unix path
-path_basename('/foo/bar.txt') -> \"bar.txt\"
+path_basename('/foo/bar.txt') -> "bar.txt"
 # Directory path
-path_basename('/foo/bar/') -> \"bar\"
+path_basename('/foo/bar/') -> "bar"
 # Just filename
-path_basename('file.txt') -> \"file.txt\"
+path_basename('file.txt') -> "file.txt"
 ```
 
 ### path_dirname
@@ -45,11 +45,11 @@ Get directory from path
 
 ```text
 # Unix path
-path_dirname('/foo/bar.txt') -> \"/foo\"
+path_dirname('/foo/bar.txt') -> "/foo"
 # Nested path
-path_dirname('/foo/bar/baz') -> \"/foo/bar\"
+path_dirname('/foo/bar/baz') -> "/foo/bar"
 # No directory
-path_dirname('file.txt') -> \"\"
+path_dirname('file.txt') -> ""
 ```
 
 ### path_ext
@@ -62,11 +62,11 @@ Get file extension
 
 ```text
 # Text file
-path_ext('/foo/bar.txt') -> \"txt\"
+path_ext('/foo/bar.txt') -> "txt"
 # Image file
-path_ext('image.png') -> \"png\"
+path_ext('image.png') -> "png"
 # No extension
-path_ext('noext') -> \"\"
+path_ext('noext') -> ""
 ```
 
 ### path_is_absolute
@@ -105,19 +105,21 @@ path_is_relative('/foo/bar') -> false
 
 ### path_join
 
-Join path segments
+Join path segments; each argument is a segment or an array of segments
 
-**Signature:** `string... -> string`
+**Signature:** `array|string... -> string`
 
 **Examples:**
 
 ```text
 # Multiple segments
-path_join('/foo', 'bar', 'baz') -> \"/foo/bar/baz\"
+path_join('/foo', 'bar', 'baz') -> "/foo/bar/baz"
 # Full path
-path_join('/home', 'user', 'file.txt') -> \"/home/user/file.txt\"
+path_join('/home', 'user', 'file.txt') -> "/home/user/file.txt"
 # Relative path
-path_join('a', 'b') -> \"a/b\"
+path_join('a', 'b') -> "a/b"
+# Array of segments
+path_join(['/usr', 'local'], 'bin') -> "/usr/local/bin"
 ```
 
 ### path_stem
@@ -130,9 +132,9 @@ Get filename without extension
 
 ```text
 # Simple file
-path_stem('file.txt') -> \"file\"
+path_stem('file.txt') -> "file"
 # Double extension
-path_stem('/foo/bar.tar.gz') -> \"bar.tar\"
+path_stem('/foo/bar.tar.gz') -> "bar.tar"
 # No extension
-path_stem('noext') -> \"noext\"
+path_stem('noext') -> "noext"
 ```

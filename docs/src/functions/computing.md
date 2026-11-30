@@ -132,11 +132,11 @@ Format bytes (decimal)
 
 ```text
 # Gigabytes
-format_bytes(`1500000000`) -> \"1.50 GB\"
+format_bytes(`1500000000`) -> "1.50 GB"
 # Kilobytes
-format_bytes(`1000`) -> \"1.00 KB\"
+format_bytes(`1000`) -> "1.00 KB"
 # Bytes
-format_bytes(`500`) -> \"500 B\"
+format_bytes(`500`) -> "500 B"
 ```
 
 ### format_bytes_binary
@@ -149,11 +149,11 @@ Format bytes (binary)
 
 ```text
 # Gibibytes
-format_bytes_binary(`1073741824`) -> \"1.00 GiB\"
+format_bytes_binary(`1073741824`) -> "1.00 GiB"
 # Kibibytes
-format_bytes_binary(`1024`) -> \"1.00 KiB\"
+format_bytes_binary(`1024`) -> "1.00 KiB"
 # Mebibytes
-format_bytes_binary(`1048576`) -> \"1.00 MiB\"
+format_bytes_binary(`1048576`) -> "1.00 MiB"
 ```
 
 ### parse_bytes

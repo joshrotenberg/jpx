@@ -54,40 +54,43 @@ In most expression function callbacks, `@` is the current element. `reduce_expr`
 
 ## Categories
 
+<!-- BEGIN generated categories: docs/generate_function_docs.py -->
 | Category | Count | Key Functions |
 |----------|-------|---------------|
-| [Array](references/array-functions.md) | 46 | `unique`, `chunk`, `group_by`, `index_by`, `zip`, `flatten_deep`, ... |
-| [String](references/string-functions.md) | 52 | `split`, `upper`, `lower`, `trim`, `replace`, `pad_left`, `template`, ... |
-| [Math](references/math-functions.md) | 49 | `sum`, `avg`, `median`, `round`, `clamp`, `range`, `stddev`, ... |
-| [Object](references/object-functions.md) | 54 | `omit`, `pick`, `deep_merge`, `defaults`, `rename_keys`, `flatten_keys`, ... |
+| [Object](references/object-functions.md) | 54 | `omit`, `pick`, `deep_merge`, `defaults`, `rename_keys`, `flatten_keys`, `template`, ... |
+| [String](references/string-functions.md) | 52 | `split`, `upper`, `lower`, `trim`, `replace`, `pad_left`, `snake_case`, ... |
+| [Math](references/math-functions.md) | 49 | `add`, `divide`, `median`, `round`, `clamp`, `stddev`, `percentile`, ... |
+| [Array](references/array-functions.md) | 46 | `unique`, `chunk`, `group_by`, `index_by`, `zip`, `flatten_deep`, `range`, ... |
 | [Expression](references/expression-functions.md) | 41 | `map_expr`, `filter_expr`, `reduce_expr`, `sort_by_expr`, `group_by_expr`, ... |
-| [Datetime](references/datetime-functions.md) | 28 | `now`, `format_date`, `parse_date`, `date_add`, `date_diff`, ... |
-| [Text](references/text-functions.md) | 21 | `word_count`, `sentences`, `slug`, `truncate_words`, `ngrams`, ... |
-| [Type](references/type-functions.md) | 13 | `to_number`, `to_string`, `type_of`, `is_number`, `auto_parse`, ... |
+| [Date/Time](references/datetime-functions.md) | 28 | `format_date`, `parse_date`, `date_add`, `date_diff`, `from_epoch`, ... |
+| [Standard JMESPath](references/standard-functions.md) | 26 | `length`, `keys`, `sort_by`, `join`, `sum`, `avg`, `to_number`, ... |
+| [Text](references/text-functions.md) | 21 | `word_count`, `sentence_count`, `ngrams`, `tokens`, `reading_time`, ... |
+| [Type](references/type-functions.md) | 13 | `type_of`, `is_number`, `to_boolean`, `auto_parse`, ... |
 | [Validation](references/validation-functions.md) | 13 | `is_email`, `is_url`, `is_uuid`, `is_ipv4`, `is_base64`, ... |
-| [Utility](references/utility-functions.md) | 11 | `coalesce`, `default`, `env`, `identity`, `if`, ... |
-| [Encoding](references/encoding-functions.md) | 10 | `base64_encode`, `base64_decode`, `url_encode`, `url_decode`, `hex`, ... |
-| [Geo](references/geo-functions.md) | 10 | `geo_distance`, `geo_bearing`, `geo_midpoint`, `geohash_encode`, ... |
-| [Multimatch](references/multimatch-functions.md) | 10 | `match_all`, `extract_all`, `extract_between`, `scan`, ... |
-| [Hash](references/hash-functions.md) | 9 | `md5`, `sha256`, `sha512`, `hmac_sha256`, `crc32`, ... |
+| [Utility](references/utility-functions.md) | 11 | `coalesce`, `default`, `env`, `if`, `json_decode`, ... |
+| [Encoding](references/encoding-functions.md) | 10 | `base64_encode`, `base64_decode`, `hex_encode`, `html_escape`, `jwt_decode`, ... |
+| [Geolocation](references/geo-functions.md) | 10 | `geo_distance`, `geo_bearing`, `geo_midpoint`, `geohash_encode`, ... |
+| [Multi-Match](references/multimatch-functions.md) | 10 | `match_all`, `extract_all`, `extract_between`, `replace_many`, ... |
 | [Computing](references/computing-functions.md) | 9 | `bit_and`, `bit_or`, `bit_xor`, `bit_shift_left`, ... |
-| [Fuzzy](references/fuzzy-functions.md) | 9 | `levenshtein`, `jaro_winkler`, `soundex`, `hamming`, ... |
+| [Fuzzy](references/fuzzy-functions.md) | 9 | `levenshtein`, `jaro_winkler`, `hamming`, ... |
+| [Hash](references/hash-functions.md) | 9 | `md5`, `sha256`, `sha512`, `hmac_sha256`, `crc32`, ... |
 | [Phonetic](references/phonetic-functions.md) | 9 | `metaphone`, `double_metaphone`, `soundex`, `nysiis`, ... |
+| [Color](references/color-functions.md) | 8 | `hex_to_rgb`, `rgb_to_hex`, `lighten`, `darken`, ... |
 | [Duration](references/duration-functions.md) | 8 | `parse_duration`, `format_duration`, `duration_add`, ... |
-| [Color](references/color-functions.md) | 8 | `hex_to_rgb`, `rgb_to_hex`, `color_lighten`, `color_darken`, ... |
-| [Path](references/path-functions.md) | 7 | `path_basename`, `path_dirname`, `path_ext`, `path_join`, ... |
 | [Network](references/network-functions.md) | 7 | `cidr_contains`, `ip_to_int`, `int_to_ip`, `cidr_network`, ... |
-| [Semver](references/semver-functions.md) | 7 | `semver_compare`, `semver_major`, `semver_minor`, `semver_is_valid`, ... |
-| [Format](references/format-functions.md) | 6 | `to_csv`, `from_csv`, `to_tsv`, `from_tsv`, `to_json_string`, ... |
+| [Path](references/path-functions.md) | 7 | `path_basename`, `path_dirname`, `path_ext`, `path_join`, ... |
+| [Semantic Versioning](references/semver-functions.md) | 7 | `semver_compare`, `semver_major`, `semver_minor`, `semver_is_valid`, ... |
+| [Format](references/format-functions.md) | 6 | `to_csv`, `from_csv`, `to_tsv`, `from_tsv`, ... |
 | [URL](references/url-functions.md) | 6 | `url_parse`, `url_build`, `query_string_parse`, `query_string_build`, ... |
-| [Regex](references/regex-functions.md) | 5 | `regex_match`, `regex_replace`, `regex_extract`, `regex_split`, ... |
-| [Rand](references/rand-functions.md) | 5 | `random`, `random_int`, `random_choice`, `random_sample`, ... |
-| [Language](references/language-functions.md) | 5 | `detect_language`, `stems`, `remove_stopwords`, ... |
+| [Language](references/language-functions.md) | 5 | `detect_language`, `detect_language_iso`, `detect_script`, ... |
+| [Random](references/rand-functions.md) | 5 | `random`, `random_int`, `random_choice`, `sample`, `shuffle` |
+| [Regular Expression](references/regex-functions.md) | 5 | `regex_match`, `regex_replace`, `regex_extract`, `regex_split`, ... |
 | [Units](references/units-functions.md) | 4 | `convert_temperature`, `convert_length`, `convert_mass`, ... |
-| [IDs](references/ids-functions.md) | 3 | `nanoid`, `ulid`, `ulid_timestamp` |
-| [JSON Patch](references/jsonpatch-functions.md) | 3 | `json_diff`, `json_patch`, `json_merge_patch` |
 | [Discovery](references/discovery-functions.md) | 3 | `fuzzy_match`, `fuzzy_score`, `fuzzy_search` |
+| [ID Generation](references/ids-functions.md) | 3 | `nanoid`, `ulid`, `ulid_timestamp` |
+| [JSON Patch](references/jsonpatch-functions.md) | 3 | `json_diff`, `json_patch`, `json_merge_patch` |
 | [UUID](references/uuid-functions.md) | 1 | `uuid` |
+<!-- END generated categories -->
 
 ## Most Used Functions (Quick Reference)
 

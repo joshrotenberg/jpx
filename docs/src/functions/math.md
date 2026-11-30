@@ -352,13 +352,13 @@ Format number with separators and optional suffix
 
 ```text
 # With commas
-format_number(`1234567`, `0`) -> \"1,234,567\"
+format_number(`1234567`, `0`) -> "1,234,567"
 # With decimals
-format_number(`1234.56`, `2`) -> \"1,234.56\"
+format_number(`1234.56`, `2`) -> "1,234.56"
 # Million
-format_number(`1000000`, `0`) -> \"1,000,000\"
+format_number(`1000000`, `0`) -> "1,000,000"
 # Small number
-format_number(`99.9`, `1`) -> \"99.9\"
+format_number(`99.9`, `1`) -> "99.9"
 ```
 
 ### histogram
@@ -856,13 +856,13 @@ Format number with exact decimal places
 
 ```text
 # Two decimals
-to_fixed(`3.14159`, `2`) -> \"3.14\"
+to_fixed(`3.14159`, `2`) -> "3.14"
 # Pad with zeros
-to_fixed(`5`, `2`) -> \"5.00\"
+to_fixed(`5`, `2`) -> "5.00"
 # Round to integer
-to_fixed(`99.9`, `0`) -> \"100\"
+to_fixed(`99.9`, `0`) -> "100"
 # Extra precision
-to_fixed(`1.5`, `3`) -> \"1.500\"
+to_fixed(`1.5`, `3`) -> "1.500"
 ```
 
 ### trend

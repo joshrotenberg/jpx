@@ -29,11 +29,11 @@ Get complementary color
 
 ```text
 # Red to cyan
-color_complement('#ff0000') -> \"#00ffff\"
+color_complement('#ff0000') -> "#00ffff"
 # Green to magenta
-color_complement('#00ff00') -> \"#ff00ff\"
+color_complement('#00ff00') -> "#ff00ff"
 # Blue to yellow
-color_complement('#0000ff') -> \"#ffff00\"
+color_complement('#0000ff') -> "#ffff00"
 ```
 
 ### color_grayscale
@@ -46,11 +46,11 @@ Convert to grayscale
 
 ```text
 # Red to gray
-color_grayscale('#ff0000') -> \"#4c4c4c\"
+color_grayscale('#ff0000') -> "#4c4c4c"
 # Green to gray
-color_grayscale('#00ff00') -> \"#969696\"
+color_grayscale('#00ff00') -> "#969696"
 # White unchanged
-color_grayscale('#ffffff') -> \"#ffffff\"
+color_grayscale('#ffffff') -> "#ffffff"
 ```
 
 ### color_invert
@@ -63,11 +63,11 @@ Invert a color
 
 ```text
 # Invert red
-color_invert('#ff0000') -> \"#00ffff\"
+color_invert('#ff0000') -> "#00ffff"
 # Black to white
-color_invert('#000000') -> \"#ffffff\"
+color_invert('#000000') -> "#ffffff"
 # White to black
-color_invert('#ffffff') -> \"#000000\"
+color_invert('#ffffff') -> "#000000"
 ```
 
 ### color_mix
@@ -80,11 +80,11 @@ Mix two colors
 
 ```text
 # Red and blue to purple
-color_mix('#ff0000', '#0000ff', `50`) -> \"#800080\"
+color_mix('#ff0000', '#0000ff', `50`) -> "#800080"
 # Red and green
-color_mix('#ff0000', '#00ff00', `50`) -> \"#808000\"
+color_mix('#ff0000', '#00ff00', `50`) -> "#808000"
 # Black and white to gray
-color_mix('#000000', '#ffffff', `50`) -> \"#808080\"
+color_mix('#000000', '#ffffff', `50`) -> "#808080"
 ```
 
 ### darken
@@ -97,11 +97,11 @@ Darken a color by percentage
 
 ```text
 # Darken blue by 20%
-darken('#3366cc', `20`) -> \"#2952a3\"
+darken('#3366cc', `20`) -> "#2952a3"
 # Darken red by 50%
-darken('#ff0000', `50`) -> \"#800000\"
+darken('#ff0000', `50`) -> "#800000"
 # White to black
-darken('#ffffff', `100`) -> \"#000000\"
+darken('#ffffff', `100`) -> "#000000"
 ```
 
 ### hex_to_rgb
@@ -131,11 +131,11 @@ Lighten a color by percentage
 
 ```text
 # Lighten blue by 20%
-lighten('#3366cc', `20`) -> \"#5c85d6\"
+lighten('#3366cc', `20`) -> "#5c85d6"
 # Lighten dark red
-lighten('#800000', `50`) -> \"#ff0000\"
+lighten('#800000', `50`) -> "#ff0000"
 # Black to white
-lighten('#000000', `100`) -> \"#ffffff\"
+lighten('#000000', `100`) -> "#ffffff"
 ```
 
 ### rgb_to_hex
@@ -148,9 +148,9 @@ Convert RGB to hex color
 
 ```text
 # Orange
-rgb_to_hex(`255`, `85`, `0`) -> \"#ff5500\"
+rgb_to_hex(`255`, `85`, `0`) -> "#ff5500"
 # Black
-rgb_to_hex(`0`, `0`, `0`) -> \"#000000\"
+rgb_to_hex(`0`, `0`, `0`) -> "#000000"
 # White
-rgb_to_hex(`255`, `255`, `255`) -> \"#ffffff\"
+rgb_to_hex(`255`, `255`, `255`) -> "#ffffff"
 ```

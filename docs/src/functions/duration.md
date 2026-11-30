@@ -29,11 +29,11 @@ Add two duration strings
 
 ```text
 # Add 1 hour and 30 minutes
-duration_add('1h', '30m') -> \"1h30m\"
+duration_add('1h', '30m') -> "1h30m"
 # Add 1 day and 12 hours
-duration_add('1d', '12h') -> \"1d12h\"
+duration_add('1d', '12h') -> "1d12h"
 # Identity with zero
-duration_add('1h', '0s') -> \"1h\"
+duration_add('1h', '0s') -> "1h"
 ```
 
 ### duration_days
@@ -114,11 +114,11 @@ Subtract second duration string from first
 
 ```text
 # Subtract 30 minutes from 2 hours
-duration_subtract('2h', '30m') -> \"1h30m\"
+duration_subtract('2h', '30m') -> "1h30m"
 # Equal durations
-duration_subtract('1h', '1h') -> \"0s\"
+duration_subtract('1h', '1h') -> "0s"
 # Underflow clamps to zero
-duration_subtract('30m', '2h') -> \"0s\"
+duration_subtract('30m', '2h') -> "0s"
 ```
 
 ### format_duration
@@ -131,11 +131,11 @@ Format seconds as duration string
 
 ```text
 # 1.5 hours
-format_duration(`5400`) -> \"1h30m\"
+format_duration(`5400`) -> "1h30m"
 # 1 hour 1 min 1 sec
-format_duration(`3661`) -> \"1h1m1s\"
+format_duration(`3661`) -> "1h1m1s"
 # 1 minute
-format_duration(`60`) -> \"1m\"
+format_duration(`60`) -> "1m"
 ```
 
 ### parse_duration
