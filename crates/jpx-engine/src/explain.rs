@@ -457,6 +457,7 @@ pub fn has_let_nodes(node: &Ast) -> bool {
 /// Walks the entire AST and returns a deduplicated, sorted list of
 /// every function name that appears in a `Function` node. Useful for
 /// checking whether an expression uses extension functions.
+/// Names of every function called anywhere in `node`, sorted and deduplicated.
 pub fn collect_function_names(node: &Ast) -> Vec<String> {
     let mut names = Vec::new();
     collect_functions_recursive(node, &mut names);

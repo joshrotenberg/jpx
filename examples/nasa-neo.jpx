@@ -122,7 +122,7 @@ near_earth_objects[*].{
 -- :name risk-report
 -- :desc Comprehensive risk assessment report
 {
-  report_title: `Near Earth Object Risk Assessment`,
+  report_title: `"Near Earth Object Risk Assessment"`,
   total_objects: page.total_elements,
   sample_size: length(near_earth_objects),
   potentially_hazardous: {

@@ -18,7 +18,7 @@ sort_by(@, &stargazers_count) | reverse(@) | [:10].{
 
 -- :name repos-by-language
 -- :desc Count repositories by programming language
-[*].language | [?@ != null] | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@)
+[*].language | [?@ != null] | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@)
 
 -- :name issues-list
 -- :desc Format issues for display
@@ -41,7 +41,7 @@ sort_by(@, &stargazers_count) | reverse(@) | [:10].{
 
 -- :name issues-by-label
 -- :desc Group issues by label
-[*].labels[] | [*].name | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@)
+[*].labels[] | [*].name | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@)
 
 -- :name pr-list
 -- :desc Format pull requests for display

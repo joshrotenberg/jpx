@@ -276,7 +276,7 @@ pub use discovery::{
     ToolSpec,
 };
 pub use error::{EngineError, EvaluationErrorKind, Result};
-pub use explain::{ExplainResult, ExplainStep, has_let_nodes};
+pub use explain::{ExplainResult, ExplainStep, collect_function_names, has_let_nodes};
 pub use inspect::{
     InspectLimits, InspectNode, InspectOmitted, InspectReport, InspectTruncation, inspect_value,
 };

@@ -493,7 +493,8 @@ pub(crate) struct Args {
     #[arg(
         long = "check",
         help = "Validate query file without running",
-        long_help = "Parse and validate all queries in a .jpx file without executing.\n\
+        long_help = "Validate all queries in a .jpx file without executing them: each must parse,\n\
+            and every function it calls must exist (standard functions only with --strict).\n\
             Useful for CI/CD pipelines. Exit code 0 if all valid, 1 if errors."
     )]
     pub(crate) check_queries: bool,

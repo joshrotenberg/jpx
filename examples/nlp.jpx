@@ -8,7 +8,7 @@ tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)
 
 -- :name top-keywords
 -- :desc Get the top 20 keywords from text
-tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:20]
+tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:20]
 
 -- :name bigram-frequencies
 -- :desc Get word pair (bigram) frequencies from text
@@ -27,8 +27,8 @@ bigrams(@) | frequencies(@)
 lower(@) | remove_accents(@) | collapse_whitespace(@)
 
 -- :name extract-sentences
--- :desc Split text into sentences
-sentences(@)
+-- :desc Split text into sentences at ., ! and ? (drops the punctuation)
+regex_split(@, `"[.!?]+\\s*"`) | [?@ != `""`]
 
 -- :name vocabulary-size
 -- :desc Count unique words (case-insensitive)

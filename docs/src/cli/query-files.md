@@ -81,7 +81,8 @@ Use: jpx -Q queries.jpx:<query-name> <input>
 
 ### Validating Queries
 
-Check that all queries in a library are syntactically valid:
+Check that every query in a library parses and that every function it calls
+exists (with `--strict`, only standard JMESPath functions count):
 
 ```bash
 jpx -Q queries.jpx --check

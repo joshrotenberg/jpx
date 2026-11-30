@@ -27,7 +27,7 @@ features[?properties.tsunami == `1`].properties.title
 
 -- :name by-location
 -- :desc Filter earthquakes near Russia
-features[?contains(properties.place, `Russia`)].properties.title
+features[?contains(properties.place, `"Russia"`)].properties.title
 
 -- :name mag-stats
 -- :desc Magnitude statistics summary
@@ -84,7 +84,7 @@ features[*].{
 -- :desc Convert timestamps to readable dates
 features[*].{
   title: properties.title,
-  date: from_unixtime(floor(divide(properties.time, `1000`)))
+  date: from_epoch_ms(properties.time)
 }
 
 -- :name flatten
@@ -102,7 +102,7 @@ features[*].{
 -- :name summary-report
 -- :desc Comprehensive earthquake summary report
 {
-  report_title: `USGS Earthquake Summary`,
+  report_title: `"USGS Earthquake Summary"`,
   generated: metadata.title,
   total_events: length(features),
   magnitude_stats: {
@@ -120,8 +120,8 @@ features[*].{
     location: properties.place
   },
   by_region: {
-    russia: length(features[?contains(properties.place, `Russia`)]),
-    indonesia: length(features[?contains(properties.place, `Indonesia`)]),
-    chile: length(features[?contains(properties.place, `Chile`)])
+    russia: length(features[?contains(properties.place, `"Russia"`)]),
+    indonesia: length(features[?contains(properties.place, `"Indonesia"`)]),
+    chile: length(features[?contains(properties.place, `"Chile"`)])
   }
 }

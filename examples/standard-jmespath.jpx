@@ -20,11 +20,11 @@ library.books[?year >= `1940` && year < `1960`].title
 
 -- :name by-author-prefix
 -- :desc Books by authors starting with J
-library.books[?starts_with(author, `J`)].{title: title, author: author}
+library.books[?starts_with(author, `"J"`)].{title: title, author: author}
 
 -- :name dystopian
 -- :desc Books in the dystopian genre
-library.books[?contains(genres, `dystopian`)].title
+library.books[?contains(genres, `"dystopian"`)].title
 
 -- :name sort-by-year
 -- :desc Sort by year (oldest first)

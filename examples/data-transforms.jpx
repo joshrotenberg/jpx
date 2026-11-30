@@ -23,7 +23,7 @@ group_by(@, &category) | [*].{
 
 -- :name deduplicate
 -- :desc Remove duplicate records by id
-unique_by(@, &id)
+unique_by_expr(&id, @)
 
 -- :name null-to-defaults
 -- :desc Replace null fields with default values
@@ -89,7 +89,7 @@ zipmap(headers, values)
 
 -- :name csv-row-to-objects
 -- :desc Convert CSV-style data (headers + rows) to array of objects
-rows | [*].zipmap(to_array($.headers), @)
+let $headers = headers in rows[*].zipmap($headers, @)
 
 -- :name interpose-ids
 -- :desc Format IDs with separator for display
