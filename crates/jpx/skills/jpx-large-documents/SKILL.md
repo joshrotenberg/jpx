@@ -112,7 +112,37 @@ jpx --from 5340589ea600 -c 'sum(orders[].total)'
 ```
 
 To see real values, print a slice such as `orders[:2]` rather than the whole
-array. `--stats` and `--paths` also work with `--from`.
+array. `--stats` also works with `--from`.
+
+## List paths
+
+`--paths --distinct` prints each path once, with `[]` for array indices and
+`*` for the keys of a map, so it stays short however many elements there are.
+`--types` adds the schema's types, and `--values` the first value seen:
+
+```sh
+jpx --from 5340589ea600 --paths --distinct --types | sort
+```
+
+```text
+.                       object
+next_page               null
+orders                  array
+orders[]                object
+orders[].coupon         null|string
+orders[].customer       object
+orders[].customer.name  string
+orders[].customer.tier  string
+orders[].id             integer
+orders[].lines          array
+orders[].lines[]        object
+orders[].lines[].qty    integer
+orders[].lines[].sku    string
+orders[].total          number
+```
+
+Plain `--paths` prints one line per array element, which for a large document
+can be longer than the document's schema.
 
 ## One step when you need the schema now
 

@@ -330,13 +330,19 @@ pub(crate) fn show_paths(
     color_mode: &ColorMode,
     show_types: bool,
     show_values: bool,
+    distinct: bool,
 ) -> Result<()> {
     let data = read_json_from(file_path.as_deref())?;
 
     let use_color = crate::util::should_colorize(color_mode, crate::util::stdout_is_terminal());
 
-    let mut paths_info: Vec<(String, String, Option<String>)> = Vec::new();
-    collect_paths(&data, String::new(), &mut paths_info);
+    let paths_info = if distinct {
+        distinct_paths(&data)
+    } else {
+        let mut paths_info = Vec::new();
+        collect_paths(&data, String::new(), &mut paths_info);
+        paths_info
+    };
 
     // Calculate max widths for alignment
     let max_path_width = paths_info
@@ -405,6 +411,83 @@ pub(crate) fn show_paths(
     Ok(())
 }
 
+/// Each distinct path once, in first-seen order, with the types its schema
+/// gives it and the first value seen there. Array indices become `[]`, and
+/// the keys of an object the schema describes as a map become `*`, so
+/// `packages[].features.*` stands for every feature of every package.
+fn distinct_paths(data: &serde_json::Value) -> Vec<(String, String, Option<String>)> {
+    let schema = jpx_engine::schema::infer_schema(data);
+    let mut paths = Vec::new();
+    let mut index = std::collections::HashMap::new();
+    walk_distinct(data, &schema, String::new(), &mut paths, &mut index);
+    paths
+}
+
+fn walk_distinct(
+    value: &serde_json::Value,
+    schema: &serde_json::Value,
+    path: String,
+    paths: &mut Vec<(String, String, Option<String>)>,
+    index: &mut std::collections::HashMap<String, usize>,
+) {
+    let display = if path.is_empty() {
+        ".".to_string()
+    } else {
+        path.clone()
+    };
+    let slot = *index.entry(display.clone()).or_insert_with(|| {
+        let types = match &schema["type"] {
+            serde_json::Value::String(t) => t.clone(),
+            serde_json::Value::Array(ts) => ts
+                .iter()
+                .filter_map(|t| t.as_str())
+                .collect::<Vec<_>>()
+                .join("|"),
+            _ => String::new(),
+        };
+        paths.push((display, types, None));
+        paths.len() - 1
+    });
+    let join = |key: &str| {
+        if path.is_empty() {
+            key.to_string()
+        } else {
+            format!("{path}.{key}")
+        }
+    };
+    match value {
+        serde_json::Value::Object(obj) => {
+            if let Some(values) = schema.get("additionalProperties") {
+                for child in obj.values() {
+                    walk_distinct(child, values, join("*"), paths, index);
+                }
+            } else {
+                for (key, child) in obj {
+                    walk_distinct(child, &schema["properties"][key], join(key), paths, index);
+                }
+            }
+        }
+        serde_json::Value::Array(arr) => {
+            for element in arr {
+                walk_distinct(element, &schema["items"], format!("{path}[]"), paths, index);
+            }
+        }
+        leaf => {
+            if paths[slot].2.is_none() {
+                paths[slot].2 = Some(leaf_preview(leaf));
+            }
+        }
+    }
+}
+
+/// How `--values` shows a scalar.
+fn leaf_preview(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::String(s) => format!("\"{}\"", crate::util::truncate_str(s, 40)),
+        other => other.to_string(),
+    }
+}
+
 /// Recursively collect all paths from a JSON value
 fn collect_paths(
     value: &serde_json::Value,
@@ -446,9 +529,12 @@ fn collect_paths(
                 collect_paths(val, new_path, paths);
             }
         }
-        serde_json::Value::String(s) => {
-            let preview = format!("\"{}\"", crate::util::truncate_str(s, 40));
-            paths.push((display_path, "string".to_string(), Some(preview)));
+        serde_json::Value::String(_) => {
+            paths.push((
+                display_path,
+                "string".to_string(),
+                Some(leaf_preview(value)),
+            ));
         }
         serde_json::Value::Number(n) => {
             paths.push((display_path, "number".to_string(), Some(n.to_string())));
