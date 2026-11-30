@@ -1,10 +1,10 @@
 # MCP Server Overview
 
-jpx can run as an [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server, allowing AI assistants like Claude to use JMESPath for JSON querying and transformation.
+`jpx-mcp` is the separately installed [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server for the jpx query engine.
 
 ## What is MCP?
 
-MCP is an open protocol that enables AI assistants to interact with external tools and data sources. By running jpx as an MCP server, you give Claude (and other MCP-compatible assistants) the ability to:
+MCP lets AI assistants call tools and access data sources. With `jpx-mcp`, a compatible assistant can:
 
 - Query JSON data using JMESPath expressions
 - Transform and manipulate JSON structures
@@ -13,17 +13,11 @@ MCP is an open protocol that enables AI assistants to interact with external too
 
 ## MCP or the CLI?
 
-Use the MCP server in hosts that have no shell, such as Claude Desktop chat or
-claude.ai. There the JSON is already in the conversation, and the tools compute
-exact answers (counts, filters, group-bys, diffs) instead of the model
-estimating them.
+A host without a shell, such as Claude Desktop chat, can use MCP tools to compute counts, filter records, group values, and compare documents.
 
-Where the agent has a shell (Claude Code, Codex, most coding agents), use the
-jpx CLI instead. `cmd | jpx 'expr'` keeps the document out of the conversation
-entirely, while every MCP tool except `evaluate_file` needs the document in the
-request, so the model reads it and then writes it out again. Install the
-skills-only plugin with `jpx --plugin install`; see the
-[CLI reference](../cli/commands.md).
+When an agent has a shell, it can pipe JSON directly into the CLI and read the result. Run `jpx --skills` for the embedded agent instructions or install the [agent plugin](../cli/commands.md#agent-plugin).
+
+MCP tools that process document contents take inline input in the request or, for `evaluate_file`, a file path. A programmatic caller can [forward a structured value](examples.md#typed-tool-composition) directly. Discovery tools such as `describe` need only a function name.
 
 ## Why Use jpx with Claude?
 
@@ -32,7 +26,7 @@ When working with JSON data in Claude, jpx provides:
 - **Precise queries**: Extract exactly the data you need
 - **Complex transformations**: Reshape data structures on the fly
 - **Powerful functions**: String manipulation, math, dates, hashing, and more
-- **Consistent results**: Deterministic query execution
+- **Reproducible results**: Deterministic expressions give the same result on fixed input
 
 ## Available Tools
 
@@ -83,7 +77,7 @@ Tools for JSON manipulation (RFC 6902/7396):
 | `merge` | Apply RFC 7396 JSON Merge Patch |
 | `keys` | Extract object keys (optionally recursive with dot notation) |
 | `stats` | Analyze JSON structure (type, size, depth, field analysis) |
-| `paths` | Extract all paths in dot notation (e.g., `users[0].name`) |
+| `paths` | Extract all paths in dot notation (e.g., `users.0.name`) |
 | `inspect` | Bounded JSON Pointer preview with depth, path, sample and byte limits |
 
 ### Server Info
@@ -102,4 +96,4 @@ Tools for JSON manipulation (RFC 6902/7396):
 
 ## Getting Started
 
-See [Setup](./setup.md) to configure jpx as an MCP server for Claude Desktop.
+See [Setup](./setup.md) to configure `jpx-mcp` in Claude Desktop.

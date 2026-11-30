@@ -4,16 +4,13 @@ This guide covers how to properly write string literals, regex patterns, and spe
 
 ## The Golden Rule
 
-In JMESPath:
-- **Single quotes** `'...'` = **Identifiers** (field names)
-- **Backticks with JSON** `` `"..."` `` = **String literals**
+A bare or double-quoted identifier (`name` or `"name"`) reads a field. Single quotes delimit a JMESPath raw string. For example, `x == 'hello'` compares the field `x` with the string `hello`. In a single-quoted shell expression, use a backtick JSON string for the literal.
 
 ```bash
-# WRONG - 'hello' is an identifier (looks for a field named "hello")
-echo '{"hello": "world"}' | jpx "'hello'"
-# null (unless there's a field whose value equals the string "hello")
+echo '{"hello": "world"}' | jpx 'hello'
+# "world"
 
-# RIGHT - `"hello"` is a string literal
+# Compare a field with a JSON string literal
 echo '{"data": "hello"}' | jpx 'data == `"hello"`'
 # true
 ```
@@ -22,12 +19,12 @@ echo '{"data": "hello"}' | jpx 'data == `"hello"`'
 
 | What you want | JMESPath syntax | Shell example |
 |--------------|-----------------|---------------|
-| String `hello` | `` `"hello"` `` | `jpx 'length(`"hello"`)' --null-input` |
-| String with spaces | `` `"hello world"` `` | `jpx 'length(`"hello world"`)' --null-input` |
-| Empty string | `` `""` `` | `jpx '@ == `""`' --null-input` |
-| Number `42` | `` `42` `` | `jpx '`42` + `8`' --null-input` |
-| Boolean | `` `true` `` or `` `false` `` | `jpx '`true`' --null-input` |
-| Null | `` `null` `` | `jpx '`null`' --null-input` |
+| String `hello` | `` `"hello"` `` | `` jpx 'length(`"hello"`)' --null-input `` |
+| String with spaces | `` `"hello world"` `` | `` jpx 'length(`"hello world"`)' --null-input `` |
+| Empty string | `` `""` `` | `` jpx '@ == `""`' --null-input `` |
+| Number `42` | `` `42` `` | `` jpx -n '`42`' `` |
+| Boolean | `` `true` `` or `` `false` `` | `` jpx '`true`' --null-input `` |
+| Null | `` `null` `` | `` jpx '`null`' --null-input `` |
 
 ## Special Characters
 
@@ -37,26 +34,26 @@ Inside backtick literals, use standard JSON escape sequences:
 
 | Character | JMESPath syntax | Example |
 |-----------|-----------------|---------|
-| Newline | `` `"\n"` `` | `split(@, `"\n"`)` |
-| Tab | `` `"\t"` `` | `split(@, `"\t"`)` |
-| Carriage return | `` `"\r"` `` | `replace(@, `"\r"`, `""`)` |
-| Backslash | `` `"\\"` `` | `split(@, `"\\"`)` |
-| Double quote | `` `"\""` `` | `contains(@, `"\""`)` |
+| Newline | `` `"\n"` `` | `` split(@, `"\n"`) `` |
+| Tab | `` `"\t"` `` | `` split(@, `"\t"`) `` |
+| Carriage return | `` `"\r"` `` | `` replace(@, `"\r"`, `""`) `` |
+| Backslash | `` `"\\"` `` | `` split(@, `"\\"`) `` |
+| Double quote | `` `"\""` `` | `` contains(@, `"\""`) `` |
 
 ### Example: Splitting by Newlines
 
 ```bash
 # Split multi-line text into array
-echo '"line1\nline2\nline3"' | jpx 'split(@, `"\n"`)'
-# ["line1", "line2", "line3"]
+printf '%s\n' '"line1\nline2\nline3"' | jpx -c 'split(@, `"\n"`)'
+# ["line1","line2","line3"]
 ```
 
 ### Example: Working with Tabs
 
 ```bash
 # Split TSV (tab-separated values)
-echo '"name\tage\tcity"' | jpx 'split(@, `"\t"`)'
-# ["name", "age", "city"]
+printf '%s\n' '"name\tage\tcity"' | jpx -c 'split(@, `"\t"`)'
+# ["name","age","city"]
 ```
 
 ## Regex Patterns
@@ -79,8 +76,8 @@ Regex functions (`regex_match`, `regex_extract`, `regex_replace`, etc.) need the
 ### Example: Extract Numbers
 
 ```bash
-echo '"Order #12345"' | jpx 'regex_extract(@, `"\\d+"`)'
-# "12345"
+echo '"Order #12345"' | jpx -c 'regex_extract(@, `"\\d+"`)'
+# ["12345"]
 ```
 
 ### Example: Match Email Pattern
@@ -134,11 +131,11 @@ This lets you write backticks and backslashes without shell interference.
 
 ## Common Mistakes
 
-### Mistake 1: Using Single Quotes for Strings
+### Mistake 1: Comparing Two Fields by Accident
 
 ```bash
-# WRONG - 'hello' is an identifier
-echo '{"x": "hello"}' | jpx "x == 'hello'"
+echo '{"x": "hello"}' | jpx 'x == hello'
+# false
 
 # RIGHT - use backtick literal
 echo '{"x": "hello"}' | jpx 'x == `"hello"`'
@@ -175,27 +172,23 @@ echo '{"name": "Alice"}' | jpx 'name'
 echo '{"name": "Alice"}' | jpx 'name == `"Alice"`'
 # true
 
-# This looks for field named by VALUE of 'name' field - WRONG (usually)
-echo '{"name": "Alice"}' | jpx "'name'"
-# null (looks for field "name" on string "Alice")
+# A JSON string literal returns its own value
+echo '{"name": "Alice"}' | jpx '`"name"`'
+# "name"
 ```
 
 ## MCP Server Context
 
-When using jpx through the MCP server (e.g., with Claude), there's an additional JSON encoding layer. The MCP server handles this automatically, but be aware:
-
-- Expressions are passed as JSON strings
-- The server unescapes before evaluating
-- When writing expressions in MCP tool calls, you typically don't need extra escaping
+Pass the expression as a JSON string. In a serialized request, escape double quotes and backslashes as required by JSON. The `input` field of `evaluate_json` takes the native JSON value.
 
 ### Example MCP Tool Call
 
 ```json
 {
-  "name": "jpx_query",
+  "name": "evaluate_json",
   "arguments": {
     "expression": "split(@, `\"\\n\"`)",
-    "data": "line1\nline2\nline3"
+    "input": "line1\nline2\nline3"
   }
 }
 ```
@@ -213,7 +206,7 @@ The MCP server handles the JSON string escaping, so `\"` becomes `"` and `\\n` b
    ```bash
    # First, check the literal
    jpx '`"\\d+"`' --null-input
-   # "\d+"
+   # "\\d+"
    
    # Then use it
    echo '"abc123"' | jpx 'regex_extract(@, `"\\d+"`)'
@@ -221,7 +214,7 @@ The MCP server handles the JSON string escaping, so `\"` becomes `"` and `\\n` b
 
 3. **Check the AST** for complex expressions:
    ```bash
-   jpx --ast 'split(@, `"\n"`)'
+   jpx --explain 'split(@, `"\n"`)'
    ```
 
 ## Summary
@@ -230,6 +223,6 @@ The MCP server handles the JSON string escaping, so `\"` becomes `"` and `\\n` b
 |---------|--------|---------|
 | Field access | `fieldname` | `user.name` |
 | String literal | `` `"string"` `` | `` `"hello"` `` |
-| Newline in string | `` `"\n"` `` | `split(@, `"\n"`)` |
-| Regex digit | `` `"\\d+"` `` | `regex_match(@, `"\\d+"`)` |
-| Comparison | `field == `"value"`` | `status == `"active"`` |
+| Newline in string | `` `"\n"` `` | `` split(@, `"\n"`) `` |
+| Regex digit | `` `"\\d+"` `` | `` regex_match(@, `"\\d+"`) `` |
+| Comparison | `` field == `"value"` `` | `` status == `"active"` `` |

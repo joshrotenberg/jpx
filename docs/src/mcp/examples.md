@@ -52,7 +52,14 @@ Claude: Let me analyze the structure first.
   "input": "{\"users\": [{\"id\": 1, \"profile\": {\"name\": \"Alice\", \"settings\": {\"theme\": \"dark\"}}}]}"
 }
 
-Result: Object with 1 key, depth 4, contains array of 1 object
+Result:
+{
+  "root_type": "object",
+  "size_bytes": 83,
+  "size_human": "83 bytes",
+  "depth": 5,
+  "key_count": 1
+}
 
 [Uses paths tool]
 {
@@ -61,11 +68,32 @@ Result: Object with 1 key, depth 4, contains array of 1 object
 }
 
 Result:
-  users: array
-  users.0: object
-  users.0.id: number
-  users.0.profile: object
-  users.0.profile.name: string
+[
+  {
+    "path": "@",
+    "path_type": "object"
+  },
+  {
+    "path": "users",
+    "path_type": "array"
+  },
+  {
+    "path": "users.0",
+    "path_type": "object"
+  },
+  {
+    "path": "users.0.id",
+    "path_type": "number"
+  },
+  {
+    "path": "users.0.profile",
+    "path_type": "object"
+  },
+  {
+    "path": "users.0.profile.name",
+    "path_type": "string"
+  }
+]
 ```
 
 ### Finding the Right Function
@@ -82,14 +110,22 @@ Claude: Let me search for relevant functions.
   "query": "remove duplicates array unique"
 }
 
-Result: Found unique(), distinct(), dedupe() - all do similar things.
+Claude: The first three hits are dedupe, union, unique_by_expr. Use unique to remove duplicates throughout the array. Use dedupe to collapse adjacent duplicates.
 
 [Uses describe tool]
 {
   "name": "unique"
 }
 
-Result: unique(array) - Returns array with duplicate elements removed, preserving order.
+Result:
+{
+  "name": "unique",
+  "category": "Array",
+  "description": "Remove duplicate values",
+  "signature": "array -> array",
+  "example": "unique([1, 2, 1, 3]) -> [1, 2, 3]",
+  "is_standard": false
+}
 ```
 
 ## Query Building
@@ -105,23 +141,29 @@ Claude: Let me build this query incrementally.
 
 [Uses evaluate tool - Step 1: Filter active users]
 {
-  "expression": "users[?status == `active`]",
-  "input": "{\"users\": [{\"name\": \"Alice\", \"status\": \"active\", \"plan\": \"premium\", \"since\": \"2024-01-15\"}, {\"name\": \"Bob\", \"status\": \"inactive\", \"plan\": \"free\", \"since\": \"2023-06-01\"}]}"
+  "input": "{\"users\": [{\"name\": \"Alice\", \"status\": \"active\", \"plan\": \"premium\", \"since\": \"2024-01-15\"}, {\"name\": \"Bob\", \"status\": \"inactive\", \"plan\": \"free\", \"since\": \"2023-06-01\"}]}",
+  "expression": "users[?status == `\"active\"`]"
 }
 
 [Uses evaluate tool - Step 2: Add premium filter]
 {
-  "expression": "users[?status == `active` && plan == `premium`]",
-  "input": "..."
+  "input": "{\"users\": [{\"name\": \"Alice\", \"status\": \"active\", \"plan\": \"premium\", \"since\": \"2024-01-15\"}, {\"name\": \"Bob\", \"status\": \"inactive\", \"plan\": \"free\", \"since\": \"2023-06-01\"}]}",
+  "expression": "users[?status == `\"active\"` && plan == `\"premium\"`]"
 }
 
 [Uses evaluate tool - Step 3: Project fields]
 {
-  "expression": "users[?status == `active` && plan == `premium`].{name: name, member_since: since}",
-  "input": "..."
+  "input": "{\"users\": [{\"name\": \"Alice\", \"status\": \"active\", \"plan\": \"premium\", \"since\": \"2024-01-15\"}, {\"name\": \"Bob\", \"status\": \"inactive\", \"plan\": \"free\", \"since\": \"2023-06-01\"}]}",
+  "expression": "users[?status == `\"active\"` && plan == `\"premium\"`].{name: name, member_since: since}"
 }
 
-Final query: users[?status == `active` && plan == `premium`].{name: name, member_since: since}
+Result:
+[
+  {
+    "name": "Alice",
+    "member_since": "2024-01-15"
+  }
+]
 ```
 
 ### Validating Expressions
@@ -134,14 +176,21 @@ Check syntax before running on large datasets:
   "expression": "users[?active].name | sort(@"
 }
 
-Result: Invalid - unclosed parenthesis at position 27
+Result:
+{
+  "valid": false,
+  "error": "Parse error: Unexpected nud token -- found Eof\nusers[?active].name | sort(@\n                            ^"
+}
 
 [Uses validate tool]
 {
   "expression": "users[?active].name | sort(@)"
 }
 
-Result: Valid expression
+Result:
+{
+  "valid": true
+}
 ```
 
 ## Batch Operations
@@ -178,14 +227,20 @@ Query files directly without sending their contents through the MCP protocol:
 Start `jpx-mcp` with `--allow-root /path/to` when using HTTP. Stdio keeps its
 historical unrestricted behavior unless one or more allowed roots are supplied.
 
+In default mode, ISO dates in `YYYY-MM-DD` format sort chronologically as strings. For this example, save the following JSON in `/path/to/large-dataset.json`.
+
+```json
+{"records":[{"timestamp":"2024-01-01"},{"timestamp":"2024-01-02"}]}
+```
+
 ```
 [Uses evaluate_file tool]
 {
   "file_path": "/path/to/large-dataset.json",
-  "expression": "records[?timestamp > `2024-01-01`] | length(@)"
+  "expression": "records[?timestamp > `\"2024-01-01\"`] | length(@)"
 }
 
-Result: 15234 records match the filter
+Result: 1
 ```
 
 ## JSON Transformations
@@ -241,10 +296,7 @@ Explore related functionality:
   "function": "snake_case"
 }
 
-Result:
-  Same category: camel_case, kebab_case, pascal_case, title_case
-  Similar signature: upper, lower, capitalize
-  Related concepts: snake_keys, camel_keys (for object keys)
+Claude: The same_category matches include abbreviate, camel_case, capitalize. The similar_signature matches include abs, abs_fn, acos.
 ```
 
 ### Category Exploration
@@ -257,11 +309,5 @@ See all functions in a category:
   "category": "datetime"
 }
 
-Result:
-  now() - Current timestamp
-  format_date(date, format) - Format date string
-  parse_date(string, format) - Parse date from string
-  date_add(date, amount, unit) - Add time to date
-  date_diff(date1, date2, unit) - Difference between dates
-  ...
+Claude: The datetime category includes from_epoch, which converts Unix seconds to an ISO 8601 string, and format_date, which formats Unix seconds with the supplied format string.
 ```

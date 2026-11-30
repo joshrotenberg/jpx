@@ -41,13 +41,13 @@ Use `-n` or `--null-input` for expressions that don't need input data:
 
 ```bash
 jpx -n 'now()'
-# "2024-01-15T10:30:00Z"
+# Unix timestamp in seconds (varies with the current time)
 
 jpx -n 'uuid()'
 # "550e8400-e29b-41d4-a716-446655440000"
 
-jpx -n 'range(1, 5)'
-# [1, 2, 3, 4]
+jpx -cn 'range(`1`, `5`)'
+# [1,2,3,4]
 ```
 
 ## Writing Output
@@ -71,7 +71,7 @@ Use `-o` or `--output` to write to a file:
 ```bash
 jpx -f data.json 'users[?active]' -o active-users.json
 
-jpx -f input.json 'transform(@)' --output result.json
+jpx -f input.json '@' --output result.json
 ```
 
 ### Compact Output
@@ -177,11 +177,11 @@ Create reusable query collections:
 ```sql
 -- queries.jpx
 -- :name active-users
--- :description Get all active users
+-- :desc Get all active users
 users[?active]
 
 -- :name user-emails
--- :description Extract just the email addresses
+-- :desc Extract just the email addresses
 users[*].email
 ```
 
@@ -214,7 +214,7 @@ jpx --diff original.json modified.json > changes.patch
 Apply a patch to a document:
 
 ```bash
-jpx --patch changes.patch -f document.json -o updated.json
+jpx --patch changes.patch -f document.json > updated.json
 ```
 
 ### Merge Patches
@@ -248,6 +248,17 @@ jpx --paths --types -f data.json
 # With values
 jpx --paths --values -f data.json
 ```
+
+Use `--schema` to inspect field types across array elements. Cache a document to inspect it and run further queries by handle.
+
+```bash
+jpx --schema -f data.json
+handle=$(jpx --cache -f data.json)
+jpx --from "$handle" --schema
+jpx --from "$handle" 'users[*].name'
+```
+
+See the [CLI reference](commands.md#data-analysis) for cache listing and cleanup.
 
 ### Benchmarking File Operations
 

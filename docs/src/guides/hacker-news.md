@@ -105,17 +105,17 @@ jpx 'sort_by(hits, &num_comments) | reverse(@) | [:10].{
 
 ```bash
 # Get word frequencies across all titles
-jpx 'hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_front.json
+jpx 'hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_front.json
 ```
 
 ### Extract Keywords from Top Stories
 
 ```bash
-jpx 'hits[?points > `200`].title 
-  | join(` `, @) 
-  | tokens(@) 
-  | remove_stopwords(@) 
-  | stems(@) 
+jpx 'hits[?points > `200`].title
+  | join(`" "`, @)
+  | tokens(@)
+  | remove_stopwords(@)
+  | stems(@)
   | frequencies(@)' hn_front.json
 ```
 
@@ -123,21 +123,21 @@ jpx 'hits[?points > `200`].title
 
 ```bash
 # Stem and count to normalize variations (Rust/rust, APIs/API)
-jpx 'hits[*].title 
-  | join(` `, @) 
-  | tokens(@) 
-  | stems(@) 
-  | frequencies(@) 
-  | items(@) 
-  | sort_by(@, &[1]) 
-  | reverse(@) 
+jpx 'hits[*].title
+  | join(`" "`, @)
+  | tokens(@)
+  | stems(@)
+  | frequencies(@)
+  | items(@)
+  | sort_by(@, &[1])
+  | reverse(@)
   | [:20]' hn_front.json
 ```
 
 ### Bigram Analysis on Headlines
 
 ```bash
-jpx 'hits[*].title | join(` `, @) | bigrams(@) | frequencies(@)' hn_front.json
+jpx 'hits[*].title | join(`" "`, @) | bigrams(@) | map(&join(`" "`, @), @) | frequencies(@)' hn_front.json
 ```
 
 ---
@@ -150,19 +150,19 @@ Ask HN posts have rich `story_text` content - perfect for NLP.
 
 ```bash
 # Remove HTML tags and normalize
-jpx 'hits[0].story_text 
-  | regex_replace(@, `<[^>]+>`, ` `) 
+jpx 'hits[0].story_text
+  | regex_replace(@, `"<[^>]+>"`, `" "`)
   | collapse_whitespace(@)' hn_ask.json
 ```
 
 ### Full Text Analysis Pipeline
 
 ```bash
-jpx 'hits[0].story_text 
-  | regex_replace(@, `<[^>]+>`, ` `)
-  | tokens(@) 
-  | remove_stopwords(@) 
-  | stems(@) 
+jpx 'hits[0].story_text
+  | regex_replace(@, `"<[^>]+>"`, `" "`)
+  | tokens(@)
+  | remove_stopwords(@)
+  | stems(@)
   | frequencies(@)
   | items(@)
   | sort_by(@, &[1])
@@ -176,16 +176,16 @@ jpx 'hits[0].story_text
 # Extract top keywords per Ask HN post
 jpx 'hits[:5] | [*].{
   title: title,
-  keywords: story_text 
-    | regex_replace(@, `<[^>]+>`, ` `) 
-    | tokens(@) 
-    | remove_stopwords(@) 
-    | stems(@) 
-    | frequencies(@) 
-    | items(@) 
-    | sort_by(@, &[1]) 
-    | reverse(@) 
-    | [:5][*][0]
+  keywords: story_text
+    | regex_replace(@, `"<[^>]+>"`, `" "`)
+    | tokens(@)
+    | remove_stopwords(@)
+    | stems(@)
+    | frequencies(@)
+    | items(@)
+    | sort_by(@, &[1])
+    | reverse(@)
+    | [:5] | [*][0]
 }' hn_ask.json
 ```
 
@@ -194,8 +194,8 @@ jpx 'hits[:5] | [*].{
 ```bash
 jpx 'hits[:10] | [*].{
   title: title,
-  reading_time: story_text | regex_replace(@, `<[^>]+>`, ` `) | reading_time(@),
-  word_count: story_text | regex_replace(@, `<[^>]+>`, ` `) | word_count(@)
+  reading_time: story_text | regex_replace(@, `"<[^>]+>"`, `" "`) | reading_time(@),
+  word_count: story_text | regex_replace(@, `"<[^>]+>"`, `" "`) | word_count(@)
 }' hn_ask.json
 ```
 
@@ -207,10 +207,10 @@ jpx 'hits[:10] | [*].{
 
 ```bash
 # Find AI/ML related posts
-jpx 'hits[?contains(lower(title), `ai`) || 
-        contains(lower(title), `llm`) || 
-        contains(lower(title), `gpt`) ||
-        contains(lower(title), `machine learning`)].{
+jpx 'hits[?contains(lower(title), `"ai"`) ||
+        contains(lower(title), `"llm"`) ||
+        contains(lower(title), `"gpt"`) ||
+        contains(lower(title), `"machine learning"`)].{
   title: title,
   points: points
 }' hn_front.json
@@ -221,9 +221,9 @@ jpx 'hits[?contains(lower(title), `ai`) ||
 ```bash
 jpx 'hits[*].{
   title: title,
-  mentions_rust: contains(lower(title), `rust`),
-  mentions_go: regex_match(lower(title), `\\bgo\\b`),
-  mentions_python: contains(lower(title), `python`)
+  mentions_rust: contains(lower(title), `"rust"`),
+  mentions_go: regex_match(lower(title), `"\\bgo\\b"`),
+  mentions_python: contains(lower(title), `"python"`)
 } | [?mentions_rust || mentions_go || mentions_python]' hn_front.json
 ```
 
@@ -231,10 +231,10 @@ jpx 'hits[*].{
 
 ```bash
 # Find common 2-word phrases (potential topics)
-jpx 'hits[*].title 
-  | [*] | join(` `, @) 
+jpx 'hits[*].title
+  | [*] | join(`" "`, @)
   | lower(@)
-  | ngrams(@, `2`, `word`)
+  | ngrams(@, `2`, `"word"`) | map(&join(`" "`, @), @)
   | frequencies(@)
   | items(@)
   | sort_by(@, &[1])
@@ -261,7 +261,7 @@ jpx 'hits[?points > `100`] | [*].{
 ### Question Posts (Seeking Help)
 
 ```bash
-jpx 'hits[?ends_with(title, `?`)].{
+jpx 'hits[?ends_with(title, `"?"`)].{
   title: title,
   comments: num_comments
 }' hn_front.json
@@ -276,7 +276,7 @@ jpx 'hits[?ends_with(title, `?`)].{
 ```bash
 jpx 'hits[*].{
   title: title,
-  hour: split(created_at, `T`)[1] | split(@, `:`)[0]
+  hour: split(created_at, `"T"`)[1] | split(@, `":"`)[0]
 } | group_by(@, &hour)' hn_front.json
 ```
 
@@ -303,10 +303,10 @@ jpx 'hits[*].author | frequencies(@) | items(@) | sort_by(@, &[1]) | reverse(@) 
 
 ```bash
 # What words does a specific author use most?
-jpx 'hits[?author == `dang`].title 
-  | join(` `, @) 
-  | tokens(@) 
-  | remove_stopwords(@) 
+jpx 'hits[?author == `"dang"`].title
+  | join(`" "`, @)
+  | tokens(@)
+  | remove_stopwords(@)
   | frequencies(@)' hn_front.json
 ```
 
@@ -318,8 +318,8 @@ jpx 'hits[?author == `dang`].title
 
 ```bash
 # Run separately and compare results
-jpx 'hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)' hn_ask.json > ask_vocab.json
-jpx 'hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)' hn_show.json > show_vocab.json
+jpx 'hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)' hn_ask.json > ask_vocab.json
+jpx 'hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@)' hn_show.json > show_vocab.json
 ```
 
 ### Search Query Analysis
@@ -330,8 +330,8 @@ curl -s "https://hn.algolia.com/api/v1/search?query=kubernetes&hitsPerPage=30" >
 curl -s "https://hn.algolia.com/api/v1/search?query=docker&hitsPerPage=30" > hn_docker.json
 
 # Compare title vocabulary
-jpx 'hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_k8s.json
-jpx 'hits[*].title | join(` `, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_docker.json
+jpx 'hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_k8s.json
+jpx 'hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | frequencies(@)' hn_docker.json
 ```
 
 ---
@@ -347,15 +347,15 @@ jpx 'hits[:20] | [*].{
   title: title,
   normalized_title: title | lower(@) | remove_accents(@),
   title_tokens: title | tokens(@) | remove_stopwords(@) | stems(@),
-  has_text: story_text != null,
-  text_keywords: story_text 
+  has_text: story_text != `null`,
+  text_keywords: story_text
     | default(@, `""`)
-    | regex_replace(@, `<[^>]+>`, ` `)
+    | regex_replace(@, `"<[^>]+>"`, `" "`)
     | tokens(@)
     | remove_stopwords(@)
     | stems(@)
     | unique(@)
-    | slice(@, `0`, `20`)
+    | [:20]
 }' hn_ask.json
 ```
 
@@ -372,28 +372,28 @@ jpx '{
     total_points: sum(hits[*].points),
     avg_comments: avg(hits[*].num_comments)
   },
-  top_keywords: hits[*].title 
-    | join(` `, @) 
-    | tokens(@) 
-    | remove_stopwords(@) 
-    | stems(@) 
+  top_keywords: hits[*].title
+    | join(`" "`, @)
+    | tokens(@)
+    | remove_stopwords(@)
+    | stems(@)
     | frequencies(@)
     | items(@)
     | sort_by(@, &[1])
     | reverse(@)
-    | [:10][*][0],
+    | [:10] | [*][0],
   top_bigrams: hits[*].title
-    | join(` `, @)
+    | join(`" "`, @)
     | lower(@)
     | bigrams(@)
-    | [*] | join(` `, @)
+    | map(&join(`" "`, @), @)
     | frequencies(@)
     | items(@)
     | sort_by(@, &[1])
     | reverse(@)
-    | [:5][*][0],
-  question_posts: length(hits[?ends_with(title, `?`)]),
-  avg_title_words: avg(hits[*].title | [*] | word_count(@))
+    | [:5] | [*][0],
+  question_posts: length(hits[?ends_with(title, `"?"`)]),
+  avg_title_words: avg(map(&word_count(@), hits[*].title))
 }' hn_front.json
 ```
 
@@ -401,14 +401,14 @@ jpx '{
 
 ## Using Query Libraries
 
-Instead of typing these queries repeatedly, save them in a `.jpx` query library. See [examples/hacker-news.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/hacker-news.jpx) for a ready-to-use library:
+The [examples/hacker-news.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/hacker-news.jpx) query library includes the named queries below. For title keywords in 0.7.0, use the [inline pipeline](#find-common-technical-terms).
 
 ```bash
 # List available queries
 jpx -Q examples/hacker-news.jpx --list-queries
 
 # Run common analyses
-jpx -Q examples/hacker-news.jpx:title-keywords hn_front.json
+jpx -Q examples/hacker-news.jpx:titles hn_front.json
 jpx -Q examples/hacker-news.jpx:top-stories hn_front.json
 jpx -Q examples/hacker-news.jpx:summary hn_front.json
 
@@ -424,7 +424,7 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 
 1. **HTML in story_text**: Always strip HTML tags before NLP processing
    ```bash
-   regex_replace(story_text, `<[^>]+>`, ` `)
+   jpx 'hits[0].story_text | regex_replace(@, `"<[^>]+>"`, `" "`)' hn_ask.json
    ```
 
 2. **Rate limiting**: The Algolia API is generous but cache results locally for iteration
@@ -441,7 +441,7 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 
 5. **Combining with fuzzy search**: Use jpx's `fuzzy_search` on processed results
    ```bash
-   jpx 'fuzzy_search(hits, `title`, `database`)' hn_front.json
+   jpx 'fuzzy_search(hits, `"title"`, `"database"`)' hn_front.json
    ```
 
 ---
@@ -451,4 +451,4 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 - [Text Functions](../functions/text.md) - `tokens`, `stems`, `remove_stopwords`, `word_frequencies`
 - [NLP Pipelines](./nlp-text-processing.md) - Complete NLP pipeline examples
 - [Regex Functions](../functions/regex.md) - `regex_replace`, `regex_match` for HTML cleaning
-- [Fuzzy Functions](../functions/fuzzy.md) - `fuzzy_search` for content discovery
+- [`fuzzy_search`](../functions/discovery.md#fuzzy_search) - Search objects by one or more fields

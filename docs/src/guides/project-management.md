@@ -1,6 +1,6 @@
 # Project Management Dataset
 
-A comprehensive example using synthetic project management data that demonstrates most jpx function categories.
+Use this synthetic project dataset to group records, check dates, search descriptions, and prepare reports.
 
 ## Dataset
 
@@ -241,10 +241,15 @@ frequencies([*].status)
 
 ```jmespath
 # Group projects by status
-group_by(@, 'status') | keys(@)
+group_by(@, &status) | keys(@) | sort(@)
 ```
 ```json
-["active", "archived", "on-hold", "pending"]
+[
+  "active",
+  "archived",
+  "on-hold",
+  "pending"
+]
 ```
 
 ---
@@ -330,36 +335,41 @@ min_by(@, &timestamps.created_at).details.name
 
 ### Human-readable time ago
 
+Query results depend on the time of execution.
+
 ```jmespath
 # Time since last modification (human readable)
 [*].{name: details.name, last_touch: time_ago(timestamps.last_modified)}
-```
-```json
-[
-  {"name": "Quantum Migration", "last_touch": "1 hour ago"},
-  {"name": "Mobile App Redesign", "last_touch": "19 days ago"},
-  ...
-]
 ```
 
 ### Stale project detection
 
 ```jmespath
-# Projects not modified in 30+ days
-[?date_diff(now(), to_epoch(timestamps.last_modified), 'days') > `30`].details.name
+# Projects last modified more than 30 days before the reference date
+let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
+[?date_diff($ref, to_epoch(timestamps.last_modified), `"days"`) > `30`].details.name
 ```
 ```json
-["Mobile App Redesign", "Blockchain Supply Chain", "Internal Wiki Overhaul", "Legacy Email Migration"]
+[
+  "Legacy Data Cleanup",
+  "Blockchain Supply Chain",
+  "Internal Wiki Overhaul",
+  "Legacy Email Migration"
+]
 ```
 
 ### Same-day check
 
 ```jmespath
-# Projects modified today
-[?is_same_day(timestamps.last_modified, from_epoch(now()))].details.name
+# Projects modified on the reference date
+let $ref = `"2025-12-19T12:00:00Z"` in
+[?is_same_day(timestamps.last_modified, $ref)].details.name
 ```
 ```json
-["Quantum Migration", "HR Portal Integration"]
+[
+  "Quantum Migration",
+  "HR Portal Integration"
+]
 ```
 
 ---
@@ -411,10 +421,12 @@ min_by(@, &timestamps.created_at).details.name
 
 ```jmespath
 # Fuzzy match project names
-[?fuzzy_match(details.name, 'energy')].details.name
+[?fuzzy_match(details.name, `"energy"`).matches].details.name
 ```
 ```json
-["Green Energy Analytics"]
+[
+  "Green Energy Analytics"
+]
 ```
 
 ### Keyword search in descriptions
@@ -441,13 +453,18 @@ min_by(@, &timestamps.created_at).details.name
 
 ```jmespath
 # Word count in descriptions
-[*].{name: details.name, words: length(words(details.description))}
+[:2].{name: details.name, words: length(words(details.description))}
 ```
 ```json
 [
-  {"name": "Quantum Migration", "words": 14},
-  {"name": "Mobile App Redesign", "words": 16},
-  ...
+  {
+    "name": "Quantum Migration",
+    "words": 15
+  },
+  {
+    "name": "Mobile App Redesign",
+    "words": 16
+  }
 ]
 ```
 
@@ -455,12 +472,18 @@ min_by(@, &timestamps.created_at).details.name
 
 ```jmespath
 # Shortened descriptions
-[*].{name: details.name, summary: truncate(details.description, `50`)}
+[:2].{name: details.name, summary: truncate(details.description, `50`)}
 ```
 ```json
 [
-  {"name": "Quantum Migration", "summary": "High-priority initiative to transition legacy..."},
-  ...
+  {
+    "name": "Quantum Migration",
+    "summary": "High-priority initiative to transition legacy o..."
+  },
+  {
+    "name": "Mobile App Redesign",
+    "summary": "Revamping the user interface for the primary cu..."
+  }
 ]
 ```
 
@@ -527,7 +550,7 @@ min_by(@, &timestamps.created_at).details.name
 
 ```jmespath
 # Add computed milestone count
-[*].{
+[:2].{
   name: details.name,
   status: status,
   milestone_count: length(milestones),
@@ -536,9 +559,18 @@ min_by(@, &timestamps.created_at).details.name
 ```
 ```json
 [
-  {"name": "Quantum Migration", "status": "active", "milestone_count": 1, "has_incomplete": false},
-  {"name": "HR Portal Integration", "status": "active", "milestone_count": 1, "has_incomplete": true},
-  ...
+  {
+    "name": "Quantum Migration",
+    "status": "active",
+    "milestone_count": 1,
+    "has_incomplete": false
+  },
+  {
+    "name": "Mobile App Redesign",
+    "status": "pending",
+    "milestone_count": 0,
+    "has_incomplete": false
+  }
 ]
 ```
 
@@ -587,26 +619,34 @@ min_by(@, &timestamps.created_at).details.name
 ### Multiple conditions
 
 ```jmespath
-# Active projects with completed milestones, modified this month
-[?status == 'active'
+# Active projects with completed milestones, modified in December 2025
+[?status == `"active"`
   && milestones[?completed == `true`]
-  && starts_with(timestamps.last_modified, '2025-12')
+  && starts_with(timestamps.last_modified, `"2025-12"`)
 ].details.name
 ```
 ```json
-["Quantum Migration", "Cyber Sentinel Firewall", "Green Energy Analytics", "E-Commerce Personalization", "HR Portal Integration"]
+[
+  "Quantum Migration",
+  "Cyber Sentinel Firewall",
+  "Green Energy Analytics",
+  "E-Commerce Personalization"
+]
 ```
 
 ### Stale pending projects
 
 ```jmespath
 # Pending projects with no recent activity (60+ days)
-[?status == 'pending'
-  && date_diff(now(), to_epoch(timestamps.last_modified), 'days') > `60`
+let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
+[?status == `"pending"`
+  && date_diff($ref, to_epoch(timestamps.last_modified), `"days"`) > `60`
 ].details.name
 ```
 ```json
-["Internal Wiki Overhaul"]
+[
+  "Internal Wiki Overhaul"
+]
 ```
 
 ### At-risk detection
@@ -641,23 +681,24 @@ min_by(@, &timestamps.created_at).details.name
 
 ```jmespath
 # Active project names as bullet list
-[?status == 'active'].details.name | join('\n- ', @)
+[?status == `"active"`].details.name | map(&join(`""`, [`"- "`, @]), @) | join(`"\n"`, @)
 ```
 ```json
-"Quantum Migration\n- Cyber Sentinel Firewall\n- Green Energy Analytics\n- E-Commerce Personalization\n- HR Portal Integration"
+"- Quantum Migration\n- Cyber Sentinel Firewall\n- Green Energy Analytics\n- E-Commerce Personalization\n- HR Portal Integration"
 ```
 
 ### Full export with metadata
 
 ```jmespath
 # Rich export format
-[*].{
+let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
+[:2].{
   id: projectId,
   title: details.name,
   status: upper(status),
-  tags: join(', ', details.tags),
-  age_days: date_diff(now(), to_epoch(timestamps.created_at), 'days'),
-  last_touch: time_ago(timestamps.last_modified),
+  tags: join(`", "`, details.tags),
+  age_days: floor(date_diff($ref, to_epoch(timestamps.created_at), `"days"`)),
+  last_modified: timestamps.last_modified,
   slug: kebab_case(details.name)
 }
 ```
@@ -669,10 +710,18 @@ min_by(@, &timestamps.created_at).details.name
     "status": "ACTIVE",
     "tags": "cloud, security, infrastructure",
     "age_days": 338,
-    "last_touch": "1 hour ago",
+    "last_modified": "2025-12-19T09:05:00Z",
     "slug": "quantum-migration"
   },
-  ...
+  {
+    "id": "P-9902",
+    "title": "Mobile App Redesign",
+    "status": "PENDING",
+    "tags": "UX, frontend, accessibility",
+    "age_days": 191,
+    "last_modified": "2025-11-30T11:00:00Z",
+    "slug": "mobile-app-redesign"
+  }
 ]
 ```
 
@@ -684,19 +733,18 @@ This guide demonstrates functions from these categories:
 
 | Category | Functions Used |
 |----------|----------------|
-| **Array** | `first`, `last`, `unique`, `length`, `frequencies`, `group_by` |
-| **String** | `upper`, `lower`, `join`, `split`, `starts_with`, `contains`, `truncate`, `kebab_case`, `snake_case`, `words` |
-| **DateTime** | `now`, `to_epoch`, `from_epoch`, `time_ago`, `date_diff`, `is_same_day` |
-| **Expression** | `map`, `filter_expr`, `max_by`, `min_by` |
-| **Utility** | `includes`, `default` |
-| **Fuzzy** | `fuzzy_match` |
+| **Array** | `frequencies`, `group_by`, `includes`, `unique` |
+| **Datetime** | `date_diff`, `is_same_day`, `time_ago`, `to_epoch` |
+| **Discovery** | `fuzzy_match` |
 | **Format** | `to_csv` |
+| **Standard** | `contains`, `floor`, `join`, `keys`, `length`, `map`, `max_by`, `min_by`, `sort`, `starts_with` |
+| **String** | `kebab_case`, `lower`, `snake_case`, `truncate`, `upper`, `words` |
 
 ---
 
 ## Using Query Libraries
 
-Instead of typing these queries repeatedly, save them in a `.jpx` query library. See [examples/project-management.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/project-management.jpx) for a ready-to-use library:
+The [examples/project-management.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/project-management.jpx) query library includes the named queries below. For fuzzy name searches in 0.7.0, use the [filter above](#fuzzy-name-search). The bundled `fuzzy-search` query tests the whole match object.
 
 ```bash
 # List available queries

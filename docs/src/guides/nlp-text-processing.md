@@ -14,8 +14,8 @@ jpx makes this composable with pipes:
 
 ```bash
 echo '"The quick brown foxes are running quickly"' | \
-  jpx 'tokens(@) | remove_stopwords(@) | stems(@)'
-# ["quick", "brown", "fox", "run", "quick"]
+  jpx -c 'tokens(@) | remove_stopwords(@) | stems(@)'
+# ["quick","brown","fox","run"]
 ```
 
 ---
@@ -60,7 +60,7 @@ Stop words are common words (the, is, at, which) that often don't add meaning fo
 ```bash
 # Get English stopwords
 echo '{}' | jpx 'stopwords() | length(@)'
-# 179
+# 1298
 
 # Check specific words
 echo '{}' | jpx 'is_stopword(`"the"`)'
@@ -84,12 +84,12 @@ Stopwords are available in 30+ languages:
 
 ```bash
 # Spanish
-echo '{}' | jpx 'stopwords(`"es"`) | slice(@, `0`, `5`)'
-# ["de", "la", "que", "el", "en"]
+echo '{}' | jpx -c 'stopwords(`"es"`) | [:5]'
+# ["0","1","2","3","4"]
 
 # German
-echo '{}' | jpx 'stopwords(`"de"`) | slice(@, `0`, `5`)'
-# ["aber", "alle", "allem", "allen", "aller"]
+echo '{}' | jpx -c 'stopwords(`"de"`) | [:5]'
+# ["a","ab","aber","ach","acht"]
 
 # French
 echo '["le", "chat", "noir", "est", "rapide"]' | jpx 'remove_stopwords(@, `"fr"`)'
@@ -124,7 +124,7 @@ echo '["running", "jumps", "walked", "swimming"]' | jpx 'stems(@)'
 
 ### Multilingual Stemming
 
-Supports 17 languages via Snowball stemmers:
+Supports 18 languages via Snowball stemmers:
 
 ```bash
 # Spanish
@@ -133,14 +133,14 @@ echo '{}' | jpx 'stem(`"corriendo"`, `"es"`)'
 
 # German
 echo '{}' | jpx 'stem(`"laufend"`, `"de"`)'
-# "lauf"
+# "laufend"
 
 # French
 echo '["courant", "marchant", "parlant"]' | jpx 'stems(@, `"fr"`)'
 # ["cour", "march", "parl"]
 ```
 
-**Supported languages:** ar (Arabic), da (Danish), de (German), el (Greek), en (English), es (Spanish), fi (Finnish), fr (French), hu (Hungarian), it (Italian), nl (Dutch), no (Norwegian), pt (Portuguese), ro (Romanian), ru (Russian), sv (Swedish), tr (Turkish).
+**Supported languages:** ar (Arabic), da (Danish), de (German), el (Greek), en (English), es (Spanish), fi (Finnish), fr (French), hu (Hungarian), it (Italian), nl (Dutch), no (Norwegian), pt (Portuguese), ro (Romanian), ru (Russian), sv (Swedish), ta (Tamil), tr (Turkish).
 
 ---
 
@@ -177,7 +177,7 @@ echo '"señor über"' | jpx 'remove_accents(@)'
 Normalize irregular whitespace:
 
 ```bash
-echo '"hello    world\t\ntest"' | jpx 'collapse_whitespace(@)'
+printf '%s\n' '"hello    world\t\ntest"' | jpx 'collapse_whitespace(@)'
 # "hello world test"
 ```
 
@@ -190,12 +190,12 @@ echo '"hello    world\t\ntest"' | jpx 'collapse_whitespace(@)'
 ```bash
 TEXT='"The quick brown foxes are running and jumping quickly over the lazy dogs."'
 
-echo "$TEXT" | jpx '
-  tokens(@) 
-  | remove_stopwords(@) 
+echo "$TEXT" | jpx -c '
+  tokens(@)
+  | remove_stopwords(@)
   | stems(@)
 '
-# ["quick", "brown", "fox", "run", "jump", "quick", "lazi", "dog"]
+# ["quick","brown","fox","run","jump","lazi","dog"]
 ```
 
 ### Word Frequency Analysis
@@ -204,12 +204,12 @@ echo "$TEXT" | jpx '
 TEXT='"The cat sat on the mat. The cat was happy. The mat was soft."'
 
 # Get word frequencies after preprocessing
-echo "$TEXT" | jpx '
-  tokens(@) 
-  | remove_stopwords(@) 
+echo "$TEXT" | jpx -c '
+  tokens(@)
+  | remove_stopwords(@)
   | frequencies(@)
 '
-# {"cat": 2, "sat": 1, "mat": 2, "happi": 1, "soft": 1}
+# {"cat":2,"happy":1,"mat":2,"sat":1,"soft":1}
 
 # With stemming first
 echo "$TEXT" | jpx '
@@ -226,13 +226,13 @@ echo "$TEXT" | jpx '
 TEXT='"Machine learning models require training data"'
 
 # Word bigrams
-echo "$TEXT" | jpx '
-  tokens(@) 
-  | remove_stopwords(@) 
-  | join(` `, @) 
+echo "$TEXT" | jpx -c '
+  tokens(@)
+  | remove_stopwords(@)
+  | join(`" "`, @)
   | bigrams(@)
 '
-# [["machine", "learning"], ["learning", "models"], ["models", "require"], ["require", "training"], ["training", "data"]]
+# [["machine","learning"],["learning","models"],["models","require"],["require","training"],["training","data"]]
 ```
 
 ### Multilingual Pipeline
@@ -299,14 +299,14 @@ Prepare text for similarity comparison:
 cat <<'EOF' | jpx '
   [*].{
     id: id,
-    normalized: text 
-      | lower(@) 
+    normalized: text
+      | lower(@)
       | remove_accents(collapse_whitespace(@))
-      | tokens(@) 
-      | remove_stopwords(@) 
-      | stems(@) 
-      | sort(@) 
-      | join(` `, @)
+      | tokens(@)
+      | remove_stopwords(@)
+      | stems(@)
+      | sort(@)
+      | join(`" "`, @)
   }
 '
 [
@@ -344,11 +344,11 @@ EOF
 Find similar terms after stemming:
 
 ```bash
-echo '{}' | jpx '{
+echo '{}' | jpx -c '{
   terms: [`"running"`, `"runner"`, `"ran"`, `"run"`] | stems(@) | unique(@),
-  similar: jaro_winkler(`"run"`, `"ran"`)
+  similar: round(jaro_winkler(`"run"`, `"ran"`), `2`)
 }'
-# {"terms": ["run"], "similar": 0.933...}
+# {"terms":["run","runner","ran"],"similar":0.8}
 ```
 
 ### With Phonetic Matching
@@ -367,7 +367,7 @@ echo '["café", "cafe", "caffè"]' | jpx '[*].{
 
 ## Performance Tips
 
-1. **Chain operations efficiently**: The pipe operator streams data without intermediate allocations
+1. **Chain operations with a pipe**. Each stage receives the previous result, which can be an array. The CLI's `--stream` option processes NDJSON records independently.
 
 2. **Filter early**: Remove stopwords before expensive operations like stemming
 
@@ -376,10 +376,10 @@ echo '["café", "cafe", "caffè"]' | jpx '[*].{
 4. **Batch process**: Process arrays of text rather than calling functions repeatedly
 
 ```bash
-# Good: Process array at once
-echo '["text1", "text2", "text3"]' | jpx '[*] | stems(tokens(@[0]))'
+# Stem the tokens in each text
+echo '["text1", "text2", "text3"]' | jpx 'map(&stems(tokens(@)), @)'
 
-# Better: Use map expressions
+# Tokenize each text in an object field
 echo '{"texts": ["running fast", "jumping high"]}' | jpx 'texts[*] | [*].tokens(@)'
 ```
 
@@ -400,7 +400,7 @@ echo '"<p>Hello <b>World</b>!</p>"' | jpx -Q examples/nlp.jpx:clean-html
 echo '"The quick brown foxes are running quickly"' | jpx -Q examples/nlp.jpx:extract-keywords
 
 # Get reading statistics
-cat article.txt | jpx -Q examples/nlp.jpx:reading-stats
+jpx -Rs 'join(`"\n"`, @)' < article.txt | jpx -Q examples/nlp.jpx:reading-stats
 ```
 
 Create your own domain-specific library:
@@ -412,7 +412,7 @@ tokens(@) | remove_stopwords(@) | stems(@)
 
 -- :name keyword-extract
 -- :desc Top 10 keywords from text
-tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | items(@) | sort_by(@, &[1]) | reverse(@) | [:10][*][0]
+tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | items(@) | sort_by(@, &[1]) | reverse(@) | [:10] | [*][0]
 ```
 
 See [Query Files](../cli/query-files.md) for more on creating and using query libraries.

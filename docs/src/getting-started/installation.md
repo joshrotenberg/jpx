@@ -57,13 +57,15 @@ cd jpx
 cargo install --path crates/jpx
 ```
 
-### Without MCP Server Support
+### Optional MCP Server
 
-MCP support is included by default. To build without it (smaller binary):
+The CLI and MCP server are separate Cargo packages. Run `cargo install jpx-mcp` to install the [MCP server](../mcp/setup.md).
 
-```bash
-cargo install --path . --no-default-features
-```
+### Optional Agent Setup
+
+Run `jpx --plugin install` to register the jpx skill with Claude Code and Codex. Use `jpx --plugin status` to inspect the installation and `jpx --plugin uninstall` to remove it. The [CLI reference](../cli/commands.md#agent-plugin) describes host selection and dry runs.
+
+Run `jpx --skills` for the offline index, `jpx --skills <topic>` to read a topic, or `jpx --skills search <words>` to find one.
 
 ## Verify Installation
 
@@ -75,7 +77,7 @@ jpx --version
 
 You should see output like:
 ```
-jpx 0.4.0
+jpx 0.7.0
 ```
 
 ## Shell Completions

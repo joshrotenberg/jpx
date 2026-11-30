@@ -9,7 +9,7 @@ A fully commented sample config is available at [`jpx.sample.toml`](https://gith
 Configuration is loaded from multiple sources, with later sources overriding earlier ones:
 
 1. **Defaults** -- all functions enabled, strict mode off
-2. **Global** -- `~/.config/jpx/jpx.toml`
+2. **Global** -- `jpx/jpx.toml` under the platform config directory (default `~/.config` on Linux, `~/Library/Application Support` on macOS)
 3. **Project-local** -- `jpx.toml` found by walking up from the current directory
 4. **Environment** -- file path specified by `$JPX_CONFIG`
 5. **CLI flags** -- command-line arguments (highest priority)
@@ -60,9 +60,11 @@ Controls which extension functions are available. Supports two mutually exclusiv
 
 Available category names (case-insensitive):
 
-`String`, `Array`, `Object`, `Math`, `Type`, `Utility`, `Validation`, `Path`, `Expression`, `Text`, `Hash`, `Encoding`, `Regex`, `Url`, `Uuid`, `Rand`, `Datetime`, `Fuzzy`, `Phonetic`, `Geo`, `Semver`, `Network`, `Ids`, `Duration`, `Color`, `Computing`, `MultiMatch`, `Jsonpatch`, `Format`, `Language`, `Discovery`
+`String`, `Array`, `Object`, `Math`, `Type`, `Utility`, `Validation`, `Path`, `Expression`, `Text`, `Hash`, `Encoding`, `Regex`, `Url`, `Uuid`, `Rand`, `Datetime`, `Fuzzy`, `Phonetic`, `Geo`, `Semver`, `Network`, `Ids`, `Duration`, `Color`, `Computing`, `MultiMatch`, `Jsonpatch`, `Format`, `Language`, `Discovery`, `Units`, `Standard`. An allowlist always includes `Standard`.
 
 ### `[queries]`
+
+The engine query store loads `[queries]` and `[queries.inline]`. The CLI selects a named query from an explicit library, for example `jpx -Q queries.jpx:active-users -f data.json`. See [Query Files](../cli/query-files.md#using-query-libraries).
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -91,7 +93,7 @@ When multiple config files are found, they are merged with these rules:
 
 | Field | Merge behavior |
 |-------|---------------|
-| `engine.strict` | Later wins (if `true`, stays `true`) |
+| `engine.strict` | The last explicit boolean wins. Omitting the key preserves the earlier value. |
 | `functions.disabled_categories` | Union (combined from all sources) |
 | `functions.disabled_functions` | Union (combined from all sources) |
 | `functions.enabled_categories` | Later replaces (switches to allowlist) |
@@ -123,12 +125,12 @@ enabled_categories = ["string", "math"]
 libraries = ["~/.config/jpx/common.jpx", "./project-queries.jpx"]
 
 [queries.inline]
-health-check = { expression = "status == `ok`", description = "Check service health" }
+health-check = { expression = 'status == `"ok"`', description = "Check service health" }
 ```
 
 ## CLI-Level Configuration
 
-The jpx CLI also reads output preferences from `~/.config/jpx/config.toml` or `~/.jpxrc`. These settings control default output behavior (color mode, format preferences) and are separate from the engine configuration above.
+By default, the CLI reads output preferences from `jpx/config.toml` under the same platform config directory, falling back to `~/.jpxrc`. These settings control defaults such as color and output format.
 
 ## Environment Variables
 

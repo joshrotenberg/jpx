@@ -55,8 +55,8 @@ echo '[{"user": {"role": "admin"}}, {"user": {"role": "guest"}}]' | jpx '[?user.
 
 ### Check if field exists
 ```bash
-echo '[{"name": "Alice", "email": "a@b.com"}, {"name": "Bob"}]' | jpx '[?email]'
-# [{"name": "Alice", "email": "a@b.com"}]
+echo '[{"name": "Alice", "email": null}, {"name": "Bob"}]' | jpx -c '[?contains(keys(@), `"email"`)]'
+# [{"name":"Alice","email":null}]
 ```
 
 ## Transforming
@@ -83,8 +83,8 @@ echo '{"firstName": "Alice", "lastName": "Smith"}' | jpx 'snake_keys(@)'
 
 ### Flatten nested structure
 ```bash
-echo '{"user": {"name": "Alice", "address": {"city": "NYC"}}}' | jpx 'flatten(@)'
-# {"user.name": "Alice", "user.address.city": "NYC"}
+echo '{"user": {"name": "Alice", "address": {"city": "NYC"}}}' | jpx -c 'flatten_keys(@)'
+# {"user.name":"Alice","user.address.city":"NYC"}
 ```
 
 ## Arrays
@@ -156,8 +156,8 @@ echo '[10, 20, 30]' | jpx 'min(@)'
 ### Count by group
 ```bash
 echo '[{"status": "active"}, {"status": "active"}, {"status": "inactive"}]' \
-  | jpx 'group_by(@, `"status"`) | map_values(`"length(@)"`, @)'
-# {"active": 2, "inactive": 1}
+  | jpx -c 'group_by(@, `"status"`) | map_values(&length(@), @)'
+# {"active":2,"inactive":1}
 ```
 
 ## Strings
@@ -216,8 +216,8 @@ echo '1705312200' | jpx "format_date(@, '%Y-%m-%d')"
 
 ### Add time to a timestamp
 ```bash
-jpx -n "date_add(now(), `7`, 'days') | format_date(@, '%Y-%m-%d')"
-# "2024-01-22" (7 days from now)
+jpx -n 'date_add(`1705312200`, `7`, `"days"`) | format_date(@, `"%Y-%m-%d"`)'
+# "2024-01-22"
 ```
 
 ## Working with Objects
@@ -298,8 +298,9 @@ curl -s 'https://api.github.com/users/octocat/repos' \
 
 ### Log analysis
 ```bash
-cat logs.json | jpx '[?level == `"error"`] | group_by(@, `"service"`) | map_values(`"length(@)"`, @)'
-# {"api": 12, "worker": 3, "scheduler": 1}
+echo '[{"level":"error","service":"api"},{"level":"info","service":"worker"}]' \
+  | jpx -c '[?level == `"error"`] | group_by(@, &service) | map_values(&length(@), @)'
+# {"api":1}
 ```
 
 ## Workflow Tips
@@ -311,46 +312,53 @@ jpx has built-in tools to help you build and reuse queries.
 Before writing a query, see what you're working with:
 
 ```bash
-jpx --paths -f data.json
+printf '%s\n' '{"users":[{"name":"Alice"}]}' > data.json
+jpx --paths --types -f data.json
 ```
 ```
-users (array)
-users.0 (object)
-users.0.name (string)
-users.0.email (string)
-users.0.role (string)
+.              object{1}
+users          array[1]
+users[0]       object{1}
+users[0].name  string
 ```
 
 ```bash
 jpx --stats -f data.json
 ```
 ```
-Type: object
-Size: 2 keys
-Depth: 3
-Array fields:
-  users: 150 items (object)
-    Fields: name (100%), email (98%), role (100%), last_login (85%)
+
+DATA STATISTICS
+══════════════════════════════════════════════════
+
+Type:  object
+Size:  28 bytes
+Depth: 4 levels
+
+Keys:  1
+
+Fields
+──────────────────────────────────────────────────
+  users                array [1 items]
+
 ```
 
 ### Find functions you need
 
-Don't memorize 490+ functions - search for them:
+Search by keyword to find candidate functions. This excerpt shows the first two match groups. The order within a group can vary.
 
 ```bash
-jpx --search "date"
+jpx --search "date" | sed -n '1,9p'
 ```
 ```
-✓ Found 12 functions matching 'date':
-
-  ▸ EXACT:
-    date_add [datetime] - Add time to timestamp
-    date_diff [datetime] - Difference between timestamps
+✓ Found 36 functions matching 'date':
 
   ▸ PREFIX:
-    format_date [datetime] - Format timestamp as string
-    parse_date [datetime] - Parse string to timestamp
-    ...
+    date_diff [datetime] - Difference between timestamps
+    date_add [datetime] - Add time to timestamp
+
+  ▸ NAME:
+    parse_date [datetime] - Parse date string to timestamp
+    parse_datetime [datetime] - Parse structured date/time string to ISO 8601 UTC
 ```
 
 ```bash
@@ -359,12 +367,14 @@ jpx --describe format_date
 ```
 format_date
 ===========
+
+Type: extension
 Category: datetime
+Description: Format timestamp to string
 Signature: number, string -> string
-Description: Format a Unix timestamp as a string
 
 Example:
-  format_date(`1705312200`, '%Y-%m-%d') -> "2024-01-15"
+  format_date(`1705276800`, '%Y-%m-%d') -> "2024-01-15"
 ```
 
 ### Save queries to files
@@ -375,12 +385,12 @@ For complex or reusable queries, store them in a `.jpx` file:
 -- queries.jpx
 
 -- :name active-users
--- :description Get all active users with their email
+-- :desc Get all active users with their email
 users[?status == `"active"`].{name: name, email: email}
 
--- :name error-summary  
--- :description Count errors by service
-[?level == `"error"`] | group_by(@, `"service"`) | map_values(`"length(@)"`, @)
+-- :name error-summary
+-- :desc Count errors by service
+[?level == `"error"`] | group_by(@, `"service"`) | map_values(&length(@), @)
 ```
 
 Then run by name:
@@ -392,13 +402,14 @@ jpx -Q queries.jpx:active-users -f data.json
 jpx -Q queries.jpx --list-queries
 ```
 ```
-Available queries in queries.jpx:
+Queries in queries.jpx:
 
-  active-users
-    Get all active users with their email
+  NAME           DESCRIPTION
+  -------------  ----------------------------------------
+  active-users   Get all active users with their email
+  error-summary  Count errors by service
 
-  error-summary
-    Count errors by service
+Use: jpx -Q queries.jpx:<query-name> <input>
 ```
 
 ### Use query libraries
@@ -420,31 +431,70 @@ When a query isn't working, break it down:
 jpx --explain 'users[?active].name | sort(@)'
 ```
 ```
-Expression AST:
-  Pipe
-  ├─ Projection
-  │  ├─ Field: users
-  │  └─ Filter: active
-  │     └─ Field: name
-  └─ Function: sort
-     └─ Current (@)
+Expression: users[?active].name | sort(@)
+=========================================
+
+Subexpression (a.b):
+  ├─ Projection (map over array):
+    source:
+      ├─ Field: users
+    project:
+      ├─ Filter condition ([?...]):
+        predicate:
+          ├─ Field: active
+        then:
+          ├─ Field: name
+  ├─ Function: sort
+    arg 1:
+      ├─ @ (current node)
+
 ```
 
 ### Benchmark performance
 
-For queries you'll run often, check how fast they are:
+Benchmark a query against your input. Timings and throughput depend on the machine and dataset.
 
 ```bash
 jpx --bench 1000 '[*].{id: id, name: upper(name)}' -f users.json
 ```
 ```
-Benchmarking: [*].{id: id, name: upper(name)}
-Iterations: 1000
 
-  Mean:    0.234ms
-  Median:  0.215ms
-  p95:     0.312ms
-  p99:     0.456ms
+BENCHMARK
+════════════════════════════════════════════════════════════
 
-Throughput: 4,273 ops/sec
+Expression: [*].{id: id, name: upper(name)}
+Input size: 43 bytes (1 items)
+
+Warmup: 5 iterations... done
+Running: 1000 iterations... done
+
+Results
+────────────────────────────────────────
+  Iterations:  1,000
+  Total time:  3.210 ms
+
+  Mean:        3.210 µs
+  Median:      3.250 µs
+  Std dev:     232.166 ns
+
+  Min:         2.833 µs
+  Max:         4.750 µs
+  p95:         3.500 µs
+  p99:         4.166 µs
+
+  Throughput:  13.39 MB/s
+
+Distribution
+────────────────────────────────────────
+      0.00 -     0.00 │██████████████████████        │ 295
+      0.00 -     0.00 │███████████                   │ 154
+      0.00 -     0.00 │██████████████████████████████│ 395
+      0.00 -     0.00 │██████████                    │ 137
+      0.00 -     0.00 │                              │ 3
+      0.00 -     0.00 │                              │ 5
+      0.00 -     0.00 │                              │ 4
+      0.00 -     0.00 │                              │ 4
+      0.00 -     0.00 │                              │ 1
+      0.00 -     0.00 │                              │ 2
+
 ```

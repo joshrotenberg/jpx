@@ -125,7 +125,7 @@ Use backticks for literal values:
 
 ```bash
 # Literal number
-echo '{"items": [1, 2, 3]}' | jpx '[?@ > `1`]'
+echo '{"items": [1, 2, 3]}' | jpx 'items[?@ > `1`]'
 
 # Literal string
 echo '{"items": ["a", "b"]}' | jpx 'contains(items, `"a"`)'
@@ -160,8 +160,8 @@ echo '{"items": [1, 2, 3]}' | jpx 'length(items)'
 echo '{"name": "hello"}' | jpx 'upper(name)'
 # "HELLO"
 
-echo '{"a": [1, 2], "b": [3, 4]}' | jpx 'merge(a, b)'
-# [1, 2, 3, 4]
+echo '{"a": [1, 2], "b": [3, 4]}' | jpx -c 'flatten([a, b])'
+# [1,2,3,4]
 ```
 
 Functions can take literal JSON values as arguments using backticks:
@@ -184,8 +184,8 @@ Use `&` for expression references (used with higher-order functions):
 echo '[{"age": 30}, {"age": 20}]' | jpx 'sort_by(@, &age)'
 # [{"age": 20}, {"age": 30}]
 
-echo '[1, 2, 3]' | jpx 'map(&@ * `2`, @)'
-# [2, 4, 6]
+echo '[1, 2, 3]' | jpx -c 'map(&multiply(@, `2`), @)'
+# [2,4,6]
 ```
 
 An expression reference is only valid as a function argument, or as a `let`
@@ -214,4 +214,4 @@ echo '{"data": [3, 1, 4]}' \
 
 Variables are prefixed with `$` and scoped to the `in` body. Multiple bindings are separated by commas. See the [Let Expressions guide](../guides/let-expressions.md) for full details.
 
-> **Note:** Let expressions are disabled in [strict mode](../configuration/strict-mode.md) since they are a JEP-18 extension.
+Ordinary [strict evaluation](../configuration/strict-mode.md) rejects `let`. In 0.7.0, `--stream --strict` accepts it.

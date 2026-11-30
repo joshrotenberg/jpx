@@ -141,16 +141,13 @@ jpx 'features[?properties.tsunami == `1`].properties.title' earthquakes.json
 ### Filter by Location (Text Match)
 
 ```bash
-jpx 'features[?contains(properties.place, `Russia`)].properties.title' earthquakes.json
+jpx 'features[?contains(properties.place, `"Russia"`)].properties.title' earthquakes.json
 ```
 
-Output:
+Output for the feature shown above:
 ```json
 [
-  "M 5.1 - 68 km E of Severo-Kuril'sk, Russia",
-  "M 6.2 - 133 km SE of Kuril'sk, Russia",
-  "M 5.2 - 177 km S of Severo-Kuril'sk, Russia",
-  "M 5.6 - 265 km N of Kuril'sk, Russia"
+  "M 6.2 - 133 km SE of Kuril'sk, Russia"
 ]
 ```
 
@@ -161,10 +158,10 @@ Output:
 ### Average Magnitude
 
 ```bash
-jpx 'avg(features[*].properties.mag)' earthquakes.json
+jpx 'round(avg(features[*].properties.mag), `2`)' earthquakes.json
 ```
 
-Output: `5.34`
+Output for the [ten sample magnitudes](#get-magnitudes-only): `5.34`
 
 ### Magnitude Statistics
 
@@ -173,13 +170,13 @@ jpx '{
   count: length(features),
   min: min(features[*].properties.mag),
   max: max(features[*].properties.mag),
-  avg: avg(features[*].properties.mag),
+  avg: round(avg(features[*].properties.mag), `2`),
   median: median(features[*].properties.mag),
   stddev: round(stddev(features[*].properties.mag), `3`)
 }' earthquakes.json
 ```
 
-Output:
+Output for the same ten magnitudes:
 ```json
 {
   "count": 10,
@@ -187,7 +184,7 @@ Output:
   "max": 6.2,
   "avg": 5.34,
   "median": 5.2,
-  "stddev": 0.351
+  "stddev": 0.347
 }
 ```
 
@@ -261,13 +258,13 @@ jpx 'features[*].{
 } | sort_by(@, &distance_km)' earthquakes.json
 ```
 
-Output:
+Output for the feature in [Data Structure](#data-structure):
 ```json
 [
-  {"place": "Easter Island region", "distance_km": 7580},
-  {"place": "72 km W of Ollagüe, Chile", "distance_km": 9513},
-  {"place": "South Sandwich Islands region", "distance_km": 12748},
-  ...
+  {
+    "place": "133 km SE of Kuril'sk, Russia",
+    "distance_km": 7059
+  }
 ]
 ```
 
@@ -291,24 +288,24 @@ The `time` field is Unix milliseconds. Convert to ISO format:
 ```bash
 jpx 'features[*].{
   title: properties.title,
-  date: from_unixtime(floor(divide(properties.time, `1000`)))
+  date: from_epoch_ms(properties.time)
 }' earthquakes.json
 ```
 
 ### Find Earthquakes in Last 24 Hours
 
 ```bash
-jpx --let now='now()' 'features[?properties.time > multiply(subtract($now, `86400`), `1000`)].properties.title' earthquakes.json
+jpx 'let $now = now() in features[?properties.time > multiply(subtract($now, `86400`), `1000`)].properties.title' earthquakes.json
 ```
 
 ### Group by Day
 
 ```bash
 jpx 'features[*].{
-  day: format_datetime(from_unixtime(floor(divide(properties.time, `1000`))), '%Y-%m-%d'),
+  day: format_date(divide(properties.time, `1000`), `"%Y-%m-%d"`),
   mag: properties.mag,
   place: properties.place
-}' earthquakes.json
+} | group_by(@, &day)' earthquakes.json
 ```
 
 ---
@@ -333,7 +330,7 @@ jpx 'features[*].{
 ### Export to CSV
 
 ```bash
-jpx --csv 'features[*].{
+jpx --csv --columns magnitude,location,latitude,longitude,depth_km 'features[*].{
   magnitude: properties.mag,
   location: properties.place,
   latitude: geometry.coordinates[1],
@@ -342,13 +339,10 @@ jpx --csv 'features[*].{
 }' earthquakes.json
 ```
 
-Output:
+Output for the feature shown above:
 ```csv
 magnitude,location,latitude,longitude,depth_km
-5.1,"119 km N of Lae, Papua New Guinea",-5.6511,147.12,172.746
-5.1,"68 km E of Severo-Kuril'sk, Russia",50.7928,157.0843,64.364
 6.2,"133 km SE of Kuril'sk, Russia",44.5495,149.2768,35.788
-...
 ```
 
 ---
@@ -361,7 +355,7 @@ Create a comprehensive earthquake summary:
 
 ```bash
 jpx '{
-  report_title: `USGS Earthquake Summary`,
+  report_title: `"USGS Earthquake Summary"`,
   generated: metadata.title,
   total_events: length(features),
   magnitude_stats: {
@@ -379,9 +373,9 @@ jpx '{
     location: properties.place
   },
   by_region: {
-    russia: length(features[?contains(properties.place, `Russia`)]),
-    indonesia: length(features[?contains(properties.place, `Indonesia`)]),
-    chile: length(features[?contains(properties.place, `Chile`)])
+    russia: length(features[?contains(properties.place, `"Russia"`)]),
+    indonesia: length(features[?contains(properties.place, `"Indonesia"`)]),
+    chile: length(features[?contains(properties.place, `"Chile"`)])
   }
 }' earthquakes.json
 ```
@@ -390,14 +384,14 @@ jpx '{
 
 ```bash
 # Get major earthquakes, sort by magnitude, format for display
-jpx 'features 
-  | [?properties.mag >= `5.5`] 
-  | sort_by(@, &properties.mag) 
-  | reverse(@) 
+jpx 'features
+  | [?properties.mag >= `5.5`]
+  | sort_by(@, &properties.mag)
+  | reverse(@)
   | [*].{
       mag: properties.mag,
       where: properties.place,
-      depth: join(``, [to_string(geometry.coordinates[2]), ` km`])
+      depth: join(`""`, [to_string(geometry.coordinates[2]), `" km"`])
     }' earthquakes.json
 ```
 
@@ -405,7 +399,7 @@ jpx 'features
 
 ## Using Query Libraries
 
-Instead of typing these queries repeatedly, save them in a `.jpx` query library. See [examples/earthquakes.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/earthquakes.jpx) for a ready-to-use library:
+The [examples/earthquakes.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/earthquakes.jpx) query library includes the named queries below. For the summary report in 0.7.0, use the [inline expression](#summary-report).
 
 ```bash
 # List available queries
@@ -413,7 +407,6 @@ jpx -Q examples/earthquakes.jpx --list-queries
 
 # Run common analyses
 jpx -Q examples/earthquakes.jpx:mag-stats earthquakes.json
-jpx -Q examples/earthquakes.jpx:summary-report earthquakes.json
 
 # Sort by magnitude
 jpx -Q examples/earthquakes.jpx:sort-by-mag earthquakes.json

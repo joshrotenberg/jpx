@@ -151,14 +151,23 @@ Output:
 
 ```bash
 # Books by authors starting with "J"
-jpx --strict 'library.books[?starts_with(author, `J`)].{title: title, author: author}' books.json
+jpx --strict 'library.books[?starts_with(author, `"J"`)].{title: title, author: author}' books.json
 ```
 Output:
 ```json
 [
-  {"title": "Pride and Prejudice", "author": "Jane Austen"},
-  {"title": "The Catcher in the Rye", "author": "J.D. Salinger"},
-  {"title": "The Hobbit", "author": "J.R.R. Tolkien"}
+  {
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen"
+  },
+  {
+    "title": "The Catcher in the Rye",
+    "author": "J.D. Salinger"
+  },
+  {
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien"
+  }
 ]
 ```
 
@@ -166,22 +175,29 @@ Output:
 
 ```bash
 # Books with "The" in the title
-jpx --strict 'library.books[?contains(title, `The`)].title' books.json
+jpx --strict 'library.books[?contains(title, `"The"`)].title' books.json
 ```
 Output:
 ```json
-["The Great Gatsby", "The Catcher in the Rye", "The Hobbit"]
+[
+  "The Great Gatsby",
+  "The Catcher in the Rye",
+  "The Hobbit"
+]
 ```
 
 ### Check Array Membership
 
 ```bash
 # Books in the "dystopian" genre
-jpx --strict 'library.books[?contains(genres, `dystopian`)].title' books.json
+jpx --strict 'library.books[?contains(genres, `"dystopian"`)].title' books.json
 ```
 Output:
 ```json
-["1984", "Brave New World"]
+[
+  "1984",
+  "Brave New World"
+]
 ```
 
 ---
@@ -251,7 +267,7 @@ Output: `5`
 ```bash
 jpx --strict 'sum(library.books[*].year)' books.json
 ```
-Output: `15512`
+Output: `15412`
 
 ### Average
 
@@ -327,7 +343,7 @@ Output:
 ### Merge Objects
 
 ```bash
-jpx --strict 'merge(library.books[0], {checked_out: `true`, due_date: `2025-02-01`})' books.json
+jpx --strict 'merge(library.books[0], {checked_out: `true`, due_date: `"2025-02-01"`})' books.json
 ```
 Output:
 ```json
@@ -336,7 +352,10 @@ Output:
   "title": "The Great Gatsby",
   "author": "F. Scott Fitzgerald",
   "year": 1925,
-  "genres": ["fiction", "classic"],
+  "genres": [
+    "fiction",
+    "classic"
+  ],
   "rating": 4.2,
   "available": true,
   "checked_out": true,
@@ -387,7 +406,7 @@ Output: `["City Library"]`
 ### Join Array Elements
 
 ```bash
-jpx --strict 'join(`, `, library.books[*].title)' books.json
+jpx --strict 'join(`", "`, library.books[*].title)' books.json
 ```
 Output: `"The Great Gatsby, To Kill a Mockingbird, 1984, Pride and Prejudice, The Catcher in the Rye, Brave New World, The Hobbit, Animal Farm"`
 
@@ -395,7 +414,7 @@ Output: `"The Great Gatsby, To Kill a Mockingbird, 1984, Pride and Prejudice, Th
 
 ```bash
 # Titles ending with specific words
-jpx --strict 'library.books[?ends_with(title, `Rye`)].title' books.json
+jpx --strict -c 'library.books[?ends_with(title, `"Rye"`)].title' books.json
 ```
 Output: `["The Catcher in the Rye"]`
 
@@ -491,7 +510,7 @@ jpx --strict '{
   },
   top_rated: max_by(library.books, &rating).title,
   authors: sort(library.books[*].author),
-  available_titles: sort(library.books[?available == `true`][*].title)
+  available_titles: sort(library.books[?available == `true`].title)
 }' books.json
 ```
 
@@ -503,11 +522,32 @@ Output:
   "available_count": 5,
   "checked_out_count": 3,
   "average_rating": 4.25,
-  "rating_range": {"min": 3.9, "max": 4.6},
-  "year_range": {"oldest": 1813, "newest": 1960},
+  "rating_range": {
+    "min": 3.9,
+    "max": 4.6
+  },
+  "year_range": {
+    "oldest": 1813,
+    "newest": 1960
+  },
   "top_rated": "The Hobbit",
-  "authors": ["Aldous Huxley", "F. Scott Fitzgerald", "George Orwell", "George Orwell", "Harper Lee", "J.D. Salinger", "J.R.R. Tolkien", "Jane Austen"],
-  "available_titles": ["1984", "Brave New World", "Pride and Prejudice", "The Great Gatsby", "The Hobbit"]
+  "authors": [
+    "Aldous Huxley",
+    "F. Scott Fitzgerald",
+    "George Orwell",
+    "George Orwell",
+    "Harper Lee",
+    "J.D. Salinger",
+    "J.R.R. Tolkien",
+    "Jane Austen"
+  ],
+  "available_titles": [
+    "1984",
+    "Brave New World",
+    "Pride and Prejudice",
+    "The Great Gatsby",
+    "The Hobbit"
+  ]
 }
 ```
 
@@ -515,7 +555,7 @@ Output:
 
 ## Using Query Libraries
 
-All the queries in this guide are available as a `.jpx` query library. See [examples/standard-jmespath.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/standard-jmespath.jpx) for a ready-to-use library:
+A selection of these queries is available in [examples/standard-jmespath.jpx](https://github.com/joshrotenberg/jpx/blob/main/examples/standard-jmespath.jpx). Use the [inline library report](#complex-example-library-report) for the list of available titles in 0.7.0.
 
 ```bash
 # List available queries
@@ -523,7 +563,6 @@ jpx -Q examples/standard-jmespath.jpx --list-queries
 
 # Run standard-only queries
 jpx -Q examples/standard-jmespath.jpx:top-3-available books.json
-jpx -Q examples/standard-jmespath.jpx:library-report books.json
 jpx -Q examples/standard-jmespath.jpx:stats books.json
 ```
 

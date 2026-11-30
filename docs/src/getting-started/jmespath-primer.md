@@ -79,7 +79,7 @@ echo '{"a": 1, "b": 2}' | jpx 'keys(@)'
 
 The `@` symbol refers to the current element.
 
-### Extension Functions (370+)
+### Extension Functions (470+)
 
 jpx adds powerful functions for real-world tasks:
 

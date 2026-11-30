@@ -9,18 +9,19 @@ The jpx MCP server provides **23 tools**. It is meant for hosts without a shell;
 Get information about the jpx engine including version, mode, function count,
 and effective filesystem policy. Takes no arguments.
 
-Returns:
+Example response over stdio with the default settings:
 ```json
 {
   "name": "jpx-mcp",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "strict_mode": false,
+  "let_expressions": true,
   "function_count": 498,
   "category_count": 33,
   "filesystem": {
     "evaluate_file": {
-      "mode": "allowed_roots",
-      "allowed_roots": ["/srv/json-data"]
+      "mode": "unrestricted",
+      "allowed_roots": []
     }
   }
 }
@@ -96,7 +97,7 @@ Get details for several functions in one call. Returns one `{name, detail}` entr
 
 ### categories
 
-List all function categories with function counts.
+List available function category names. To count functions in a category, count the entries from `functions` with that category filter.
 
 ```json
 {}
@@ -177,10 +178,7 @@ before transport; jpx cannot repair that. Retain original JSON text and use
 `evaluate`/`batch_evaluate`, or `evaluate_file`, for exact input when the client
 cannot preserve integers in native values.
 
-These are the only typed entry points in this slice. Existing evaluation,
-stored-query and utility tools keep their existing text-only results. Typed
-stored-query/utility parity and output budgets remain deferred from #261;
-bounded structural inspection belongs to #262.
+`evaluate_json` and `batch_evaluate_json` are the typed evaluation tools. For a bounded preview of document structure, use [`inspect`](#inspect).
 
 ### evaluate_file
 

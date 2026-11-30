@@ -20,13 +20,12 @@ curl -s https://api.example.com/data | jpx 'results[0]'
 # Trailing argument (jq-style)
 jpx 'users[*].name' data.json
 
-# Explicit flag
-jpx 'users[*].name' -f data.json
+# Explicit input and expression flags
+jpx -e 'users[*].name' -f data.json
 jpx --file users.json 'length(@)'
 ```
 
-When the last positional argument is an existing file, jpx automatically uses it as input.
-The `-f` flag is still supported for explicitness or when the file doesn't exist yet.
+With `jpx EXPR FILE`, an existing trailing file supplies the input. When using `-e`, pass the input explicitly with `-f`.
 
 Use `--per-file` to evaluate independently over multiple files without starting
 a process for each one:
@@ -176,11 +175,12 @@ Total time: 0.214ms
 
 ## Quiet Mode
 
-Suppress errors and warnings:
+Quiet mode suppresses warnings about skipped streaming records. Fatal errors still go to stderr.
 
 ```bash
-jpx -q 'invalid[' -f data.json
-# (no error output, exits with non-zero status)
+printf '%s\n' '1' 'bad' '2' | jpx -q --stream '@'
+# 1
+# 2
 ```
 
 ## Color Control
