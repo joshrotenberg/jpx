@@ -541,4 +541,79 @@ mod query_library {
             .code(1)
             .stdout(predicate::str::contains("Validation failed"));
     }
+
+    #[test]
+    fn check_reports_unknown_functions() {
+        let mut file = NamedTempFile::with_suffix(".jpx").unwrap();
+        writeln!(file, "-- :name entries").unwrap();
+        writeln!(file, "frequencies(@) | to_entries(@) | sort_by(@, &value)").unwrap();
+        writeln!(file, "-- :name nested").unwrap();
+        writeln!(file, "[*].{{a: from_unixtime(t), b: nope(x)}}").unwrap();
+        writeln!(file, "-- :name fine").unwrap();
+        writeln!(file, "frequencies(@) | unpivot(@)").unwrap();
+
+        jpx()
+            .arg("-Q")
+            .arg(file.path())
+            .args(["--check", "--color", "never"])
+            .assert()
+            .failure()
+            .code(1)
+            .stdout(
+                predicate::str::contains("[ERROR] entries (line 1)")
+                    .and(predicate::str::contains("Unknown function 'to_entries'"))
+                    .and(predicate::str::contains(
+                        "Unknown functions 'from_unixtime', 'nope'",
+                    ))
+                    .and(predicate::str::contains("[OK] fine")),
+            );
+    }
+
+    #[test]
+    fn check_strict_treats_extensions_as_unknown() {
+        let mut file = NamedTempFile::with_suffix(".jpx").unwrap();
+        writeln!(file, "-- :name ext").unwrap();
+        writeln!(file, "upper(name)").unwrap();
+
+        jpx()
+            .arg("-Q")
+            .arg(file.path())
+            .args(["--check", "--strict", "--color", "never"])
+            .assert()
+            .failure()
+            .stdout(predicate::str::contains(
+                "Unknown function 'upper'. Use jpx --search <keyword> to find available functions (--strict allows standard functions only).",
+            ));
+    }
+
+    /// Every query library shipped in `examples/` must pass `--check`, which
+    /// covers syntax and function names.
+    #[test]
+    fn bundled_example_libraries_pass_check() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+        // The examples directory is not part of the published crate.
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            return;
+        };
+        let mut libraries: Vec<_> = entries
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|ext| ext == "jpx"))
+            .collect();
+        libraries.sort();
+        assert!(!libraries.is_empty(), "no .jpx files in {}", dir.display());
+        for library in libraries {
+            let output = jpx()
+                .arg("-Q")
+                .arg(&library)
+                .args(["--check", "--color", "never"])
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{} failed --check:\n{}",
+                library.display(),
+                String::from_utf8_lossy(&output.stdout)
+            );
+        }
+    }
 }

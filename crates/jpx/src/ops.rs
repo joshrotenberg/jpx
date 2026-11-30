@@ -132,9 +132,26 @@ pub(crate) fn check_queries(
     println!("Validating {}...\n", file_path);
 
     for query in library.list() {
-        // Use runtime.compile() to validate function names too
-        match runtime.compile(&query.expression) {
-            Ok(_) => {
+        // Compiling checks syntax; function names are only resolved when a
+        // query runs, so check them against the runtime here.
+        let checked = runtime.compile(&query.expression).map_err(|e| e.to_string()).and_then(|expr| {
+            let unknown: Vec<String> = jpx_engine::collect_function_names(expr.as_ast())
+                .into_iter()
+                .filter(|name| runtime.get_function(name).is_none())
+                .collect();
+            if unknown.is_empty() {
+                Ok(())
+            } else {
+                Err(format!(
+                    "Unknown function{} {}. Use jpx --search <keyword> to find available functions{}.",
+                    if unknown.len() == 1 { "" } else { "s" },
+                    unknown.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", "),
+                    if runtime.get_function("upper").is_none() { " (--strict allows standard functions only)" } else { "" }
+                ))
+            }
+        });
+        match checked {
+            Ok(()) => {
                 if use_color {
                     println!("  {} {}", "✓".green(), query.name);
                 } else {
