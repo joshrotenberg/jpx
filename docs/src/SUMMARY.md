@@ -24,6 +24,11 @@
 - [Literals and Shell Quoting](expressions/literals-and-quoting.md)
 - [Strict Mode](expressions/strict-mode.md)
 
+# Agents
+
+- [Agents](agents/overview.md)
+- [Large Documents](agents/large-documents.md)
+
 # Function Reference
 
 - [Function Overview](functions/overview.md)
@@ -82,6 +87,7 @@
 # Libraries
 
 - [Libraries](libraries/index.md)
+- [Python](libraries/python.md)
 
 # Appendix
 
