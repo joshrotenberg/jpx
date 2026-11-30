@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2](https://github.com/joshrotenberg/jpx/compare/jpx-v0.7.1...jpx-v0.7.2) - 2026-11-30
+
+### Other
+
+- reorganize the site around what readers come to do ([#369](https://github.com/joshrotenberg/jpx/pull/369))
+
 ## [0.7.1](https://github.com/joshrotenberg/jpx/compare/jpx-v0.7.0...jpx-v0.7.1) - 2026-11-30
 
 ### Fixed
