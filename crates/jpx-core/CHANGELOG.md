@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.7.2...jpx-core-v0.8.0) - 2026-11-30
+
+### Added
+
+- *(engine)* rank function search by keywords ([#381](https://github.com/joshrotenberg/jpx/pull/381))
+- *(core)* [**breaking**] collapse map-like objects in inferred schemas ([#380](https://github.com/joshrotenberg/jpx/pull/380))
+
 ## [0.7.2](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.7.1...jpx-core-v0.7.2) - 2026-11-30
 
 ### Other
