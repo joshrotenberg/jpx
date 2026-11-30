@@ -1011,7 +1011,7 @@ fn suggest_advanced_object(
             if !keys.is_empty() {
                 suggestions.push(Suggestion {
                     query: format!(
-                        "map_expr({}, &{{original: @, computed: length(to_string(@))}})",
+                        "map_expr(&{{original: @, computed: length(to_string(@))}}, {})",
                         field_name
                     ),
                     description: "Transform each item with map_expr".to_string(),
