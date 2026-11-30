@@ -76,6 +76,11 @@ plugin version is the binary's version. `uninstall` removes the registrations
 and the managed files. jpx refuses a non-empty directory it did not create and
 a `jpx-local` marketplace registered at another path.
 
+Each host command is stopped if it runs longer than 180 seconds. A host CLI
+can be slow to start (Codex can take over a minute to list plugins); set
+`JPX_PLUGIN_TIMEOUT` to a number of seconds to wait longer, for example
+`JPX_PLUGIN_TIMEOUT=300 jpx --plugin status`.
+
 | Option | Description |
 |--------|-------------|
 | `--plugin <install\|uninstall\|status>` | Action |

@@ -300,6 +300,37 @@ fn host_failure_is_reported_with_its_output() {
 }
 
 #[test]
+fn a_host_that_hangs_is_stopped_at_the_timeout() {
+    let f = Fixture::new(&["codex"]);
+    let path = f.bin().join("codex");
+    // Listings answer; registering the marketplace hangs.
+    fs::write(
+        &path,
+        "#!/bin/sh\ncase \"$*\" in\n  *list*) echo '{\"marketplaces\":[]}' ;;\n  *) sleep 30 ;;\nesac\n",
+    )
+    .unwrap();
+    let started = std::time::Instant::now();
+    let out = f
+        .jpx(&["install", "--host", "codex", "--json"])
+        .env("JPX_PLUGIN_TIMEOUT", "1")
+        .output()
+        .unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_secs(15));
+    assert!(!out.status.success());
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let failed = report["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["outcome"] == "failed")
+        .unwrap();
+    assert_eq!(failed["args"][2], "add");
+    let note = failed["note"].as_str().unwrap();
+    assert!(note.contains("did not finish within 1s"), "{note}");
+    assert!(note.contains("JPX_PLUGIN_TIMEOUT=2"), "{note}");
+}
+
+#[test]
 fn plugin_flags_require_plugin_and_reject_query_flags() {
     Command::cargo_bin("jpx")
         .unwrap()

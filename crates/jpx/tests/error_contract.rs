@@ -567,3 +567,48 @@ mod nanoid {
             ));
     }
 }
+
+// ============================================================================
+// Plugin management: host CLIs that are slow, and a bad timeout setting
+// ============================================================================
+
+mod plugin {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn a_bad_timeout_setting_names_the_fix() {
+        let dir = tempfile::tempdir().unwrap();
+        jpx()
+            .timeout(Duration::from_secs(10))
+            .env("JPX_PLUGIN_TIMEOUT", "soon")
+            .env("PATH", dir.path())
+            .args(["--plugin", "status", "--install-dir"])
+            .arg(dir.path().join("pkg"))
+            .assert()
+            .failure()
+            .stderr(predicate::str::contains(
+                "whole number of seconds greater than 0",
+            ))
+            .stderr(predicate::str::contains("unset it to use the default"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_slow_host_says_how_to_wait_longer() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let codex = dir.path().join("codex");
+        std::fs::write(&codex, "#!/bin/sh\nsleep 30\n").unwrap();
+        std::fs::set_permissions(&codex, std::fs::Permissions::from_mode(0o755)).unwrap();
+        jpx()
+            .timeout(Duration::from_secs(20))
+            .env("JPX_PLUGIN_TIMEOUT", "1")
+            .env("PATH", format!("{}:/usr/bin:/bin", dir.path().display()))
+            .args(["--plugin", "status", "--host", "codex", "--install-dir"])
+            .arg(dir.path().join("pkg"))
+            .assert()
+            .stdout(predicate::str::contains("did not finish within 1s"))
+            .stdout(predicate::str::contains("JPX_PLUGIN_TIMEOUT=2"));
+    }
+}
