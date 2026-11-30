@@ -103,6 +103,9 @@ printf '%s\n' '{"headers":{"x-request-id":"r-17","content-type":"text/plain"}}' 
 r-17
 ```
 
+Double quotes always make a field name, never a string: compare with
+`` `"r-17"` `` or `'r-17'`, not `"r-17"`.
+
 ## Move long expressions into a file
 
 When an expression mixes raw strings, literals and variables, put it in a

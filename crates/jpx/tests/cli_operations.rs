@@ -726,3 +726,78 @@ mod query_library {
         }
     }
 }
+
+// ============================================================================
+// Double-quoted strings in comparisons
+// ============================================================================
+
+mod quoted_field_hints {
+    use super::*;
+
+    const LICENSES: &str = r#"{"p":[{"license":"MIT"},{"license":"BSD"}]}"#;
+
+    #[test]
+    fn empty_result_from_a_quoted_comparison_prints_a_hint() {
+        jpx()
+            .args(["-c", r#"p[?license == "MIT"]"#])
+            .write_stdin(LICENSES)
+            .assert()
+            .success()
+            .stdout("[]\n")
+            .stderr(predicate::str::contains(
+                r#"jpx: hint: "MIT" is a field name in JMESPath, not a string"#,
+            ));
+    }
+
+    #[test]
+    fn a_zero_count_also_prints_the_hint() {
+        jpx()
+            .args(["-c", r#"length(p[?license == "MIT"])"#])
+            .write_stdin(LICENSES)
+            .assert()
+            .success()
+            .stdout("0\n")
+            .stderr(predicate::str::contains("`\"MIT\"`"));
+    }
+
+    #[test]
+    fn no_hint_when_the_result_is_not_empty_or_the_string_is_a_literal() {
+        for expression in [r#"p[?license == `"MIT"`]"#, "p[?license == 'MIT']"] {
+            jpx()
+                .args(["-c", expression])
+                .write_stdin(LICENSES)
+                .assert()
+                .success()
+                .stdout("[{\"license\":\"MIT\"}]\n")
+                .stderr("");
+        }
+        // A quoted identifier that does name a field.
+        jpx()
+            .args(["-c", r#"p[?license == "license"]"#])
+            .write_stdin(LICENSES)
+            .assert()
+            .success()
+            .stderr("");
+    }
+
+    #[test]
+    fn quiet_suppresses_the_hint() {
+        jpx()
+            .args(["-q", "-c", r#"p[?license == "MIT"]"#])
+            .write_stdin(LICENSES)
+            .assert()
+            .success()
+            .stderr("");
+    }
+
+    #[test]
+    fn explain_warns_about_the_quoted_operand() {
+        jpx()
+            .args(["--explain", r#"p[?license == "MIT"]"#])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(
+                r#"Warning: "MIT" is a field name in JMESPath, not a string"#,
+            ));
+    }
+}

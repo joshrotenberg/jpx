@@ -56,7 +56,10 @@ echo '[{"name": "Alice", "active": true}, {"name": "Bob", "active": false}]' | \
 # ["Alice"]
 ```
 
-**Note:** Literal values use backticks: `` `28` ``, `` `true` ``, `` `"string"` ``
+**Note:** Literal values use backticks: `` `28` ``, `` `true` ``, `` `"string"` ``.
+A string can also be single-quoted (`'string'`). A double-quoted word is a field
+name, not a string, so `[?name == "Alice"]` compares with a field called
+`Alice` and matches nothing; jpx prints a hint on stderr when that happens.
 
 ## Functions
 

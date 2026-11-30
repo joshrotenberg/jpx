@@ -33,6 +33,10 @@ pub struct ExplainResult {
     pub functions_used: Vec<String>,
     /// Rough complexity label: "simple", "moderate", or "complex".
     pub complexity: String,
+    /// Likely mistakes, such as a double-quoted string used as a comparison
+    /// operand, which JMESPath reads as a field name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// A single step in the expression breakdown.
@@ -83,12 +87,17 @@ impl JpxEngine {
         functions.dedup();
 
         let complexity = classify_complexity(&ast);
+        let warnings = quoted_comparison_fields(expression, &ast)
+            .iter()
+            .map(|name| quoted_field_warning(name))
+            .collect();
 
         Ok(ExplainResult {
             expression: expression.to_string(),
             steps,
             functions_used: functions,
             complexity,
+            warnings,
         })
     }
 }
@@ -517,12 +526,146 @@ fn collect_functions_recursive(node: &Ast, names: &mut Vec<String>) {
     }
 }
 
+/// The quoted identifiers used directly as an operand of a comparison, such
+/// as `"MIT"` in `[?license == "MIT"]`, in order and without repeats.
+///
+/// JMESPath reads a double-quoted token as a field name, so this comparison
+/// looks up a field called `MIT` rather than comparing with a string. `ast`
+/// must be parsed from `expression`: the AST does not record quoting, so a
+/// field counts as quoted when the source has `"` at its offset.
+///
+/// ```rust
+/// use jpx_engine::quoted_comparison_fields;
+///
+/// let expression = r#"items[?status == "active"]"#;
+/// let ast = jpx_core::parse(expression).unwrap();
+/// assert_eq!(quoted_comparison_fields(expression, &ast), ["active"]);
+///
+/// let expression = r#"items[?status == `"active"`]"#;
+/// let ast = jpx_core::parse(expression).unwrap();
+/// assert!(quoted_comparison_fields(expression, &ast).is_empty());
+/// ```
+pub fn quoted_comparison_fields(expression: &str, ast: &Ast) -> Vec<String> {
+    let mut names = Vec::new();
+    collect_quoted_comparisons(expression, ast, &mut names);
+    names
+}
+
+/// The warning for a quoted identifier compared as if it were a string.
+pub fn quoted_field_warning(name: &str) -> String {
+    format!(
+        "\"{name}\" is a field name in JMESPath, not a string; \
+         for the string, write `\"{name}\"` (backticks) or '{name}'"
+    )
+}
+
+fn collect_quoted_comparisons(expression: &str, node: &Ast, names: &mut Vec<String>) {
+    let mut note = |operand: &Ast| {
+        if let Ast::Field { offset, name } = operand
+            && expression.as_bytes().get(*offset) == Some(&b'"')
+            && !names.contains(name)
+        {
+            names.push(name.clone());
+        }
+    };
+    match node {
+        Ast::Identity { .. }
+        | Ast::Field { .. }
+        | Ast::Index { .. }
+        | Ast::Slice { .. }
+        | Ast::Literal { .. }
+        | Ast::VariableRef { .. } => {}
+        Ast::Comparison { lhs, rhs, .. } => {
+            note(lhs);
+            note(rhs);
+            collect_quoted_comparisons(expression, lhs, names);
+            collect_quoted_comparisons(expression, rhs, names);
+        }
+        Ast::Subexpr { lhs, rhs, .. }
+        | Ast::Projection { lhs, rhs, .. }
+        | Ast::And { lhs, rhs, .. }
+        | Ast::Or { lhs, rhs, .. } => {
+            collect_quoted_comparisons(expression, lhs, names);
+            collect_quoted_comparisons(expression, rhs, names);
+        }
+        Ast::Condition {
+            predicate, then, ..
+        } => {
+            collect_quoted_comparisons(expression, predicate, names);
+            collect_quoted_comparisons(expression, then, names);
+        }
+        Ast::Not { node, .. } | Ast::Flatten { node, .. } | Ast::ObjectValues { node, .. } => {
+            collect_quoted_comparisons(expression, node, names);
+        }
+        Ast::Function { args, .. } => {
+            for arg in args {
+                collect_quoted_comparisons(expression, arg, names);
+            }
+        }
+        Ast::MultiList { elements, .. } => {
+            for e in elements {
+                collect_quoted_comparisons(expression, e, names);
+            }
+        }
+        Ast::MultiHash { elements, .. } => {
+            for kvp in elements {
+                collect_quoted_comparisons(expression, &kvp.value, names);
+            }
+        }
+        Ast::Expref { ast, .. } => collect_quoted_comparisons(expression, ast, names),
+        Ast::Let { bindings, expr, .. } => {
+            for (_, ast) in bindings {
+                collect_quoted_comparisons(expression, ast, names);
+            }
+            collect_quoted_comparisons(expression, expr, names);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn engine() -> JpxEngine {
         JpxEngine::new()
+    }
+
+    fn quoted(expression: &str) -> Vec<String> {
+        let ast = jpx_core::parse(expression).unwrap();
+        quoted_comparison_fields(expression, &ast)
+    }
+
+    #[test]
+    fn test_quoted_comparison_operands_are_found() {
+        assert_eq!(quoted(r#"items[?status == "active"]"#), ["active"]);
+        assert_eq!(quoted(r#"items[?"active" != status]"#), ["active"]);
+        assert_eq!(
+            quoted(r#"items[?a == "x" && (b == "y" || c == "x")].id"#),
+            ["x", "y"]
+        );
+        assert_eq!(quoted(r#"length(items[?kind == "pod"])"#), ["pod"]);
+        assert_eq!(quoted(r#"sort_by(items[?t > "z"], &t)"#), ["z"]);
+    }
+
+    #[test]
+    fn test_other_quoted_fields_and_literals_are_not_flagged() {
+        assert!(quoted(r#""a-b".x"#).is_empty());
+        assert!(quoted(r#"items[?"a-b".x == `1`]"#).is_empty());
+        assert!(quoted(r#"items[?status == `"active"`]"#).is_empty());
+        assert!(quoted("items[?status == 'active']").is_empty());
+        assert!(quoted("items[?status == other]").is_empty());
+    }
+
+    #[test]
+    fn test_explain_reports_quoted_comparison_warnings() {
+        let result = engine().explain(r#"items[?status == "active"]"#).unwrap();
+        assert_eq!(result.warnings, [quoted_field_warning("active")]);
+        assert!(result.warnings[0].contains("`\"active\"`"));
+
+        let clean = engine().explain("items[?status == 'active']").unwrap();
+        assert!(clean.warnings.is_empty());
+        let json = serde_json::to_value(&clean).unwrap();
+        assert!(json.get("warnings").is_none());
     }
 
     #[test]
