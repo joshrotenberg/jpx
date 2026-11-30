@@ -112,7 +112,8 @@ jpx --from 5340589ea600 -c 'sum(orders[].total)'
 ```
 
 To see real values, print a slice such as `orders[:2]` rather than the whole
-array. `--stats` also works with `--from`.
+array. `--stats` also works with `--from`, and like `--schema` it describes
+the result when given an expression: `jpx --from 5340589ea600 --stats 'orders'`.
 
 ## List paths
 
@@ -141,8 +142,10 @@ orders[].lines[].sku    string
 orders[].total          number
 ```
 
-Plain `--paths` prints one line per array element, which for a large document
-can be longer than the document's schema.
+Add an expression to list the paths of one part, such as
+`jpx --from 5340589ea600 --paths --distinct 'orders[].lines'`. Plain `--paths`
+prints one line per array element, which for a large document can be longer
+than the document's schema.
 
 ## One step when you need the schema now
 

@@ -286,24 +286,6 @@ fn run() -> Result<i32> {
         return Ok(0);
     }
 
-    // Handle --stats: show data statistics
-    if args.stats {
-        stats::show_stats(&single_file, &args.color)?;
-        return Ok(0);
-    }
-
-    // Handle --paths: list all paths in JSON
-    if args.paths {
-        stats::show_paths(
-            &single_file,
-            &args.color,
-            args.types,
-            args.values,
-            args.distinct,
-        )?;
-        return Ok(0);
-    }
-
     // Handle --list-queries: list available queries in a .jpx file
     if args.list_queries {
         let query_path = args
@@ -371,6 +353,13 @@ fn run() -> Result<i32> {
     // Handle --stream or --raw-input (without slurp): process line by line.
     // Per-file raw input is read as one array of lines per file instead.
     let line_by_line = args.stream || (args.raw_input && !args.slurp && !args.per_file);
+    if line_by_line && (args.stats || args.paths) {
+        anyhow::bail!(
+            "{} describes one document, but --stream and --raw-input read one line at a time; \
+             add --slurp (-s) to read every line into one array",
+            if args.stats { "--stats" } else { "--paths" }
+        );
+    }
     if line_by_line && !args.schema {
         let had_truthy =
             streaming::run_streaming(&expressions, &args, &runtime, columns.as_deref())?;
@@ -425,6 +414,17 @@ fn run() -> Result<i32> {
             None,
         )
     };
+
+    // --stats and --paths describe the result, like --schema; with no
+    // expression the result is the input.
+    if args.stats {
+        stats::show_stats(&result, &args.color)?;
+        return Ok(0);
+    }
+    if args.paths {
+        stats::show_paths(&result, &args.color, args.types, args.values, args.distinct)?;
+        return Ok(0);
+    }
 
     // --schema replaces the result with its schema before the usual output path.
     // Per-file results are merged into one schema rather than described as an
