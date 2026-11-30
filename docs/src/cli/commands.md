@@ -161,8 +161,8 @@ Default mode retains lexicographic string ordering.
 | `--from <HANDLE>` | Read input from a cached document (full handle or a unique prefix of 4+ digits) |
 | `--cache-list` | List cached documents: handle, size, last use, path |
 | `--cache-clean` | Remove every cached document |
-| `--stats` | Show statistics about the input data |
-| `--paths` | List all paths in the input JSON |
+| `--stats` | Show statistics about the input, or the expression result |
+| `--paths` | List all paths in the input, or the expression result |
 | `--types` | Show types alongside paths (use with `--paths`) |
 | `--values` | Show values alongside paths (use with `--paths`) |
 | `--distinct` | List each path once, with `[]` for array indices and `*` for map keys (use with `--paths`) |

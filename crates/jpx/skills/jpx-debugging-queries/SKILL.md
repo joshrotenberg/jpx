@@ -63,7 +63,7 @@ null:
 
 ```sh
 jpx -c 'sort(keys(items[0]))' -f pods.json
-jpx 'items' -f pods.json | jpx --stats | grep -A1 '^  restarts$'
+jpx --stats 'items' -f pods.json | grep -A1 '^  restarts$'
 ```
 
 ```text

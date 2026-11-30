@@ -352,6 +352,51 @@ mod stats_and_paths {
     }
 
     #[test]
+    fn paths_describe_the_result_of_the_expression() {
+        assert_eq!(
+            paths_output(&["--distinct", "items[1].extra"], RECORDS),
+            ".\n[]\n[][]\n"
+        );
+        let output = paths_output(&["items[0]"], RECORDS);
+        assert_eq!(output, ".\nid\ntag\n");
+    }
+
+    #[test]
+    fn stats_describe_the_result_of_the_expression() {
+        jpx()
+            .args(["--stats", "--color", "never", "items[].id"])
+            .write_stdin(RECORDS)
+            .assert()
+            .success()
+            .stdout(
+                predicate::str::contains("Type:  array").and(predicate::str::contains("tag").not()),
+            );
+    }
+
+    #[test]
+    fn paths_and_stats_read_slurped_ndjson() {
+        assert_eq!(
+            paths_output(&["-s", "--distinct"], "{\"a\":1}\n{\"a\":2}\n"),
+            ".\n[]\n[].a\n"
+        );
+    }
+
+    #[test]
+    fn stream_with_paths_or_stats_points_to_slurp() {
+        for flag in ["--paths", "--stats"] {
+            jpx()
+                .args(["--stream", flag])
+                .write_stdin("{\"a\":1}\n{\"a\":2}\n")
+                .assert()
+                .failure()
+                .stderr(
+                    predicate::str::contains(format!("{flag} describes one document"))
+                        .and(predicate::str::contains("--slurp")),
+                );
+        }
+    }
+
+    #[test]
     fn distinct_requires_paths() {
         jpx()
             .args(["--distinct"])

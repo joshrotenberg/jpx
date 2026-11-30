@@ -1,13 +1,10 @@
 use crate::args::ColorMode;
-use crate::input::read_json_from;
 use crate::output::get_type_name;
 use anyhow::Result;
 use colored::Colorize;
 
 /// Show statistics about JSON data
-pub(crate) fn show_stats(file_path: &Option<String>, color_mode: &ColorMode) -> Result<()> {
-    let data = read_json_from(file_path.as_deref())?;
-
+pub(crate) fn show_stats(data: &serde_json::Value, color_mode: &ColorMode) -> Result<()> {
     let use_color = crate::util::should_colorize(color_mode, crate::util::stdout_is_terminal());
 
     // Helper for colored output
@@ -46,15 +43,15 @@ pub(crate) fn show_stats(file_path: &Option<String>, color_mode: &ColorMode) -> 
     println!();
 
     // Basic type info
-    let type_name = get_type_name(&data);
+    let type_name = get_type_name(data);
     println!("{}  {}", label("Type:"), highlight(&type_name));
 
     // Size estimation
-    let size_bytes = estimate_json_size(&data);
+    let size_bytes = estimate_json_size(data);
     println!("{}  {}", label("Size:"), format_bytes_human(size_bytes));
 
     // Depth
-    let depth = calculate_depth(&data);
+    let depth = calculate_depth(data);
     println!("{} {} levels", label("Depth:"), number(depth));
 
     println!();
@@ -326,21 +323,19 @@ fn get_value_preview(value: &serde_json::Value) -> String {
 
 /// Show all paths in the JSON data
 pub(crate) fn show_paths(
-    file_path: &Option<String>,
+    data: &serde_json::Value,
     color_mode: &ColorMode,
     show_types: bool,
     show_values: bool,
     distinct: bool,
 ) -> Result<()> {
-    let data = read_json_from(file_path.as_deref())?;
-
     let use_color = crate::util::should_colorize(color_mode, crate::util::stdout_is_terminal());
 
     let paths_info = if distinct {
-        distinct_paths(&data)
+        distinct_paths(data)
     } else {
         let mut paths_info = Vec::new();
-        collect_paths(&data, String::new(), &mut paths_info);
+        collect_paths(data, String::new(), &mut paths_info);
         paths_info
     };
 
