@@ -91,6 +91,15 @@ fn cache_prints_a_handle_and_from_queries_it() {
     assert_eq!(schema, json!({"type": "string"}));
     assert!(stdout(cache.jpx().args(["--from", &handle, "--stats"])).contains("DATA STATISTICS"));
     assert!(stdout(cache.jpx().args(["--from", &handle, "--paths"])).contains("items[0].tag"));
+    // Like --schema, --paths describes the result of an expression.
+    assert_eq!(
+        stdout(
+            cache
+                .jpx()
+                .args(["--from", &handle, "--paths", "items[0].tag"])
+        ),
+        ".\n"
+    );
 }
 
 #[test]

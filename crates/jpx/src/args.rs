@@ -973,16 +973,20 @@ pub(crate) struct Args {
     /// Show input statistics
     #[arg(
         long,
-        help = "Show statistics about input data",
-        long_help = "Show statistics about the input JSON data including type, size,\ndepth, and field analysis for arrays of objects."
+        help = "Show statistics about the input or the expression result",
+        long_help = "Show statistics about the input JSON data, or the result of the expression,\n\
+            including type, size, depth, and field analysis for arrays of objects.\n\
+            NDJSON needs --slurp (-s)."
     )]
     pub(crate) stats: bool,
 
     /// List all JSON paths
     #[arg(
         long,
-        help = "List all paths in input JSON",
-        long_help = "List all paths in the input JSON document.\nUse --types and --values for additional details."
+        help = "List all paths in the input or the expression result",
+        long_help = "List all paths in the input JSON document, or in the result of the expression.\n\
+            Use --types and --values for additional details, and --distinct to list each\n\
+            path once. NDJSON needs --slurp (-s)."
     )]
     pub(crate) paths: bool,
 
