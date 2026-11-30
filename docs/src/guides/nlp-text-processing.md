@@ -6,7 +6,7 @@ jpx includes a comprehensive NLP toolkit for text analysis and processing. This 
 
 A typical NLP preprocessing pipeline:
 
-```
+```text
 Raw Text → Tokenize → Remove Stopwords → Stem → Analyze
 ```
 
@@ -405,7 +405,7 @@ jpx -Rs 'join(`"\n"`, @)' < article.txt | jpx -Q examples/nlp.jpx:reading-stats
 
 Create your own domain-specific library:
 
-```
+```text
 -- :name preprocess
 -- :desc Standard preprocessing pipeline
 tokens(@) | remove_stopwords(@) | stems(@)

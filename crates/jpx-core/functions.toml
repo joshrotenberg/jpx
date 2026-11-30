@@ -2640,7 +2640,7 @@ features = ["core"]
 [[functions]]
 name = "outliers_iqr"
 category = "math"
-description = "Find outliers using IQR method (values outside Q1-1.5*IQR to Q3+1.5*IQR)"
+description = "Find outliers using the IQR method (values outside `Q1 - 1.5 * IQR` to `Q3 + 1.5 * IQR`)"
 signature = "array, number? -> array"
 examples = [
     { code = "outliers_iqr([1, 2, 3, 4, 100]) -> [100]", description = "Detect outlier" },

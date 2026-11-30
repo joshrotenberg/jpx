@@ -14,7 +14,7 @@ JSON Patch (RFC 6902) and JSON Merge Patch (RFC 7396) functions.
 
 ## Functions
 
-### json_diff
+### `json_diff`
 
 Generate JSON Patch (RFC 6902) that transforms first object into second
 
@@ -31,7 +31,7 @@ json_diff({a: 1}, {a: 1, b: 2}) -> [{op: 'add', path: '/b', value: 2}]
 json_diff({a: 1, b: 2}, {a: 1}) -> [{op: 'remove', path: '/b'}]
 ```
 
-### json_merge_patch
+### `json_merge_patch`
 
 Apply JSON Merge Patch (RFC 7396) to an object
 
@@ -48,7 +48,7 @@ json_merge_patch({a: 1}, {a: `null`}) -> {}
 json_merge_patch({}, {a: 1}) -> {a: 1}
 ```
 
-### json_patch
+### `json_patch`
 
 Apply JSON Patch (RFC 6902) operations to an object
 

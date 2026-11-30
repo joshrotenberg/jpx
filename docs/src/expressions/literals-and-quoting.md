@@ -1,4 +1,4 @@
-# String Literals and Escaping
+# Literals and Shell Quoting
 
 This guide covers how to properly write string literals, regex patterns, and special characters in JMESPath expressions. Understanding escaping is crucial for working with `split()`, `replace()`, regex functions, and any operation involving literal strings.
 
@@ -198,11 +198,13 @@ The MCP server handles the JSON string escaping, so `\"` becomes `"` and `\\n` b
 ## Debugging Tips
 
 1. **Use `--null-input`** to test expressions without needing input data:
+
    ```bash
    jpx '`"test\\nstring"`' --null-input
    ```
 
 2. **Start simple** - verify your literal works before using it in a function:
+
    ```bash
    # First, check the literal
    jpx '`"\\d+"`' --null-input
@@ -213,6 +215,7 @@ The MCP server handles the JSON string escaping, so `\"` becomes `"` and `\\n` b
    ```
 
 3. **Check the AST** for complex expressions:
+
    ```bash
    jpx --explain 'split(@, `"\n"`)'
    ```

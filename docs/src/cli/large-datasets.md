@@ -1,4 +1,4 @@
-# Large Datasets & Parquet
+# Large Datasets and Parquet
 
 jpx can query large datasets that would overwhelm an LLM's context window.
 With Parquet support, you get columnar compression and fast reads — the same
@@ -8,7 +8,7 @@ This guide uses the [Chicago Crimes](https://data.cityofchicago.org/Public-Safet
 dataset — 200,000 real crime reports with dates, locations, crime types, and
 arrest records.
 
-## Why this matters for AI agents
+## Why This Matters for AI Agents
 
 When an AI agent needs to analyze JSON data, it typically reads the file
 into its context window. That costs tokens and has hard limits:
@@ -21,7 +21,7 @@ into its context window. That costs tokens and has hard limits:
 
 Use the Parquet-enabled CLI to query this dataset on disk. An agent with shell access can read just the query result. For MCP hosts, [`evaluate_file`](../mcp/tools.md#evaluate_file) reads permitted UTF-8 JSON files up to 50 MiB.
 
-## Getting the data
+## Getting the Data
 
 ```bash
 # Download 200K recent Chicago crime records (≈196 MB)
@@ -73,13 +73,13 @@ jpx '[*].{
 
 The result:
 
-```
+```text
 196 MB JSON  →  6.8 MB Parquet  (29x compression)
 ```
 
 jpx auto-detects `.parquet` files — no flags needed to read them.
 
-## Data structure
+## Data Structure
 
 Each record looks like:
 
@@ -102,7 +102,7 @@ Each record looks like:
 }
 ```
 
-## Basic exploration
+## Basic Exploration
 
 ```bash
 # How many records?
@@ -121,9 +121,9 @@ jpx '{
 }' -f chicago_crimes.parquet
 ```
 
-## Crime type analysis
+## Crime Type Analysis
 
-### Top 10 crime types
+### Top 10 Crime Types
 
 ```bash
 jpx '[*].{type: primary_type}
@@ -135,7 +135,7 @@ jpx '[*].{type: primary_type}
   | [:10]' -f chicago_crimes.parquet -t
 ```
 
-```
+```text
 ╭───────┬─────────────────────╮
 │ count │ crime               │
 ├───────┼─────────────────────┤
@@ -152,7 +152,7 @@ jpx '[*].{type: primary_type}
 ╰───────┴─────────────────────╯
 ```
 
-### Arrest rate by crime type
+### Arrest Rate by Crime Type
 
 Which crimes actually lead to arrests?
 
@@ -172,7 +172,7 @@ jpx 'let $types = [*].{type: primary_type, arrested: arrest} in
   | [:10]' -f chicago_crimes.parquet -t
 ```
 
-```
+```text
 ╭─────────┬─────────────────────┬───────┬───────╮
 │ arrests │ crime               │ rate  │ total │
 ├─────────┼─────────────────────┼───────┼───────┤
@@ -192,9 +192,9 @@ jpx 'let $types = [*].{type: primary_type, arrested: arrest} in
 Narcotics has a 94% arrest rate — these are typically arrest-initiated reports.
 Motor vehicle theft is 3% — the car is usually gone.
 
-## Geographic analysis
+## Geographic Analysis
 
-### Crimes farthest from downtown Chicago
+### Crimes Farthest from Downtown Chicago
 
 ```bash
 jpx 'let $lat = `41.8781`, $lon = `-87.6298` in
@@ -210,7 +210,7 @@ jpx 'let $lat = `41.8781`, $lon = `-87.6298` in
   | [:5]' -f chicago_crimes.parquet -t
 ```
 
-### Crime by district
+### Crime by District
 
 ```bash
 jpx '[*].{district: district}
@@ -222,7 +222,7 @@ jpx '[*].{district: district}
   | [:10]' -f chicago_crimes.parquet -t
 ```
 
-## Using a query file
+## Using a Query File
 
 Save your queries as a reusable `.jpx` library:
 
@@ -297,7 +297,7 @@ Query time is similar — the JMESPath evaluation dominates.
 The Parquet advantage is **storage** (29x smaller) and **transfer**
 (faster to download, copy, or send to a remote agent).
 
-## Query the same document from an agent
+## Query the Same Document from an Agent
 
 Save a JSON producer's output once and pass its handle to later queries. Here the saved Chicago download supplies the JSON.
 
@@ -309,7 +309,7 @@ jpx --from "$handle" '[0].primary_type'
 
 Run `jpx --skills large-documents` for the offline agent guide. Use `--cache-list` to inspect entries and `--cache-clean` to remove them. See the [CLI reference](./commands.md#data-analysis) for retention and handle prefixes.
 
-## More datasets to try
+## More Datasets to Try
 
 - [Chicago Crimes API](https://data.cityofchicago.org/resource/ijzp-q8t2.json) — up to 8M+ records
 - [GH Archive](https://www.gharchive.org/) — GitHub events, ~900 MB/hour (NDJSON)

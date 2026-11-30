@@ -1,6 +1,6 @@
 # Expression Syntax
 
-JMESPath expression syntax reference.
+The JMESPath expression syntax that jpx accepts, including its extensions such as let expressions.
 
 ## Identifiers
 
@@ -218,7 +218,7 @@ Ordinary [strict evaluation](./strict-mode.md) rejects `let`. In 0.7.0, `--strea
 
 ### Syntax
 
-```
+```text
 let $variable = expression in body
 ```
 
@@ -226,7 +226,7 @@ Bind a value to `$variable`, then evaluate `body` with that variable in scope.
 
 #### Multiple Bindings
 
-```
+```text
 let $x = expr1, $y = expr2 in body
 ```
 
@@ -234,7 +234,7 @@ Bind multiple variables in a single let expression. Bindings are evaluated left-
 
 #### Nested Lets
 
-```
+```text
 let $a = expr1 in let $b = expr2 in body
 ```
 
@@ -308,7 +308,6 @@ echo '{"data": [3, 1, 4, 1, 5, 9, 2, 6]}' \
 - **Shadowing**: An inner let can rebind a variable name. The original value is restored when the inner scope ends.
 - **Projection stopping**: Let expressions stop projections, similar to pipe expressions. Inside a `let ... in body`, the body evaluates against the current node, not projected elements.
 - **Binding evaluation order**: In `let $a = e1, $b = e2 in body`, both `e1` and `e2` are evaluated in the scope before the let (the outer scope). `$a` is not visible when evaluating `e2`.
-
 
 ### When to Use Let Expressions
 

@@ -52,6 +52,7 @@ The API returns GeoJSON with this structure:
 ```
 
 Key fields:
+
 - `properties.mag` - Magnitude
 - `properties.place` - Human-readable location
 - `properties.time` - Unix timestamp (milliseconds)
@@ -69,6 +70,7 @@ jpx 'features[*].properties.title' earthquakes.json
 ```
 
 Output:
+
 ```json
 [
   "M 5.1 - 119 km N of Lae, Papua New Guinea",
@@ -85,6 +87,7 @@ jpx 'features[*].properties.mag' earthquakes.json
 ```
 
 Output:
+
 ```json
 [5.1, 5.1, 6.2, 5.3, 5.6, 5.2, 5.2, 5.1, 5.0, 5.6]
 ```
@@ -108,6 +111,7 @@ jpx 'features[?properties.mag >= `6`].properties.title' earthquakes.json
 ```
 
 Output:
+
 ```json
 ["M 6.2 - 133 km SE of Kuril'sk, Russia"]
 ```
@@ -124,6 +128,7 @@ jpx 'features[?geometry.coordinates[2] > `100`].{
 ```
 
 Output:
+
 ```json
 [
   {"title": "M 5.1 - 119 km N of Lae, Papua New Guinea", "depth_km": 172.746},
@@ -145,6 +150,7 @@ jpx 'features[?contains(properties.place, `"Russia"`)].properties.title' earthqu
 ```
 
 Output for the feature shown above:
+
 ```json
 [
   "M 6.2 - 133 km SE of Kuril'sk, Russia"
@@ -177,6 +183,7 @@ jpx '{
 ```
 
 Output for the same ten magnitudes:
+
 ```json
 {
   "count": 10,
@@ -212,6 +219,7 @@ jpx 'sort_by(features, &properties.mag) | reverse(@) | [*].{
 ```
 
 Output:
+
 ```json
 [
   {"mag": 6.2, "place": "133 km SE of Kuril'sk, Russia"},
@@ -259,6 +267,7 @@ jpx 'features[*].{
 ```
 
 Output for the feature in [Data Structure](#data-structure):
+
 ```json
 [
   {
@@ -340,6 +349,7 @@ jpx --csv --columns magnitude,location,latitude,longitude,depth_km 'features[*].
 ```
 
 Output for the feature shown above:
+
 ```csv
 magnitude,location,latitude,longitude,depth_km
 6.2,"133 km SE of Kuril'sk, Russia",44.5495,149.2768,35.788
@@ -422,6 +432,7 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 ## Try It Yourself
 
 1. **Fetch live data**: The USGS API updates in real-time
+
    ```bash
    curl -s "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=50&minmagnitude=4" > quakes.json
    ```

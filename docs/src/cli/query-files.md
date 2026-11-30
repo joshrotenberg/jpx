@@ -1,4 +1,4 @@
-# Query Files
+# Query Libraries
 
 Query files let you store JMESPath expressions externally, making them reusable, version-controlled, and easier to maintain. jpx supports two formats:
 
@@ -18,6 +18,7 @@ jpx -Q active-users.txt data.json
 ```
 
 This is useful for:
+
 - Long, complex expressions you don't want to retype
 - Sharing queries across scripts
 - Version-controlling important queries
@@ -26,7 +27,7 @@ This is useful for:
 
 For projects with multiple related queries, use a `.jpx` query library file. This format lets you define named queries with optional descriptions:
 
-```
+```text
 -- :name active-users
 -- :desc Get all active users with their contact info
 users[?active].{name: name, email: email}
@@ -67,7 +68,8 @@ jpx -Q queries.jpx --list-queries
 ```
 
 Output:
-```
+
+```text
 Queries in queries.jpx:
 
   NAME          DESCRIPTION
@@ -89,7 +91,8 @@ jpx -Q queries.jpx --check
 ```
 
 Output:
-```
+
+```text
 Validating queries.jpx...
 
   [OK] active-users
@@ -117,7 +120,7 @@ A query definition begins at its `-- :name` directive and ends at the next `-- :
 
 ### Grammar
 
-```
+```text
 library     = { query }+
 query       = name_line { desc_line | comment | blank | expr_line }+
 name_line   = "-- :name " NAME
@@ -127,7 +130,7 @@ blank       = empty or whitespace-only line
 expr_line   = any non-blank line not starting with "-- "
 ```
 
-- **NAME**: Non-empty text after `-- :name `, trimmed of leading/trailing whitespace
+- **NAME**: Non-empty text after `-- :name` and a space, trimmed of leading/trailing whitespace
 - **TEXT**: Arbitrary text for the rest of the line
 - Each query requires at least one nonblank expression line. Expression lines are joined with newlines in order, then trimmed.
 
@@ -135,7 +138,7 @@ expr_line   = any non-blank line not starting with "-- "
 
 Expression lines are concatenated with newline separators, preserving indentation. The final expression is trimmed of leading and trailing whitespace. This lets you write readable multi-line constructions:
 
-```
+```text
 -- :name user-report
 {
   total: length(users),
@@ -146,7 +149,7 @@ Expression lines are concatenated with newline separators, preserving indentatio
 
 The resulting expression is:
 
-```
+```text
 {
   total: length(users),
   active: length(users[?active]),
@@ -158,7 +161,7 @@ The resulting expression is:
 
 Blank lines between `-- :name` directives are ignored -- they don't become part of the expression. You can use them freely for visual separation:
 
-```
+```text
 -- :name query-a
 length(@)
 
@@ -176,7 +179,7 @@ The parser reports errors with line numbers for easy debugging:
 
 | Error | Example | Message |
 |-------|---------|---------|
-| Empty name | `-- :name ` | `Empty query name. Give the query a name, as in '-- :name my-query'. at line 3` |
+| Empty name | `-- :name` followed only by a space | `Empty query name. Give the query a name, as in '-- :name my-query'. at line 3` |
 | No expression | `-- :name foo` followed by `-- :name bar` | `Query 'foo' has no expression. Add the expression on the line after '-- :name foo', or remove the entry. at line 1` |
 | Duplicate name | Two `-- :name stats` | `Duplicate query name 'stats'. Query names must be unique within a file; rename one of them. at line 7` |
 | No queries | File with only comments | `No queries found. Use '-- :name <query-name>' to define queries.` |
@@ -190,7 +193,7 @@ and enforced by `crates/jpx/tests/error_contract.rs`.
 jpx decides how to treat a query file based on these rules:
 
 1. **File extension**: Files ending in `.jpx` are always treated as query libraries
-2. **Content sniffing**: If the first non-empty line starts with `-- :name `, the file is treated as a library regardless of extension
+2. **Content sniffing**: If the first non-empty line starts with `-- :name` followed by a space, the file is treated as a library regardless of extension
 3. **Fallback**: Everything else is a simple single-expression file
 
 ### Colon Syntax and Windows Paths
@@ -215,7 +218,7 @@ If your query name contains a colon, use the explicit `--query` flag instead.
 
 Create reusable text processing pipelines:
 
-```
+```text
 -- :name clean-html
 -- :desc Strip HTML tags and normalize whitespace
 regex_replace(@, `"<[^>]+>"`, `" "`) | collapse_whitespace(@)
@@ -238,6 +241,7 @@ hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | fr
 ```
 
 Use it:
+
 ```bash
 # Clean HTML from a field
 jpx 'story_text' data.json | jpx -Q nlp.jpx:clean-html
@@ -250,7 +254,7 @@ jpx -Q nlp.jpx:title-keywords hn_front.json
 
 Standardize how you extract data from APIs:
 
-```
+```text
 -- :name github-repos
 -- :desc Extract repo summary from GitHub API response
 [*].{
@@ -283,7 +287,7 @@ Standardize how you extract data from APIs:
 
 Common transformations for ETL pipelines:
 
-```
+```text
 -- :name flatten-nested
 -- :desc Flatten nested user records for CSV export
 [*].{
@@ -311,7 +315,7 @@ group_by(@, &status) | items(@) | [*].{status: [0], count: length([1])}
 
 Queries for processing structured logs:
 
-```
+```text
 -- :name errors-only
 -- :desc Filter to just error-level logs
 [?level == `"error"` || level == `"ERROR"`]
@@ -359,6 +363,7 @@ Additional query libraries used in tests:
 ### Naming Conventions
 
 Use clear, descriptive names:
+
 - `active-users` not `au` or `query1`
 - `errors-by-service` not `err-svc`
 - Use kebab-case for consistency
@@ -370,6 +375,7 @@ Always add `-- :desc` lines. They show up in `--list-queries` and help others (a
 ### Organize by Domain
 
 Group related queries into domain-specific libraries:
+
 - `nlp.jpx` - Text processing pipelines
 - `api.jpx` - API response transformations
 - `logs.jpx` - Log analysis queries
@@ -378,6 +384,7 @@ Group related queries into domain-specific libraries:
 ### Version Control
 
 Query libraries are plain text files - perfect for git:
+
 - Track changes to important queries
 - Review query changes in PRs
 - Share queries across your team
@@ -421,7 +428,7 @@ queries/users.jpx
 
 Just add `-- :name` headers to combine them:
 
-```
+```text
 -- :name active-users
 users[?active].{name: name, email: email}
 

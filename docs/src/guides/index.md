@@ -33,31 +33,37 @@ jpx 'features[*].{mag: properties.mag, place: properties.place}' quakes.json
 ## What You'll Learn
 
 ### Filtering & Selection
+
 - Complex filter expressions with multiple conditions
 - Nested field access patterns
 - Text-based filtering with `contains`, `starts_with`
 
 ### Statistics & Aggregation
+
 - `avg`, `median`, `stddev` for numeric analysis
 - `min`, `max`, `min_by`, `max_by` for extremes
 - `length` and counting patterns
 
 ### Geographic Calculations
+
 - `geo_distance_km` for distance calculations
 - Coordinate extraction and formatting
 - Distance-based sorting
 
 ### Date/Time Operations
+
 - Convert Unix seconds with `from_epoch` and milliseconds with `from_epoch_ms`
 - Format epoch seconds with `format_date`
 - Date range filtering
 
 ### Data Transformation
+
 - Reshaping nested structures
 - Flattening for export
 - CSV/TSV output for spreadsheets
 
 ### Pipeline Patterns
+
 - Multi-step transformations
 - Sorting and limiting results
 - Building summary reports
@@ -65,12 +71,14 @@ jpx 'features[*].{mag: properties.mag, place: properties.place}' quakes.json
 ## Tips for Working with APIs
 
 1. **Save data locally** for faster iteration:
+
    ```bash
    curl -s "API_URL" > data.json
    jpx 'expression' data.json
    ```
 
 2. **Explore structure first**:
+
    ```bash
    jpx 'keys(@)' data.json          # Top-level keys
    jpx '@[0]' data.json             # First element (arrays)
@@ -78,11 +86,13 @@ jpx 'features[*].{mag: properties.mag, place: properties.place}' quakes.json
    ```
 
 3. **Use `--compact` for pipelines**:
+
    ```bash
    jpx -c 'expression' data.json | jpx 'next_expression'
    ```
 
 4. **Export for analysis**:
+
    ```bash
    jpx --csv 'transform' data.json > output.csv
    ```

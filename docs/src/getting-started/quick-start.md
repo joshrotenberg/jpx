@@ -4,7 +4,7 @@ jpx is a command-line JSON processor with 490+ available functions. Pipe JSON in
 
 Five things to know to start using it:
 
-## 1. Get a field
+## 1. Get a Field
 
 ```bash
 echo '{"name": "Alice", "city": "NYC"}' | jpx 'name'
@@ -18,7 +18,7 @@ echo '{"user": {"name": "Alice"}}' | jpx 'user.name'
 # "Alice"
 ```
 
-## 2. Get all items from an array
+## 2. Get All Items from an Array
 
 Use `[*]` to get every element:
 
@@ -27,7 +27,7 @@ echo '[{"name": "Alice"}, {"name": "Bob"}]' | jpx '[*].name'
 # ["Alice", "Bob"]
 ```
 
-## 3. Filter an array
+## 3. Filter an Array
 
 Use `[?condition]` to filter:
 
@@ -38,7 +38,7 @@ echo '[{"name": "Alice", "age": 30}, {"name": "Bob", "age": 25}]' | jpx '[?age >
 
 Note: literal values use backticks (`` `28` ``).
 
-## 4. Call a function
+## 4. Call a Function
 
 jpx has 490+ functions. Pass data with `@` (current value):
 
@@ -53,7 +53,7 @@ echo '{"name": "hello"}' | jpx 'upper(name)'
 # "HELLO"
 ```
 
-## 5. Chain with pipes
+## 5. Chain with Pipes
 
 Combine operations with `|`:
 

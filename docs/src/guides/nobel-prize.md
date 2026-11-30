@@ -82,6 +82,7 @@ jpx 'laureates[*].{
 ```
 
 Output:
+
 ```json
 [
   {"name": "A. Michael Spence", "year": "2001", "category": "Economic Sciences"},
@@ -419,6 +420,7 @@ See [Query Files](../cli/query-files.md) for more on creating and using query li
 ## Try It Yourself
 
 1. **Explore the API**:
+
    ```bash
    # All laureates (paginated)
    curl -s "https://api.nobelprize.org/2.1/laureates?limit=100&offset=0"

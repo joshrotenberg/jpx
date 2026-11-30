@@ -22,6 +22,7 @@ YAML is great for human-readable configuration files and nested data structures.
 # Simple object
 echo '{"name": "alice", "age": 30}' | jpx '@' --yaml
 ```
+
 ```yaml
 age: 30
 name: alice
@@ -31,6 +32,7 @@ name: alice
 # Nested structures
 echo '{"server": {"host": "localhost", "port": 8080}}' | jpx '@' -y
 ```
+
 ```yaml
 server:
   host: localhost
@@ -41,6 +43,7 @@ server:
 # Arrays
 echo '[{"name": "alice"}, {"name": "bob"}]' | jpx '@' --yaml
 ```
+
 ```yaml
 - name: alice
 - name: bob
@@ -51,7 +54,7 @@ or numbers. Quoting and layout may change between releases; compare parsed value
 rather than YAML bytes. Output ends with a newline, with additional trailing
 newlines retained when they are part of a multiline string.
 
-### Use Cases
+### YAML Use Cases
 
 - Converting JSON configs to YAML for Kubernetes, Docker Compose, etc.
 - Human-readable output for debugging
@@ -70,6 +73,7 @@ TOML is ideal for configuration files, especially in the Rust ecosystem.
 # Simple object
 echo '{"name": "myapp", "version": "1.0.0"}' | jpx '@' --toml
 ```
+
 ```toml
 name = "myapp"
 version = "1.0.0"
@@ -79,13 +83,14 @@ version = "1.0.0"
 # Nested tables
 echo '{"database": {"host": "localhost", "port": 5432}}' | jpx '@' --toml
 ```
+
 ```toml
 [database]
 host = "localhost"
 port = 5432
 ```
 
-### Use Cases
+### TOML Use Cases
 
 - Generating Cargo.toml snippets
 - Creating configuration files for Rust applications
@@ -99,6 +104,7 @@ CSV format is perfect for tabular data that needs to go into spreadsheets or dat
 # Array of objects becomes a table
 echo '[{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]' | jpx '@' --csv
 ```
+
 ```csv
 age,name
 30,alice
@@ -128,6 +134,7 @@ echo '[
   {"name": "bob", "address": {"city": "LA", "zip": "90001"}}
 ]' | jpx '@' --csv
 ```
+
 ```csv
 address.city,address.zip,name
 NYC,10001,alice
@@ -141,6 +148,7 @@ Arrays are JSON-encoded within cells:
 ```bash
 echo '[{"name": "alice", "tags": ["admin", "dev"]}]' | jpx '@' --csv
 ```
+
 ```csv
 name,tags
 alice,"[""admin"",""dev""]"
@@ -153,6 +161,7 @@ A single object is output as a single-row table:
 ```bash
 echo '{"name": "alice", "role": "admin"}' | jpx '@' --csv
 ```
+
 ```csv
 name,role
 alice,admin
@@ -165,6 +174,7 @@ Arrays of primitives become single-column output (no header):
 ```bash
 echo '[1, 2, 3, 4, 5]' | jpx '@' --csv
 ```
+
 ```csv
 1
 2
@@ -173,7 +183,7 @@ echo '[1, 2, 3, 4, 5]' | jpx '@' --csv
 5
 ```
 
-### Use Cases
+### CSV Use Cases
 
 - Exporting data for Excel or Google Sheets
 - Loading into databases
@@ -195,13 +205,14 @@ TSV (tab-separated values) works the same as CSV but uses tabs instead of commas
 ```bash
 echo '[{"name": "alice", "city": "New York"}, {"name": "bob", "city": "Los Angeles"}]' | jpx '@' --tsv
 ```
-```
+
+```text
 city	name
 New York	alice
 Los Angeles	bob
 ```
 
-### Use Cases
+### TSV Use Cases
 
 ```bash
 # Pipe to awk for further processing
@@ -218,7 +229,8 @@ The `--lines` flag outputs one JSON value per line, also known as JSON Lines (JS
 ```bash
 echo '[1, 2, 3, "hello", {"key": "value"}]' | jpx '@' --lines
 ```
-```
+
+```text
 1
 2
 3
@@ -230,13 +242,14 @@ echo '[1, 2, 3, "hello", {"key": "value"}]' | jpx '@' --lines
 # Array of objects
 echo '[{"id": 1}, {"id": 2}, {"id": 3}]' | jpx '@' -l
 ```
+
 ```json
 {"id":1}
 {"id":2}
 {"id":3}
 ```
 
-### Use Cases
+### Lines Use Cases
 
 - Streaming processing with tools like `jq`, `grep`, or `awk`
 - Log file format
@@ -263,7 +276,8 @@ The `--table` flag renders arrays of objects as formatted tables, perfect for te
 ```bash
 echo '[{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]' | jpx '@' --table
 ```
-```
+
+```text
 ╭─────┬───────╮
 │ age │ name  │
 ├─────┼───────┤
@@ -290,7 +304,8 @@ Use `--table-style` to choose different table formats:
 # ASCII style (for older terminals)
 echo '[{"name": "alice", "age": 30}]' | jpx '@' -t --table-style ascii
 ```
-```
+
+```text
 +-----+-------+
 | age | name  |
 +-----+-------+
@@ -302,14 +317,15 @@ echo '[{"name": "alice", "age": 30}]' | jpx '@' -t --table-style ascii
 # Markdown style (for documentation)
 echo '[{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]' | jpx '@' -t --table-style markdown
 ```
-```
+
+```text
 | age | name  |
 |-----|-------|
 | 30  | alice |
 | 25  | bob   |
 ```
 
-### Use Cases
+### Table Use Cases
 
 - Quick data inspection in the terminal
 - Generating markdown tables for documentation
@@ -374,6 +390,7 @@ Output formats work with any JMESPath expression:
 echo '[{"name": "alice", "age": 30, "email": "alice@example.com"}]' | \
   jpx '[*].{name: name, email: email}' --yaml
 ```
+
 ```yaml
 - email: alice@example.com
   name: alice
@@ -388,6 +405,7 @@ jpx '[?status == `"active"`].{id: id, name: name}' -f users.json --csv
 # Aggregate and output as TOML
 jpx '{total: length(@), active: length([?active])}' -f users.json --toml
 ```
+
 ```toml
 active = 42
 total = 100

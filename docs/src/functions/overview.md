@@ -17,36 +17,36 @@ jpx --search 'date format'
 
 | Category | Description | Count |
 |----------|-------------|------:|
-| [Standard JMESPath](./standard.md) | Standard functions defined by the JMESPath specification. | 26 |
-| [String](./string.md) | Functions for transforming, inspecting, and formatting strings. | 52 |
-| [Array](./array.md) | Functions for transforming, grouping, and inspecting arrays. | 46 |
-| [Object](./object.md) | Functions for transforming, merging, and inspecting objects. | 54 |
-| [Math](./math.md) | Mathematical and statistical functions. | 49 |
+| [Standard JMESPath](./standard.md) | The 26 functions defined by the JMESPath specification, available in every mode including --strict. | 26 |
+| [String](./string.md) | Functions for transforming, inspecting, and formatting strings, including case conversion, padding, and splitting. | 52 |
+| [Array](./array.md) | Functions for transforming, grouping, and inspecting arrays, such as chunking, zipping, and set operations. | 46 |
+| [Object](./object.md) | Functions for transforming, merging, and inspecting objects, including picking, renaming, and flattening keys. | 54 |
+| [Math](./math.md) | Arithmetic, rounding, and statistical functions such as median, percentile, and standard deviation. | 49 |
 | [Date/Time](./datetime.md) | Functions for parsing, formatting, and calculating with dates and times. | 28 |
-| [Duration](./duration.md) | Functions for parsing, formatting, and calculating durations. | 8 |
-| [Hash](./hash.md) | Cryptographic and checksum hash functions. | 9 |
-| [Encoding](./encoding.md) | Encoding and decoding functions. | 10 |
-| [Validation](./validation.md) | Functions for validating common data formats. | 13 |
-| [Expression](./expression.md) | Higher-order functions that evaluate JMESPath expression references. | 41 |
-| [Type](./type.md) | Type conversion and inspection functions. | 13 |
-| [Regular Expression](./regex.md) | Regular-expression matching and transformation functions. | 5 |
-| [URL](./url.md) | Functions for parsing and constructing URLs and query strings. | 6 |
-| [Semantic Versioning](./semver.md) | Functions for inspecting and comparing semantic versions. | 7 |
+| [Duration](./duration.md) | Functions for parsing, formatting, and calculating durations written as strings such as 1h30m. | 8 |
+| [Hash](./hash.md) | Cryptographic and checksum hash functions, including MD5, SHA-1, SHA-2, HMAC, and CRC32. | 9 |
+| [Encoding](./encoding.md) | Functions for encoding and decoding Base64, hex, HTML entities, and JSON Web Tokens. | 10 |
+| [Validation](./validation.md) | Functions that check whether a value matches a common format, such as an email address or UUID. | 13 |
+| [Expression](./expression.md) | Higher-order functions that take a JMESPath expression reference (&expr) and apply it to each element. | 41 |
+| [Type](./type.md) | Functions for converting values between types and inspecting the type of a value. | 13 |
+| [Regular Expression](./regex.md) | Functions for matching, extracting, replacing, and splitting strings with regular expressions. | 5 |
+| [URL](./url.md) | Functions for parsing, building, encoding, and decoding URLs and their query strings. | 6 |
+| [Semantic Versioning](./semver.md) | Functions for parsing, inspecting, and comparing semantic version strings such as 1.2.3. | 7 |
 | [JSON Patch](./jsonpatch.md) | JSON Patch (RFC 6902) and JSON Merge Patch (RFC 7396) functions. | 3 |
-| [Multi-Match](./multimatch.md) | Functions for matching and replacing multiple patterns. | 10 |
-| [UUID](./uuid.md) | UUID generation functions. | 1 |
-| [ID Generation](./ids.md) | Functions for generating and inspecting identifiers. | 3 |
-| [Random](./rand.md) | Random number and sampling functions. | 5 |
-| [Text](./text.md) | Text analysis and natural-language utility functions. | 21 |
-| [Language](./language.md) | Language and writing-system detection functions. | 5 |
-| [Fuzzy](./fuzzy.md) | String similarity and fuzzy-matching functions. | 9 |
-| [Discovery](./discovery.md) | Functions for relevance-ranked discovery over collections. | 3 |
-| [Phonetic](./phonetic.md) | Phonetic encoding and comparison functions. | 9 |
-| [Network](./network.md) | IP address and CIDR utility functions. | 7 |
-| [Geolocation](./geo.md) | Geographic distance, bearing, and geohash functions. | 10 |
-| [Path](./path.md) | Portable file-path manipulation functions. | 7 |
-| [Format](./format.md) | CSV and TSV conversion functions. | 6 |
-| [Color](./color.md) | Color conversion and manipulation functions. | 8 |
-| [Computing](./computing.md) | Bitwise and low-level computing utility functions. | 9 |
-| [Utility](./utility.md) | General-purpose utility functions. | 11 |
-| [Units](./units.md) | Unit conversion functions. | 4 |
+| [Multi-Match](./multimatch.md) | Functions for matching, extracting, and replacing many patterns in a string in one pass. | 10 |
+| [UUID](./uuid.md) | Functions for generating random UUIDs (version 4) for use as identifiers in output. Each call returns a new value, so results differ between runs and between elements of a projection. Use the IDs category for sortable or shorter identifiers such as ULID and nanoid. | 1 |
+| [ID Generation](./ids.md) | Functions for generating and inspecting compact identifiers such as nanoid and ULID. | 3 |
+| [Random](./rand.md) | Functions for random numbers, random choices, sampling, and shuffling. Results differ on each run. | 5 |
+| [Text](./text.md) | Functions for analyzing text: tokens, n-grams, word and sentence counts, stems, and reading time. | 21 |
+| [Language](./language.md) | Functions that detect the natural language or writing system of a piece of text. | 5 |
+| [Fuzzy](./fuzzy.md) | Functions that measure string similarity, such as Levenshtein distance and Jaro-Winkler. | 9 |
+| [Discovery](./discovery.md) | Functions that rank items in a collection by fuzzy relevance to a search query. | 3 |
+| [Phonetic](./phonetic.md) | Functions that encode words by how they sound, such as Soundex and Metaphone, and compare them. | 9 |
+| [Network](./network.md) | Functions for IP addresses and CIDR ranges, such as checking membership and converting formats. | 7 |
+| [Geolocation](./geo.md) | Functions for geographic coordinates: distance, bearing, midpoint, and geohash encoding. | 10 |
+| [Path](./path.md) | Functions for splitting and joining file paths: base name, directory, extension, and stem. | 7 |
+| [Format](./format.md) | Functions for converting between JSON values and CSV or TSV text. | 6 |
+| [Color](./color.md) | Functions for converting colors between hex and RGB and for adjusting them, such as lightening. | 8 |
+| [Computing](./computing.md) | Bitwise operations and other low-level computing helpers on integer values. | 9 |
+| [Utility](./utility.md) | General-purpose helpers for defaults, conditionals, environment variables, timestamps, and JSON encoding. | 11 |
+| [Units](./units.md) | Functions for converting temperature, length, mass, and other quantities between units. | 4 |

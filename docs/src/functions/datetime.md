@@ -39,7 +39,7 @@ Functions for parsing, formatting, and calculating with dates and times.
 
 ## Functions
 
-### business_days_between
+### `business_days_between`
 
 Count business days (weekdays) between two timestamps
 
@@ -58,7 +58,7 @@ business_days_between(`0`, `604800`) -> 5
 business_days_between(`0`, `0`) -> 0
 ```
 
-### date_add
+### `date_add`
 
 Add time to timestamp
 
@@ -77,7 +77,7 @@ date_add(timestamp, `7`, 'days') -> next week
 date_add(`0`, `30`, 'minutes') -> 1800
 ```
 
-### date_diff
+### `date_diff`
 
 Difference between timestamps
 
@@ -96,7 +96,7 @@ date_diff(end_ts, start_ts, 'minutes') -> minutes
 date_diff(`604800`, `0`, 'weeks') -> 1
 ```
 
-### duration_since
+### `duration_since`
 
 Get detailed duration object from timestamp to now
 
@@ -115,7 +115,7 @@ duration_since(created_at) -> elapsed time
 duration_since(now() - 3600) -> {hours: 1, ...}
 ```
 
-### end_of_day
+### `end_of_day`
 
 Get ISO 8601 string for end of day (23:59:59)
 
@@ -134,7 +134,7 @@ end_of_day('2024-01-01') -> last second of day
 end_of_day(now()) -> today end
 ```
 
-### epoch_ms
+### `epoch_ms`
 
 Current Unix timestamp in milliseconds (alias for now_ms)
 
@@ -151,7 +151,7 @@ divide(epoch_ms(), `1000`) -> seconds
 epoch_ms() - start_ms -> elapsed
 ```
 
-### format_date
+### `format_date`
 
 Format timestamp to string
 
@@ -170,7 +170,7 @@ format_date(ts, '%H:%M:%S') -> "10:30:00"
 format_date(ts, '%Y-%m-%dT%H:%M:%SZ') -> ISO string
 ```
 
-### from_epoch
+### `from_epoch`
 
 Convert Unix timestamp (seconds) to ISO 8601 string
 
@@ -189,7 +189,7 @@ from_epoch(created_at) -> ISO string
 from_epoch(now()) -> current ISO
 ```
 
-### from_epoch_ms
+### `from_epoch_ms`
 
 Convert Unix timestamp (milliseconds) to ISO 8601 string
 
@@ -208,7 +208,7 @@ from_epoch_ms(js_timestamp) -> ISO
 from_epoch_ms(epoch_ms()) -> current
 ```
 
-### is_after
+### `is_after`
 
 Check if first date is after second date (accepts timestamps or date strings)
 
@@ -227,7 +227,7 @@ is_after(end_date, start_date) -> true/false
 is_after('2024-01-01', '2024-01-01') -> false
 ```
 
-### is_before
+### `is_before`
 
 Check if first date is before second date (accepts timestamps or date strings)
 
@@ -246,7 +246,7 @@ is_before(start_date, end_date) -> true/false
 is_before('2024-01-01', '2024-01-01') -> false
 ```
 
-### is_between
+### `is_between`
 
 Check if date is between start and end (inclusive, accepts timestamps or date strings)
 
@@ -265,7 +265,7 @@ is_between(event_date, start, end) -> true/false
 is_between('2024-01-01', '2024-01-01', '2024-12-31') -> true
 ```
 
-### is_same_day
+### `is_same_day`
 
 Check if two timestamps/dates are on the same day
 
@@ -284,7 +284,7 @@ is_same_day(created_at, updated_at) -> true/false
 is_same_day(now(), event_time) -> true/false
 ```
 
-### is_weekday
+### `is_weekday`
 
 Check if timestamp falls on weekday (Monday-Friday)
 
@@ -303,7 +303,7 @@ is_weekday(event_timestamp) -> true/false
 is_weekday(`1705104000`) -> false
 ```
 
-### is_weekend
+### `is_weekend`
 
 Check if timestamp falls on weekend (Saturday or Sunday)
 
@@ -322,7 +322,7 @@ is_weekend(`1705276800`) -> false
 is_weekend(event_timestamp) -> true/false
 ```
 
-### parse_date
+### `parse_date`
 
 Parse date string to timestamp
 
@@ -341,7 +341,7 @@ parse_date('15-Jan-2024', '%d-%b-%Y') -> timestamp
 parse_date('2024-01-15T10:30:00', '%Y-%m-%dT%H:%M:%S') -> timestamp
 ```
 
-### parse_datetime
+### `parse_datetime`
 
 Parse structured date/time string to ISO 8601 UTC
 
@@ -364,7 +364,7 @@ parse_datetime("1705363200") -> "2024-01-16T00:00:00Z"
 parse_datetime("invalid") -> null
 ```
 
-### parse_natural_date
+### `parse_natural_date`
 
 Parse natural language date expression to ISO 8601 UTC (relative to now)
 
@@ -387,7 +387,7 @@ parse_natural_date("2 weeks ago") -> "2026-01-12T00:00:00Z"
 parse_natural_date("invalid") -> null
 ```
 
-### quarter
+### `quarter`
 
 Get quarter of year (1-4) from timestamp
 
@@ -406,7 +406,7 @@ quarter(`1719792000`) -> 3
 quarter(`1730419200`) -> 4
 ```
 
-### relative_time
+### `relative_time`
 
 Human-readable relative time from timestamp
 
@@ -425,7 +425,7 @@ relative_time(now() - 86400) -> "1 day ago"
 relative_time(created_at) -> human readable
 ```
 
-### start_of_day
+### `start_of_day`
 
 Get ISO 8601 string for start of day (00:00:00)
 
@@ -444,7 +444,7 @@ start_of_day(now()) -> today midnight
 start_of_day('2024-01-15') -> midnight
 ```
 
-### start_of_month
+### `start_of_month`
 
 Get ISO 8601 string for start of month
 
@@ -463,7 +463,7 @@ start_of_month(`1702483200`) -> month start
 start_of_month('2024-03-15') -> "2024-03-01T00:00:00Z"
 ```
 
-### start_of_week
+### `start_of_week`
 
 Get ISO 8601 string for start of week (Monday 00:00:00)
 
@@ -482,7 +482,7 @@ start_of_week(`1702483200`) -> week start
 start_of_week('2024-01-15') -> "2024-01-15T00:00:00Z"
 ```
 
-### start_of_year
+### `start_of_year`
 
 Get ISO 8601 string for start of year
 
@@ -501,7 +501,7 @@ start_of_year(`1702483200`) -> year start
 start_of_year('2024-06-15') -> "2024-01-01T00:00:00Z"
 ```
 
-### time_ago
+### `time_ago`
 
 Human-readable time since date (accepts timestamps or date strings)
 
@@ -520,7 +520,7 @@ time_ago(created_at) -> human readable
 time_ago('2023-12-01') -> "X months ago"
 ```
 
-### timezone_convert
+### `timezone_convert`
 
 Convert timestamp between timezones (IANA timezone names)
 
@@ -539,7 +539,7 @@ timezone_convert(time, 'Asia/Tokyo', 'UTC') -> UTC time
 timezone_convert(time, 'Europe/Paris', 'America/Chicago') -> CST time
 ```
 
-### to_epoch
+### `to_epoch`
 
 Convert date string or timestamp to Unix timestamp (seconds)
 
@@ -558,7 +558,7 @@ to_epoch(date_field) -> seconds
 to_epoch('1970-01-01T00:00:00Z') -> 0
 ```
 
-### to_epoch_ms
+### `to_epoch_ms`
 
 Convert date string or timestamp to Unix timestamp (milliseconds)
 

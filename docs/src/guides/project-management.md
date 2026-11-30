@@ -125,32 +125,35 @@ All examples use this project management dataset:
 
 ## Basic Extraction
 
-### Get all values for a field
+### Get All Values for a Field
 
 ```jmespath
 # All project IDs
 [*].projectId
 ```
+
 ```json
 ["P-8801", "P-9902", "P-4405", "P-5521", "P-1033", "P-2294", "P-7761", "P-6610", "P-3349", "P-1122"]
 ```
 
-### Navigate nested objects
+### Navigate Nested Objects
 
 ```jmespath
 # All project names
 [*].details.name
 ```
+
 ```json
 ["Quantum Migration", "Mobile App Redesign", "Legacy Data Cleanup", "Cyber Sentinel Firewall", "Blockchain Supply Chain", "Green Energy Analytics", "Internal Wiki Overhaul", "E-Commerce Personalization", "Legacy Email Migration", "HR Portal Integration"]
 ```
 
-### Access by index
+### Access by Index
 
 ```jmespath
 # First project's name
 [0].details.name
 ```
+
 ```json
 "Quantum Migration"
 ```
@@ -159,42 +162,46 @@ All examples use this project management dataset:
 
 ## Filtering
 
-### Simple equality filter
+### Simple Equality Filter
 
 ```jmespath
 # Active projects only
 [?status == 'active'].details.name
 ```
+
 ```json
 ["Quantum Migration", "Cyber Sentinel Firewall", "Green Energy Analytics", "E-Commerce Personalization", "HR Portal Integration"]
 ```
 
-### Numeric comparison
+### Numeric Comparison
 
 ```jmespath
 # Projects with milestones
 [?length(milestones) > `0`].projectId
 ```
+
 ```json
 ["P-8801", "P-4405", "P-5521", "P-2294", "P-6610", "P-3349", "P-1122"]
 ```
 
-### Empty array check
+### Empty Array Check
 
 ```jmespath
 # Projects with no milestones
 [?milestones == `[]`].details.name
 ```
+
 ```json
 ["Mobile App Redesign", "Blockchain Supply Chain", "Internal Wiki Overhaul"]
 ```
 
-### Nested filtering
+### Nested Filtering
 
 ```jmespath
 # All incomplete milestones across all projects
 [*].milestones[?completed == `false`][]
 ```
+
 ```json
 [{"phase": "API Bridge", "due_date": "2026-01-10", "completed": false}]
 ```
@@ -203,22 +210,24 @@ All examples use this project management dataset:
 
 ## Flattening & Nested Access
 
-### Flatten nested arrays
+### Flatten Nested Arrays
 
 ```jmespath
 # All tags across all projects (flattened)
 [*].details.tags[]
 ```
+
 ```json
 ["cloud", "security", "infrastructure", "UX", "frontend", "accessibility", "database", "compliance", "automation", "AI", "security", "network", "blockchain", "logistics", "transparency", "sustainability", "analytics", "energy", "knowledge", "internal", "documentation", "retail", "ML", "personalization", "email", "storage", "archival", "HR", "integration", "software"]
 ```
 
-### Get unique values
+### Get Unique Values
 
 ```jmespath
 # Unique tags (deduplicated and sorted)
 unique([*].details.tags[]) | sort(@)
 ```
+
 ```json
 ["AI", "HR", "ML", "UX", "accessibility", "analytics", "archival", "automation", "blockchain", "cloud", "compliance", "database", "documentation", "email", "energy", "frontend", "infrastructure", "integration", "internal", "knowledge", "logistics", "network", "personalization", "retail", "security", "software", "storage", "sustainability", "transparency"]
 ```
@@ -227,22 +236,24 @@ unique([*].details.tags[]) | sort(@)
 
 ## Status & Grouping
 
-### Count by category
+### Count by Category
 
 ```jmespath
 # Count projects by status
 frequencies([*].status)
 ```
+
 ```json
 {"active": 5, "pending": 2, "archived": 2, "on-hold": 1}
 ```
 
-### Group into buckets
+### Group into Buckets
 
 ```jmespath
 # Group projects by status
 group_by(@, &status) | keys(@) | sort(@)
 ```
+
 ```json
 [
   "active",
@@ -256,22 +267,24 @@ group_by(@, &status) | keys(@) | sort(@)
 
 ## Tag Operations
 
-### Tag frequency analysis
+### Tag Frequency Analysis
 
 ```jmespath
 # How often each tag appears
 frequencies([*].details.tags[])
 ```
+
 ```json
 {"security": 2, "cloud": 1, "infrastructure": 1, "UX": 1, "frontend": 1, ...}
 ```
 
-### Find projects by tag
+### Find Projects by Tag
 
 ```jmespath
 # Projects with "security" tag
 [?includes(details.tags, 'security')].{id: projectId, name: details.name}
 ```
+
 ```json
 [
   {"id": "P-8801", "name": "Quantum Migration"},
@@ -279,22 +292,24 @@ frequencies([*].details.tags[])
 ]
 ```
 
-### Multiple tag filter (AND)
+### Multiple Tag Filter (AND)
 
 ```jmespath
 # Projects with BOTH security AND cloud tags
 [?includes(details.tags, 'security') && includes(details.tags, 'cloud')].projectId
 ```
+
 ```json
 ["P-8801"]
 ```
 
-### Tags as comma-separated string
+### Tags as Comma-Separated String
 
 ```jmespath
 # All unique tags as one string
 join(', ', unique([*].details.tags[]) | sort(@))
 ```
+
 ```json
 "AI, HR, ML, UX, accessibility, analytics, archival, automation, blockchain, cloud, compliance, database, documentation, email, energy, frontend, infrastructure, integration, internal, knowledge, logistics, network, personalization, retail, security, software, storage, sustainability, transparency"
 ```
@@ -303,37 +318,40 @@ join(', ', unique([*].details.tags[]) | sort(@))
 
 ## Date & Time Queries
 
-### Filter by date prefix
+### Filter by Date Prefix
 
 ```jmespath
 # Projects created in 2025
 [?starts_with(timestamps.created_at, '2025')].projectId
 ```
+
 ```json
 ["P-8801", "P-9902", "P-5521", "P-1033", "P-2294", "P-7761", "P-6610", "P-1122"]
 ```
 
-### Find most recent
+### Find Most Recent
 
 ```jmespath
 # Most recently modified project
 max_by(@, &timestamps.last_modified).details.name
 ```
+
 ```json
 "HR Portal Integration"
 ```
 
-### Find oldest
+### Find Oldest
 
 ```jmespath
 # Oldest project by creation date
 min_by(@, &timestamps.created_at).details.name
 ```
+
 ```json
 "Legacy Email Migration"
 ```
 
-### Human-readable time ago
+### Human-Readable Time Ago
 
 Query results depend on the time of execution.
 
@@ -342,13 +360,14 @@ Query results depend on the time of execution.
 [*].{name: details.name, last_touch: time_ago(timestamps.last_modified)}
 ```
 
-### Stale project detection
+### Stale Project Detection
 
 ```jmespath
 # Projects last modified more than 30 days before the reference date
 let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
 [?date_diff($ref, to_epoch(timestamps.last_modified), `"days"`) > `30`].details.name
 ```
+
 ```json
 [
   "Legacy Data Cleanup",
@@ -358,13 +377,14 @@ let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
 ]
 ```
 
-### Same-day check
+### Same-Day Check
 
 ```jmespath
 # Projects modified on the reference date
 let $ref = `"2025-12-19T12:00:00Z"` in
 [?is_same_day(timestamps.last_modified, $ref)].details.name
 ```
+
 ```json
 [
   "Quantum Migration",
@@ -376,12 +396,13 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## Milestone Analysis
 
-### Projects without milestones
+### Projects Without Milestones
 
 ```jmespath
 # Projects with no milestones defined
 [?milestones == `[]`].{id: projectId, name: details.name, status: status}
 ```
+
 ```json
 [
   {"id": "P-9902", "name": "Mobile App Redesign", "status": "pending"},
@@ -390,7 +411,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 ]
 ```
 
-### Find incomplete work
+### Find Incomplete Work
 
 ```jmespath
 # Projects with pending milestones
@@ -399,16 +420,18 @@ let $ref = `"2025-12-19T12:00:00Z"` in
   pending: milestones[?completed == `false`][].phase
 }
 ```
+
 ```json
 [{"project": "HR Portal Integration", "pending": ["API Bridge"]}]
 ```
 
-### Upcoming milestones
+### Upcoming Milestones
 
 ```jmespath
 # All incomplete milestones with due dates
 [*].milestones[?completed == `false`][].{phase: phase, due: due_date}
 ```
+
 ```json
 [{"phase": "API Bridge", "due": "2026-01-10"}]
 ```
@@ -417,44 +440,48 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## Text & Search
 
-### Fuzzy name search
+### Fuzzy Name Search
 
 ```jmespath
 # Fuzzy match project names
 [?fuzzy_match(details.name, `"energy"`).matches].details.name
 ```
+
 ```json
 [
   "Green Energy Analytics"
 ]
 ```
 
-### Keyword search in descriptions
+### Keyword Search in Descriptions
 
 ```jmespath
 # Projects mentioning AI or machine learning
 [?contains(details.description, 'AI') || contains(details.description, 'machine learning')].details.name
 ```
+
 ```json
 ["Cyber Sentinel Firewall", "E-Commerce Personalization"]
 ```
 
-### Case-insensitive search
+### Case-Insensitive Search
 
 ```jmespath
 # Projects mentioning compliance (case-insensitive)
 [?contains(lower(details.description), 'compliance')].details.name
 ```
+
 ```json
 ["Legacy Data Cleanup"]
 ```
 
-### Word analysis
+### Word Analysis
 
 ```jmespath
 # Word count in descriptions
 [:2].{name: details.name, words: length(words(details.description))}
 ```
+
 ```json
 [
   {
@@ -468,12 +495,13 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 ]
 ```
 
-### Truncated summaries
+### Truncated Summaries
 
 ```jmespath
 # Shortened descriptions
 [:2].{name: details.name, summary: truncate(details.description, `50`)}
 ```
+
 ```json
 [
   {
@@ -491,12 +519,13 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## String Transformations
 
-### URL-friendly slugs
+### URL-friendly Slugs
 
 ```jmespath
 # Kebab-case project names for URLs
 [*].{id: projectId, slug: kebab_case(details.name)}
 ```
+
 ```json
 [
   {"id": "P-8801", "slug": "quantum-migration"},
@@ -505,22 +534,24 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 ]
 ```
 
-### Database column names
+### Database Column Names
 
 ```jmespath
 # Snake-case for database columns
 [*].details.name | map(&snake_case(@), @)
 ```
+
 ```json
 ["quantum_migration", "mobile_app_redesign", "legacy_data_cleanup", ...]
 ```
 
-### Uppercase status
+### Uppercase Status
 
 ```jmespath
 # Uppercase status field
 [*].{name: details.name, status: upper(status)}
 ```
+
 ```json
 [
   {"name": "Quantum Migration", "status": "ACTIVE"},
@@ -532,12 +563,13 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## Projections & Reshaping
 
-### Create summary objects
+### Create Summary Objects
 
 ```jmespath
 # Clean summary for each project
 [*].{id: projectId, name: details.name, status: status}
 ```
+
 ```json
 [
   {"id": "P-8801", "name": "Quantum Migration", "status": "active"},
@@ -546,7 +578,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 ]
 ```
 
-### Computed fields
+### Computed Fields
 
 ```jmespath
 # Add computed milestone count
@@ -557,6 +589,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
   has_incomplete: length(milestones[?completed == `false`]) > `0`
 }
 ```
+
 ```json
 [
   {
@@ -578,7 +611,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## Aggregation & Analytics
 
-### Dashboard summary
+### Dashboard Summary
 
 ```jmespath
 # Executive dashboard
@@ -596,6 +629,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
   unique_tags: length(unique([*].details.tags[]))
 }
 ```
+
 ```json
 {
   "total_projects": 10,
@@ -616,7 +650,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 
 ## Complex Filters
 
-### Multiple conditions
+### Multiple Conditions
 
 ```jmespath
 # Active projects with completed milestones, modified in December 2025
@@ -625,6 +659,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
   && starts_with(timestamps.last_modified, `"2025-12"`)
 ].details.name
 ```
+
 ```json
 [
   "Quantum Migration",
@@ -634,7 +669,7 @@ let $ref = `"2025-12-19T12:00:00Z"` in
 ]
 ```
 
-### Stale pending projects
+### Stale Pending Projects
 
 ```jmespath
 # Pending projects with no recent activity (60+ days)
@@ -643,18 +678,20 @@ let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
   && date_diff($ref, to_epoch(timestamps.last_modified), `"days"`) > `60`
 ].details.name
 ```
+
 ```json
 [
   "Internal Wiki Overhaul"
 ]
 ```
 
-### At-risk detection
+### At-Risk Detection
 
 ```jmespath
 # Active projects without any milestones (potential risk)
 [?status == 'active' && milestones == `[]`].details.name
 ```
+
 ```json
 []
 ```
@@ -663,12 +700,13 @@ let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
 
 ## Export-Ready Formats
 
-### CSV row generation
+### CSV Row Generation
 
 ```jmespath
 # Generate CSV rows
 [*] | map(&to_csv([projectId, status, details.name]), @)
 ```
+
 ```json
 [
   "P-8801,active,Quantum Migration",
@@ -677,17 +715,18 @@ let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
 ]
 ```
 
-### Bullet list for reports
+### Bullet List for Reports
 
 ```jmespath
 # Active project names as bullet list
 [?status == `"active"`].details.name | map(&join(`""`, [`"- "`, @]), @) | join(`"\n"`, @)
 ```
+
 ```json
 "- Quantum Migration\n- Cyber Sentinel Firewall\n- Green Energy Analytics\n- E-Commerce Personalization\n- HR Portal Integration"
 ```
 
-### Full export with metadata
+### Full Export with Metadata
 
 ```jmespath
 # Rich export format
@@ -702,6 +741,7 @@ let $ref = to_epoch(`"2025-12-19T12:00:00Z"`) in
   slug: kebab_case(details.name)
 }
 ```
+
 ```json
 [
   {

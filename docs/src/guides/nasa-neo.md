@@ -92,6 +92,7 @@ jpx 'near_earth_objects[*].name_limited' neo_browse.json
 ```
 
 Output:
+
 ```json
 ["Eros", "Albert", "Alinda", "Ganymed", ...]
 ```

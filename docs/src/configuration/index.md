@@ -102,14 +102,14 @@ When multiple config files are found, they are merged with these rules:
 
 ## Examples
 
-### Disable specific categories
+### Disable Specific Categories
 
 ```toml
 [functions]
 disabled_categories = ["geo", "phonetic", "color"]
 ```
 
-### Allowlist mode
+### Allowlist Mode
 
 Only enable string and math functions:
 
@@ -118,7 +118,7 @@ Only enable string and math functions:
 enabled_categories = ["string", "math"]
 ```
 
-### Shared query library
+### Shared Query Library
 
 ```toml
 [queries]

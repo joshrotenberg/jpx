@@ -58,6 +58,7 @@ echo '{"a":1,"b":2}' | jpx '@'
 ```
 
 Output:
+
 ```json
 {
   "a": 1,
@@ -74,6 +75,7 @@ echo '{"a":1,"b":2}' | jpx -c '@'
 ```
 
 Output:
+
 ```json
 {"a":1,"b":2}
 ```
@@ -87,7 +89,8 @@ echo '{"msg": "hello"}' | jpx -r 'msg'
 ```
 
 Output:
-```
+
+```text
 hello
 ```
 
@@ -111,7 +114,8 @@ echo '{"a":1}
 ```
 
 Output:
-```
+
+```json
 3
 ```
 
@@ -298,7 +302,8 @@ echo '{"x": 1}' | jpx -v 'x'
 ```
 
 Output:
-```
+
+```text
 Input: object (1 keys)
 
 [1] Expression: x

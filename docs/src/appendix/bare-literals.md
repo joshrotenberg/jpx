@@ -1,4 +1,4 @@
-# Bare literals: compatibility decision for #221
+# Bare Literals: Compatibility Decision for #221
 
 **Recommendation: retain current semantics in both default and strict mode.**
 The proposal to accept bare `null`, `true`, `false`, and numbers in non-strict
@@ -6,7 +6,7 @@ mode is not purely additive: the words already name fields, including comparison
 operands. Shell quoting and query files solve the escaping problem today.
 This is a recommendation for issue resolution; no new grammar is implemented.
 
-## Executable compatibility evidence
+## Executable Compatibility Evidence
 
 `crates/jpx/tests/cli_bare_literals.rs` runs each case in default mode and with
 `--strict`, asserting results or failure status. Both modes have the same
@@ -71,7 +71,7 @@ already mean indexing, not singleton literal lists. Such an extension would need
 an explicit precedence rule, JSON numeric syntax/range decisions, and a separate
 compatibility review. This investigation does not claim that it is impossible.
 
-## Safe shell recipes using existing flags
+## Safe Shell Recipes Using Existing Flags
 
 These snippets are executed verbatim by the CLI regression test through
 `/bin/sh`, in both default and strict mode. They use POSIX shell quoting; no
@@ -112,7 +112,7 @@ jpx -c -Q queries.jpx:ready -f rows.json
 Add `--strict` to each `jpx` invocation to use strict mode. `--check` validates
 the query library; it does not prove that a query selects the intended records.
 
-## Decision and limits
+## Decision and Limits
 
 Making the three words literals by default would silently change successful
 queries. Requiring callers to rewrite existing fields as `"null"`, `"true"`, or

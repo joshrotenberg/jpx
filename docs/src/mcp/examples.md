@@ -42,7 +42,7 @@ allocations. See [typed limits and precision](./tools.md#typed-limits-and-precis
 
 When you receive unfamiliar JSON data, start by exploring its structure:
 
-```
+```text
 User: I have this API response, can you help me understand it?
 
 Claude: Let me analyze the structure first.
@@ -100,7 +100,7 @@ Result:
 
 When you need to transform data but aren't sure which function to use:
 
-```
+```text
 User: I need to remove duplicate entries from an array
 
 Claude: Let me search for relevant functions.
@@ -134,7 +134,7 @@ Result:
 
 Build complex queries step by step:
 
-```
+```text
 User: Help me extract active premium users with their subscription dates
 
 Claude: Let me build this query incrementally.
@@ -170,7 +170,7 @@ Result:
 
 Check syntax before running on large datasets:
 
-```
+```text
 [Uses validate tool]
 {
   "expression": "users[?active].name | sort(@"
@@ -199,7 +199,7 @@ Result:
 
 Extract several pieces of information at once:
 
-```
+```text
 [Uses batch_evaluate tool]
 {
   "input": "{\"items\": [1, 2, 3, 4, 5], \"metadata\": {\"count\": 5, \"type\": \"numbers\"}}",
@@ -233,7 +233,7 @@ In default mode, ISO dates in `YYYY-MM-DD` format sort chronologically as string
 {"records":[{"timestamp":"2024-01-01"},{"timestamp":"2024-01-02"}]}
 ```
 
-```
+```text
 [Uses evaluate_file tool]
 {
   "file_path": "/path/to/large-dataset.json",
@@ -249,7 +249,7 @@ Result: 1
 
 Track changes between document versions:
 
-```
+```text
 [Uses diff tool]
 {
   "source": "{\"version\": 1, \"config\": {\"debug\": true, \"timeout\": 30}}",
@@ -269,7 +269,7 @@ Result:
 
 Merge configuration updates:
 
-```
+```text
 [Uses merge tool]
 {
   "input": "{\"database\": {\"host\": \"localhost\", \"port\": 5432}, \"cache\": {\"enabled\": true}}",
@@ -290,7 +290,7 @@ Note: Setting a key to `null` in merge patch removes it.
 
 Explore related functionality:
 
-```
+```text
 [Uses similar tool]
 {
   "function": "snake_case"
@@ -303,7 +303,7 @@ Claude: The same_category matches include abbreviate, camel_case, capitalize. Th
 
 See all functions in a category:
 
-```
+```text
 [Uses functions tool]
 {
   "category": "datetime"
