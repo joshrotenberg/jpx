@@ -159,3 +159,19 @@ fn schema_conflicts_with_non_query_modes_and_row_formats() {
             .code(2);
     }
 }
+
+#[test]
+fn schema_describes_objects_keyed_by_data_as_maps() {
+    // NDJSON packages, each naming its own features.
+    let lines: String = (0..30)
+        .map(|p| format!("{{\"name\":\"pkg{p}\",\"features\":{{\"f{p}\":[\"dep\"]}}}}\n"))
+        .collect();
+    let schema = schema_of(jpx().args(["--stream", "--schema"]).write_stdin(lines));
+    let features = &schema["properties"]["features"];
+    assert_eq!(
+        features["additionalProperties"],
+        json!({"type": "array", "items": {"type": "string"}})
+    );
+    assert_eq!(features["description"], json!("30 distinct keys"));
+    assert!(features.get("properties").is_none());
+}
