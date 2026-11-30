@@ -818,8 +818,10 @@ pub(crate) struct Args {
     #[arg(
         long,
         value_name = "QUERY",
-        help = "Search functions by name or description",
-        long_help = "Search functions by name, description, or category using fuzzy matching.\nResults are ranked by relevance."
+        help = "Search functions by name, keywords, or task",
+        long_help = "Search functions by name, description, or category, ranked by relevance.\n\
+            A query can be a name (count_by, or \"count by\"), a keyword (hash), or a task\n\
+            in words (\"remove duplicates\"). Close misspellings of a name also match."
     )]
     pub(crate) search: Option<String>,
 

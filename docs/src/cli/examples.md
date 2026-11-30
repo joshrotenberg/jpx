@@ -385,22 +385,33 @@ Fields
 
 ### Find Functions You Need
 
-Search by keyword to find candidate functions. This excerpt shows the first two match groups. The order within a group can vary.
+Search by name, keyword, or task to find candidate functions, best match first. This excerpt shows the first five results.
 
 ```bash
-jpx --search "date" | sed -n '1,9p'
+jpx --search "date" | sed -n '1,7p'
 ```
 
 ```text
-✓ Found 36 functions matching 'date':
+✓ Found 17 functions matching 'date':
 
-  ▸ PREFIX:
-    date_diff [datetime] - Difference between timestamps
-    date_add [datetime] - Add time to timestamp
+  date_add [datetime] - Add time to timestamp
+  date_diff [datetime] - Difference between timestamps
+  format_date [datetime] - Format timestamp to string
+  is_iso_date [validation] - Validate ISO 8601 date format
+  parse_date [datetime] - Parse date string to timestamp
+```
 
-  ▸ NAME:
-    parse_date [datetime] - Parse date string to timestamp
-    parse_datetime [datetime] - Parse structured date/time string to ISO 8601 UTC
+A task in words works too:
+
+```bash
+jpx --search "remove duplicates" | sed -n '1,4p'
+```
+
+```text
+✓ Found 14 functions matching 'remove duplicates':
+
+  dedupe [array] - Remove consecutive duplicate values (unlike unique, allows non-adjacent duplicates)
+  unique [array] - Remove duplicate values
 ```
 
 ```bash

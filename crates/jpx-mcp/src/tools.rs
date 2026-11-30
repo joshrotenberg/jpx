@@ -317,10 +317,12 @@ fn relevance_note(match_type: &str) -> String {
         "name_prefix" => "name starts with your search term".into(),
         "name_contains" => "name contains your search term".into(),
         "category" => "in a matching category".into(),
-        "description" => "description matches your task".into(),
+        "name_term" => "a word of your task names this function".into(),
         "fuzzy_name" => "similar function name".into(),
-        "synonym" => "matches via synonym expansion".into(),
-        other => format!("related ({})", other),
+        other => match other.strip_prefix("keywords (") {
+            Some(terms) => format!("matches {}", terms.trim_end_matches(')')),
+            None => format!("related ({})", other),
+        },
     }
 }
 

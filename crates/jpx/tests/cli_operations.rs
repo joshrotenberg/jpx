@@ -83,6 +83,21 @@ mod discovery {
     }
 
     #[test]
+    fn search_ranks_multi_word_queries() {
+        let output = jpx()
+            .args(["--search", "how many times each value appears"])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let first = stdout
+            .lines()
+            .find(|line| line.starts_with("  "))
+            .expect("a result line");
+        assert!(first.trim_start().starts_with("frequencies "), "{stdout}");
+    }
+
+    #[test]
     fn search_no_results() {
         jpx()
             .args(["--search", "xyzxyznonexistent"])

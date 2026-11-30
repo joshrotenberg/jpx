@@ -183,7 +183,7 @@ Cache handles contain 12 lowercase hexadecimal digits. A unique prefix of at lea
 | `--cheatsheet` | Print a concise JMESPath and jpx quick reference |
 | `--list-category <NAME>` | List functions in a specific category |
 | `--describe <FUNCTION>` | Show detailed info for a function |
-| `--search <QUERY>` | Search functions by name, description, or category (fuzzy matching) |
+| `--search <QUERY>` | Search functions by name, keyword, or task, ranked by relevance |
 | `--similar <FUNCTION>` | Find functions similar to the specified function |
 
 ### Debugging

@@ -33,8 +33,8 @@ non-trivial expressions:
 - `jpx --skills pipelines`: commands, files, NDJSON, shell loops.
 - `jpx --skills debugging-queries`: a query returns `[]` or nothing.
 - `jpx --skills search <words>`: find the topic for a task.
-- `jpx --search <keyword>` and `jpx --describe <function>`: find extension
-  functions.
+- `jpx --search <words>` and `jpx --describe <function>`: find extension
+  functions by name, keyword, or task (`jpx --search "remove duplicates"`).
 
 ## Essentials
 

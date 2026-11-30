@@ -280,7 +280,7 @@ pub use explain::{ExplainResult, ExplainStep, collect_function_names, has_let_no
 pub use inspect::{
     InspectLimits, InspectNode, InspectOmitted, InspectReport, InspectTruncation, inspect_value,
 };
-pub use introspection::{FunctionDetail, SearchResult, SimilarFunctionsResult};
+pub use introspection::{FunctionDetail, SearchResult, SimilarFunctionsResult, search_registry};
 pub use json_utils::{FieldAnalysis, PathInfo, StatsResult};
 pub use query_store::{QueryStore, StoredQuery};
 pub use types::{

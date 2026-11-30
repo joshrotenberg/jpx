@@ -693,6 +693,18 @@ pub fn get_synonyms() -> &'static [SynonymEntry] {
             targets: &["length", "count_by", "count_if", "size"],
         },
         SynonymEntry {
+            term: "occurrences",
+            targets: &["frequencies", "count_by", "count"],
+        },
+        SynonymEntry {
+            term: "appears",
+            targets: &["occurrences", "frequencies"],
+        },
+        SynonymEntry {
+            term: "duplicates",
+            targets: &["unique", "dedupe", "distinct"],
+        },
+        SynonymEntry {
             term: "size",
             targets: &["length", "count_by"],
         },

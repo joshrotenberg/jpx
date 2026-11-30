@@ -75,82 +75,12 @@ pub(crate) fn print_functions(registry: &FunctionRegistry) {
     );
 }
 
-/// Search result with relevance score
-struct SearchResult<'a> {
-    func: &'a FunctionInfo,
-    score: i32,
-    match_type: MatchType,
-}
-
-#[derive(Debug, Clone, Copy)]
-enum MatchType {
-    ExactName,
-    NamePrefix,
-    NameContains,
-    AliasMatch,
-    CategoryMatch,
-    DescriptionMatch,
-    SignatureMatch,
-}
-
-impl MatchType {
-    fn label(&self) -> &'static str {
-        match self {
-            MatchType::ExactName => "exact",
-            MatchType::NamePrefix => "prefix",
-            MatchType::NameContains => "name",
-            MatchType::AliasMatch => "alias",
-            MatchType::CategoryMatch => "category",
-            MatchType::DescriptionMatch => "description",
-            MatchType::SignatureMatch => "signature",
-        }
-    }
-}
+/// How many results `--search` prints.
+const SEARCH_LIMIT: usize = 25;
 
 pub(crate) fn search_functions(registry: &FunctionRegistry, query: &str) {
-    let query_lower = query.to_lowercase();
-    let mut results: Vec<SearchResult> = Vec::new();
-
-    for func in registry.functions() {
-        let name_lower = func.name.to_lowercase();
-        let desc_lower = func.description.to_lowercase();
-        let sig_lower = func.signature.to_lowercase();
-        let cat_lower = func.category.name().to_lowercase();
-
-        // Scoring: higher = better match
-        let (score, match_type) = if name_lower == query_lower {
-            (1000, MatchType::ExactName)
-        } else if name_lower.starts_with(&query_lower) {
-            (800, MatchType::NamePrefix)
-        } else if name_lower.contains(&query_lower) {
-            (600, MatchType::NameContains)
-        } else if func
-            .aliases
-            .iter()
-            .any(|a| a.to_lowercase().contains(&query_lower))
-        {
-            (500, MatchType::AliasMatch)
-        } else if cat_lower.contains(&query_lower) {
-            (400, MatchType::CategoryMatch)
-        } else if desc_lower.contains(&query_lower) {
-            // Boost if query appears early in description
-            let pos = desc_lower.find(&query_lower).unwrap_or(100);
-            (300 - pos.min(100) as i32, MatchType::DescriptionMatch)
-        } else if sig_lower.contains(&query_lower) {
-            (100, MatchType::SignatureMatch)
-        } else {
-            continue; // No match
-        };
-
-        results.push(SearchResult {
-            func,
-            score,
-            match_type,
-        });
-    }
-
-    // Sort by score descending
-    results.sort_by_key(|b| std::cmp::Reverse(b.score));
+    // Ranked by the engine, so the CLI, MCP server and Python bindings agree.
+    let mut results = jpx_engine::search_registry(registry, query, usize::MAX);
 
     if results.is_empty() {
         println!(
@@ -161,49 +91,42 @@ pub(crate) fn search_functions(registry: &FunctionRegistry, query: &str) {
         println!("Try searching for:");
         println!("  • Function names: {}", "median, split, json".cyan());
         println!("  • Categories: {}", "math, string, array".cyan());
-        println!("  • Concepts: {}", "hash, encode, date".cyan());
+        println!(
+            "  • Tasks: {}",
+            "remove duplicates, parse date, count by".cyan()
+        );
         return;
     }
 
+    let total = results.len();
+    results.truncate(SEARCH_LIMIT);
     println!(
         "{} Found {} functions matching '{}':\n",
         "✓".green(),
-        results.len().to_string().yellow(),
+        total.to_string().yellow(),
         query.cyan()
     );
 
-    // Group by match type for nicer display
-    let mut current_group: Option<&str> = None;
-
-    for result in results.iter().take(25) {
-        let group = result.match_type.label();
-        if current_group != Some(group) {
-            if current_group.is_some() {
-                println!();
-            }
-            println!("  {} {}:", "▸".dimmed(), group.to_uppercase().dimmed());
-            current_group = Some(group);
-        }
-
-        let type_badge = if result.func.is_standard {
+    for result in &results {
+        let function = &result.function;
+        let type_badge = if function.is_standard {
             "std".dimmed()
         } else {
-            result.func.category.name().green()
+            function.category.to_lowercase().green()
         };
-
         println!(
-            "    {} [{}] - {}",
-            result.func.name.cyan().bold(),
+            "  {} [{}] - {}",
+            function.name.cyan().bold(),
             type_badge,
-            result.func.description
+            function.description
         );
     }
 
-    if results.len() > 25 {
+    if total > SEARCH_LIMIT {
         println!(
             "\n  {} and {} more... (refine your search)",
             "...".dimmed(),
-            (results.len() - 25).to_string().yellow()
+            (total - SEARCH_LIMIT).to_string().yellow()
         );
     }
 
