@@ -10,7 +10,7 @@ rust-version = "1.95"
 authors = ["Josh Rotenberg <joshrotenberg@gmail.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/joshrotenberg/jpx"
-homepage = "https://github.com/joshrotenberg/jpx"
+homepage = "https://joshrotenberg.com/jpx/"
 
 [workspace.dependencies]
 # Core dependencies
