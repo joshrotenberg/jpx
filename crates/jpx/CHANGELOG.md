@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1](https://github.com/joshrotenberg/jpx/compare/jpx-v0.7.0...jpx-v0.7.1) - 2026-11-30
+
+### Fixed
+
+- *(core)* correct function signatures and examples, and test them against the implementations ([#365](https://github.com/joshrotenberg/jpx/pull/365))
+- *(cli)* make --check catch unknown functions and repair the bundled query libraries ([#364](https://github.com/joshrotenberg/jpx/pull/364))
+
 ## [0.7.0](https://github.com/joshrotenberg/jpx/compare/jpx-v0.6.0...jpx-v0.7.0) - 2026-11-29
 
 ### Changed
