@@ -16,11 +16,11 @@ length(laureates)
 
 -- :name physics
 -- :desc Find Physics laureates
-laureates[?nobelPrizes[0].category.en == `Physics`].knownName.en
+laureates[?nobelPrizes[0].category.en == `"Physics"`].knownName.en
 
 -- :name female
 -- :desc Find female laureates
-laureates[?gender == `female`].{
+laureates[?gender == `"female"`].{
   name: knownName.en,
   category: nobelPrizes[0].category.en,
   year: nobelPrizes[0].awardYear
@@ -35,7 +35,7 @@ laureates[?death == null].{
 
 -- :name by-country
 -- :desc Find laureates born in a specific country (USA)
-laureates[?birth.place.country.en == `USA`].{
+laureates[?birth.place.country.en == `"USA"`].{
   name: knownName.en,
   city: birth.place.city.en
 }
@@ -54,11 +54,11 @@ laureates[?length(nobelPrizes) > `1`].{
 -- :desc Calculate age at time of award
 laureates[?birth.date != null].{
   name: knownName.en,
-  born: split(birth.date, `-`)[0],
+  born: split(birth.date, `"-"`)[0],
   awarded: nobelPrizes[0].awardYear,
   age_at_award: subtract(
     to_number(nobelPrizes[0].awardYear),
-    to_number(split(birth.date, `-`)[0])
+    to_number(split(birth.date, `"-"`)[0])
   )
 }
 
@@ -76,7 +76,7 @@ laureates[*].{
 
 -- :name quantum-research
 -- :desc Find laureates whose work involved quantum
-laureates[?contains(lower(to_string(nobelPrizes[*].motivation.en)), `quantum`)].{
+laureates[?contains(lower(to_string(nobelPrizes[*].motivation.en)), `"quantum"`)].{
   name: knownName.en,
   motivation: nobelPrizes[0].motivation.en
 }
@@ -99,12 +99,12 @@ laureates[*].{
 -- :name summary-by-category
 -- :desc Count laureates per prize category
 {
-  physics: length(laureates[?nobelPrizes[0].category.en == `Physics`]),
-  chemistry: length(laureates[?nobelPrizes[0].category.en == `Chemistry`]),
-  medicine: length(laureates[?contains(nobelPrizes[0].category.en, `Medicine`) || contains(nobelPrizes[0].category.en, `Physiology`)]),
-  literature: length(laureates[?nobelPrizes[0].category.en == `Literature`]),
-  peace: length(laureates[?nobelPrizes[0].category.en == `Peace`]),
-  economics: length(laureates[?contains(nobelPrizes[0].category.en, `Economic`)])
+  physics: length(laureates[?nobelPrizes[0].category.en == `"Physics"`]),
+  chemistry: length(laureates[?nobelPrizes[0].category.en == `"Chemistry"`]),
+  medicine: length(laureates[?contains(nobelPrizes[0].category.en, `"Medicine"`) || contains(nobelPrizes[0].category.en, `"Physiology"`)]),
+  literature: length(laureates[?nobelPrizes[0].category.en == `"Literature"`]),
+  peace: length(laureates[?nobelPrizes[0].category.en == `"Peace"`]),
+  economics: length(laureates[?contains(nobelPrizes[0].category.en, `"Economic"`)])
 }
 
 -- :name solo-winners

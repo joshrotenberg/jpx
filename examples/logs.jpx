@@ -28,11 +28,11 @@
 
 -- :name status-codes
 -- :desc HTTP status code distribution
-[*].status_code | frequencies(@) | to_entries(@) | sort_by(@, &key)
+[*].status_code | frequencies(@) | unpivot(@) | sort_by(@, &key)
 
 -- :name error-messages
 -- :desc Unique error messages with counts
-[?level == `"error"`] | [*].message | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:20]
+[?level == `"error"`] | [*].message | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:20]
 
 -- :name timeline
 -- :desc Logs grouped by minute

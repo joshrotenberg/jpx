@@ -21,11 +21,11 @@ sort_by(hits, &num_comments) | reverse(@) | [:10].{
 
 -- :name title-keywords
 -- :desc Extract top keywords from all titles (stemmed, no stopwords)
-hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:20]
+hits[*].title | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:20]
 
 -- :name title-bigrams
 -- :desc Common word pairs in titles
-hits[*].title | join(`" "`, @) | lower(@) | bigrams(@) | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:15]
+hits[*].title | join(`" "`, @) | lower(@) | bigrams(@) | [*].join(`" "`, @) | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:15]
 
 -- :name question-posts
 -- :desc Posts that are questions (end with ?)
@@ -46,7 +46,7 @@ hits[?points > `50`] | [*].{
 
 -- :name author-frequency
 -- :desc Most frequent authors
-hits[*].author | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:10]
+hits[*].author | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:10]
 
 -- :name summary
 -- :desc Overall dataset summary
@@ -61,7 +61,7 @@ hits[*].author | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@
 
 -- :name ask-hn-text-keywords
 -- :desc Keywords from Ask HN story text (HTML stripped)
-hits[?story_text != null] | [*].story_text | [*] | regex_replace(@, `"<[^>]+>"`, `" "`) | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | to_entries(@) | sort_by(@, &value) | reverse(@) | [:20]
+hits[?story_text != null] | [*].story_text | [*] | regex_replace(@, `"<[^>]+>"`, `" "`) | join(`" "`, @) | tokens(@) | remove_stopwords(@) | stems(@) | frequencies(@) | unpivot(@) | sort_by(@, &value) | reverse(@) | [:20]
 
 -- :name stories-with-reading-time
 -- :desc Ask HN posts with estimated reading time
