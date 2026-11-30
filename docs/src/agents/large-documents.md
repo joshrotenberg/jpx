@@ -38,6 +38,12 @@ A field missing from some elements, such as `tags`, is not in `required`. A
 field that is sometimes null has a type list. Add an expression to describe one
 part of a document, such as `jpx --from "$h" --schema '[].user'`.
 
+An object whose keys are data, such as feature names, labels, or IDs, is
+described as a map when it has more than 20 distinct keys whose values share
+one type: `additionalProperties` holds the schema of every value,
+`propertyNames.examples` lists the first few keys in sorted order, and
+`description` gives the number of keys. List the keys themselves with `keys(...)`.
+
 ## Without Saving
 
 `cmd | jpx --schema` describes a document without saving it. `--stream

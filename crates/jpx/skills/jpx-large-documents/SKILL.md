@@ -62,6 +62,36 @@ Describe an array of elements (`orders[].customer`), not one element
 (`orders[0].customer`): a single element shows only the fields it happens to
 have.
 
+## Maps
+
+When an object's keys are data, such as feature names, labels, or IDs, listing
+every key would make the schema grow with the data. An object with more than
+20 distinct keys whose values share one type is described as a map instead:
+`additionalProperties` is the schema of every value, `propertyNames.examples`
+shows the first few keys in sorted order, and `description` counts them:
+
+```sh
+{ printf '{"name":"demo","features":{"default":[]'
+  for i in $(seq 1 24); do printf ',"f%s":["dep%s"]' "$i" "$i"; done
+  printf '}}\n'; } > crate.json
+jpx --schema -S -c -f crate.json
+```
+
+```text
+{"properties":{"features":{"additionalProperties":{"items":{"type":"string"},"type":"array"},"description":"25 distinct keys","propertyNames":{"examples":["default","f1","f10","f11","f12"]},"type":"object"},"name":{"type":"string"}},"required":["features","name"],"type":"object"}
+```
+
+Query a map's keys with `keys(...)` and its values with `values(...)` or
+`features.default`:
+
+```sh
+jpx -c 'length(keys(features))' -f crate.json
+```
+
+```text
+25
+```
+
 ## Query only what you need
 
 Write queries from the schema. Counts, projections, and filters print a few

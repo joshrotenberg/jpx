@@ -959,7 +959,9 @@ pub(crate) struct Args {
         long_help = "Print a JSON Schema describing the input, or the result of the expression,\n\
             instead of the data. Every array element is merged: objects list all properties\n\
             seen, with required naming keys present in every one, and mixed types become a\n\
-            type array. With --stream, one schema is merged across all lines; with\n\
+            type array. An object with more than 20 distinct keys of one value type, such as\n\
+            a map of IDs or feature names, is described by additionalProperties and a few\n\
+            example keys instead of listing every key. With --stream, one schema is merged across all lines; with\n\
             --per-file, across all files. Output flags such as -c, -y and -o still apply.\n\
             Read the schema of a large document first, then query only the fields you need."
     )]
