@@ -307,7 +307,7 @@ jpx --from "$handle" --schema
 jpx --from "$handle" '[0].primary_type'
 ```
 
-Run `jpx --skills large-documents` for the offline agent guide. Use `--cache-list` to inspect entries and `--cache-clean` to remove them. See the [CLI reference](../cli/commands.md#data-analysis) for retention and handle prefixes.
+Run `jpx --skills large-documents` for the offline agent guide. Use `--cache-list` to inspect entries and `--cache-clean` to remove them. See the [CLI reference](./commands.md#data-analysis) for retention and handle prefixes.
 
 ## More datasets to try
 

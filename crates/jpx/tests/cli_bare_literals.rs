@@ -1,5 +1,5 @@
 //! Compatibility evidence for #221; no proposed grammar is enabled here.
-//! Keep the shell recipes in docs/src/design/bare-literals.md executable.
+//! Keep the shell recipes in docs/src/appendix/bare-literals.md executable.
 
 use assert_cmd::Command;
 use predicates::prelude::*;
@@ -218,7 +218,7 @@ fn leading_minus_also_needs_cli_option_disambiguation() {
 #[cfg(unix)]
 #[test]
 fn published_shell_recipes_work_in_both_modes() {
-    let doc = include_str!("../../../docs/src/design/bare-literals.md");
+    let doc = include_str!("../../../docs/src/appendix/bare-literals.md");
     let recipes: Vec<_> = doc
         .split("```sh\n")
         .skip(1)

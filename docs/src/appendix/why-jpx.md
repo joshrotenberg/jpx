@@ -16,7 +16,7 @@ JMESPath's entire syntax fits on an index card:
 | Functions | `name(args)` | Call a function |
 | Literals | `` `"string"` ``, `` `123` ``, `` `true` `` | Literal values |
 
-The original JMESPath grammar has no variable bindings. In default mode, jpx also supports [`let` expressions](../guides/let-expressions.md).
+The original JMESPath grammar has no variable bindings. In default mode, jpx also supports [`let` expressions](../expressions/syntax.md#let-expressions-jep-18).
 
 You can learn the entire language in 10 minutes. The power comes from composing simple pieces, not memorizing syntax - the same insight that makes Lisp and shell pipelines compelling.
 
@@ -146,7 +146,7 @@ Python requires knowing what to import before you start. jpx lets you explore fi
 JMESPath expressions transform values in memory. For scripts and automation:
 
 - Use deterministic functions when you need reproducible results. Functions such as `now()` and `uuid()` can change between runs.
-- Single-quote shell expressions and pass external values with `--arg` or `--argjson`. See [String Literals and Escaping](escaping.md) for examples.
+- Single-quote shell expressions and pass external values with `--arg` or `--argjson`. See [String Literals and Escaping](../expressions/literals-and-quoting.md) for examples.
 
 ## When to Use What
 

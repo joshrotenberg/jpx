@@ -252,7 +252,7 @@ Run `jpx --help` for parser-enforced conflicts and the current detailed help.
 ## Quick Examples
 
 A few examples showing common flag combinations. For comprehensive examples, see:
-- [Basic Usage](./basic-usage.md) - getting started with queries
+- [Input and Output](./input-output.md) - reading input, writing output, and multiple files
 - [Examples](./examples.md) - task-oriented examples
 - [Output Formats](./output-formats.md) - tables, CSV, YAML
 - [Query Files](./query-files.md) - reusable query libraries

@@ -1,40 +1,30 @@
 # Summary
 
-[Home](index.md)
+[Introduction](index.md)
 
 # Getting Started
 
-- [Quick Start](getting-started/quick-start.md)
 - [Installation](getting-started/installation.md)
+- [Quick Start](getting-started/quick-start.md)
 - [JMESPath Primer](getting-started/jmespath-primer.md)
 
-# CLI
+# Using the CLI
 
-- [Basic Usage](cli/basic-usage.md)
-- [Commands](cli/commands.md)
-- [Examples](cli/examples.md)
+- [CLI Reference](cli/commands.md)
+- [Input and Output](cli/input-output.md)
 - [Output Formats](cli/output-formats.md)
-- [Expression Syntax](cli/expression-syntax.md)
-- [Bare Literals Decision](design/bare-literals.md)
-- [String Literals & Escaping](cli/escaping.md)
-- [Working with Files](cli/working-with-files.md)
-- [Query Files](cli/query-files.md)
-- [Why jpx?](cli/why-jpx.md)
+- [Query Libraries](cli/query-files.md)
+- [Configuration](configuration/index.md)
+- [Large Datasets and Parquet](cli/large-datasets.md)
+- [Cookbook](cli/examples.md)
 
-# Configuration
+# Expressions
 
-- [jpx.toml](configuration/index.md)
-- [Strict Mode](configuration/strict-mode.md)
-- [Compatibility Audit](configuration/compatibility-audit.md)
+- [Expression Syntax](expressions/syntax.md)
+- [Literals and Shell Quoting](expressions/literals-and-quoting.md)
+- [Strict Mode](expressions/strict-mode.md)
 
-# MCP Server
-
-- [Overview](mcp/overview.md)
-- [Setup](mcp/setup.md)
-- [Tools Reference](mcp/tools.md)
-- [Examples](mcp/examples.md)
-
-# Functions
+# Function Reference
 
 - [Overview](functions/overview.md)
 - [Standard](functions/standard.md)
@@ -73,22 +63,28 @@
 
 # Guides
 
-- [Overview](guides/index.md)
-- [Let Expressions](guides/let-expressions.md)
-- [Standard JMESPath Only](guides/standard-jmespath.md)
-- [NLP Text Processing](guides/nlp-text-processing.md)
+- [Real-World Datasets](guides/index.md)
 - [Hacker News](guides/hacker-news.md)
 - [USGS Earthquakes](guides/earthquakes.md)
 - [Nobel Prize API](guides/nobel-prize.md)
 - [NASA Near Earth Objects](guides/nasa-neo.md)
+- [NLP Text Processing](guides/nlp-text-processing.md)
 - [Project Management](guides/project-management.md)
-- [Large Datasets & Parquet](guides/large-datasets.md)
+- [Standard JMESPath Only](guides/standard-jmespath.md)
 
-# Presentations
+# MCP Server
 
-- [Presentations](presentations/index.md)
-  - [Demo Script](presentations/demo-script.md)
+- [Overview](mcp/overview.md)
+- [Setup](mcp/setup.md)
+- [Tools Reference](mcp/tools.md)
+- [Examples](mcp/examples.md)
 
 # Libraries
 
-- [Libraries](libraries.md)
+- [Libraries](libraries/index.md)
+
+# Appendix
+
+- [Why jpx?](appendix/why-jpx.md)
+- [Design: Bare Literals](appendix/bare-literals.md)
+- [Compatibility Audit](appendix/compatibility-audit.md)

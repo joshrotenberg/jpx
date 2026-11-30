@@ -179,7 +179,7 @@ jpx --list-category string
 
 ## Next Steps
 
-- [Basic Usage](../cli/basic-usage.md) - CLI options and features
+- [Input and Output](../cli/input-output.md) - CLI input, output, and options
 - [Function Overview](../functions/overview.md) - All 490+ functions
 - [Examples](../cli/examples.md) - Common recipes
 - [JMESPath Specification](https://jmespath.org/specification.html) - Official language spec

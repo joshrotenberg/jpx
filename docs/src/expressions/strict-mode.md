@@ -1,8 +1,8 @@
 # Strict Mode
 
-Ordinary strict evaluation limits queries to the 26 standard JMESPath functions and rejects [let expressions](../guides/let-expressions.md). In 0.7.0, the CLI streaming path accepts `let` under `--stream --strict`.
+Ordinary strict evaluation limits queries to the 26 standard JMESPath functions and rejects [let expressions](./syntax.md#let-expressions-jep-18). In 0.7.0, the CLI streaming path accepts `let` under `--stream --strict`.
 
-The [compatibility audit](compatibility-audit.md) records limited original and
+The [compatibility audit](../appendix/compatibility-audit.md) records limited original and
 Community specification probes against current default/strict behavior. Strict
 mode shares the parser with default mode; function restrictions and let policy
 alone do not establish complete grammar or specification conformance.

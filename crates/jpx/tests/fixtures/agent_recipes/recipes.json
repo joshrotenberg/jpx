@@ -71,7 +71,7 @@
     "id": "stream-select-errors-none",
     "outcome": "When no line matches, --stream prints nothing and still exits 0.",
     "docs": [
-      "docs/src/cli/working-with-files.md",
+      "docs/src/cli/input-output.md",
       "skills/jpx-cli/references/streaming.md"
     ],
     "input": "{\"level\":\"info\",\"msg\":\"started\"}\n{\"level\":\"info\",\"msg\":\"done\"}\n",
@@ -89,7 +89,7 @@
     "id": "slurp-filter-errors",
     "outcome": "-s collects the same NDJSON into one array so a filter returns an array of matches.",
     "docs": [
-      "docs/src/cli/working-with-files.md",
+      "docs/src/cli/input-output.md",
       "skills/jpx-cli/references/streaming.md"
     ],
     "input": "{\"level\":\"info\",\"msg\":\"started\"}\n{\"level\":\"error\",\"msg\":\"disk full\"}\n{\"level\":\"info\",\"msg\":\"done\"}\n",
@@ -341,7 +341,7 @@
       "stdout": "\"disk full\"\n"
     },
     "docs": [
-      "docs/src/cli/working-with-files.md"
+      "docs/src/cli/input-output.md"
     ],
     "shell_args": "--stream \"if(level == 'error', message, \\`null\\`)\""
   },

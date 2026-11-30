@@ -17,7 +17,7 @@ A host without a shell, such as Claude Desktop chat, can use MCP tools to comput
 
 When an agent has a shell, it can pipe JSON directly into the CLI and read the result. Run `jpx --skills` for the embedded agent instructions or install the [agent plugin](../cli/commands.md#agent-plugin).
 
-MCP tools that process document contents take inline input in the request or, for `evaluate_file`, a file path. A programmatic caller can [forward a structured value](examples.md#typed-tool-composition) directly. Discovery tools such as `describe` need only a function name.
+MCP tools that process document contents take inline input in the request or, for `evaluate_file`, a file path. A programmatic caller can [forward a structured value](./examples.md#typed-tool-composition) directly. Discovery tools such as `describe` need only a function name.
 
 ## Why Use jpx with Claude?
 
@@ -50,8 +50,8 @@ explicit null is valid. These two tools advertise output schemas and return
 `schema_version: 1` envelopes in both `structuredContent` and JSON text.
 Input is limited to 50 MiB of compact serialized UTF-8 JSON, and batches to 1000
 expressions. Transport allocation, evaluation allocation and output size are
-not bounded by these checks. See [typed tool contracts](tools.md#evaluate_json)
-and the [programmatic example](examples.md#typed-tool-composition).
+not bounded by these checks. See [typed tool contracts](./tools.md#evaluate_json)
+and the [programmatic example](./examples.md#typed-tool-composition).
 
 ### Function Discovery
 
