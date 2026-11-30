@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.7.0...jpx-mcp-v0.7.1) - 2026-11-30
+
+### Fixed
+
+- `describe`, `batch_describe`, `search`, and `functions` report the corrected signatures and examples for the expression functions, which take the expression first, and for `concat` and `path_join` ([#365](https://github.com/joshrotenberg/jpx/pull/365))
+- `concat` and `path_join` accept separate strings as well as arrays ([#365](https://github.com/joshrotenberg/jpx/pull/365))
+
 ## [0.7.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.6.0...jpx-mcp-v0.7.0) - 2026-11-29
 
 ### Changed
