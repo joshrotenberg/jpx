@@ -542,30 +542,47 @@ impl Function for SliceFn {
 }
 
 // =============================================================================
+// concat(string...) -> string
 // concat(array_of_strings, separator?) -> string
 // =============================================================================
 
-defn!(ConcatFn, vec![arg!(array)], Some(arg!(string)));
+defn!(ConcatFn, vec![arg!(any)], Some(arg!(any)));
 
 impl Function for ConcatFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
-        let arr = args[0]
-            .as_array()
-            .ok_or_else(|| custom_error(ctx, "Expected array argument"))?;
+        if let Some(position) = args[1..].iter().position(|v| !v.is_string()) {
+            return Err(custom_error(
+                ctx,
+                &format!(
+                    "concat takes strings, or an array of strings and an optional separator; argument {} is not a string",
+                    position + 2
+                ),
+            ));
+        }
 
-        let separator = if args.len() > 1 {
-            args[1].as_str().map(|s| s.to_string()).unwrap_or_default()
-        } else {
-            String::new()
-        };
+        // Array form: join the array's strings with an optional separator.
+        // Non-string elements are skipped.
+        if let Some(arr) = args[0].as_array() {
+            let separator = args.get(1).and_then(Value::as_str).unwrap_or_default();
+            let strings: Vec<&str> = arr.iter().filter_map(Value::as_str).collect();
+            return Ok(Value::String(strings.join(separator)));
+        }
 
-        let strings: Vec<String> = arr
-            .iter()
-            .filter_map(|v| v.as_str().map(|s| s.to_string()))
-            .collect();
-
-        Ok(Value::String(strings.join(&separator)))
+        // String form: concatenate every argument.
+        match args[0].as_str() {
+            Some(first) => {
+                let mut result = first.to_string();
+                for arg in &args[1..] {
+                    result.push_str(arg.as_str().unwrap_or_default());
+                }
+                Ok(Value::String(result))
+            }
+            None => Err(custom_error(
+                ctx,
+                "concat takes strings, or an array of strings and an optional separator; argument 1 is neither",
+            )),
+        }
     }
 }
 
@@ -1936,6 +1953,36 @@ mod tests {
             .with_standard()
             .with_all_extensions()
             .build()
+    }
+
+    #[test]
+    fn test_concat_strings() {
+        let runtime = setup_runtime();
+        let eval = |e: &str| runtime.compile(e).unwrap().search(&json!(null));
+        assert_eq!(
+            eval("concat('hello', ' ', 'world')").unwrap(),
+            json!("hello world")
+        );
+        assert_eq!(eval("concat('only')").unwrap(), json!("only"));
+        assert!(eval("concat('a', `1`)").is_err());
+        assert!(eval("concat(`1`)").is_err());
+    }
+
+    #[test]
+    fn test_concat_array_with_optional_separator() {
+        let runtime = setup_runtime();
+        let eval = |e: &str, d| runtime.compile(e).unwrap().search(&d);
+        assert_eq!(eval("concat(@)", json!(["a", "b"])).unwrap(), json!("ab"));
+        assert_eq!(
+            eval("concat(@, '-')", json!(["a", "b"])).unwrap(),
+            json!("a-b")
+        );
+        // Non-string elements are skipped, as before.
+        assert_eq!(
+            eval("concat(@, ',')", json!(["a", 1, "b"])).unwrap(),
+            json!("a,b")
+        );
+        assert_eq!(eval("concat(@)", json!([])).unwrap(), json!(""));
     }
 
     #[test]

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-use crate::functions::Function;
+use crate::functions::{Function, custom_error};
 use crate::interpreter::SearchResult;
 use crate::registry::register_if_enabled;
 use crate::{Context, Runtime, arg, defn};
@@ -124,19 +124,36 @@ impl Function for PathIsRelativeFn {
 }
 
 // =============================================================================
-// path_join(array) -> string
+// path_join(string|array...) -> string
 // =============================================================================
 
-defn!(PathJoinFn, vec![arg!(array)], None);
+// Each argument is a path segment or an array of segments, joined in order.
+// Non-string array elements are skipped.
+defn!(PathJoinFn, vec![arg!(any)], Some(arg!(any)));
 
 impl Function for PathJoinFn {
     fn evaluate(&self, args: &[Value], ctx: &mut Context<'_>) -> SearchResult {
         self.signature.validate(args, ctx)?;
-        let arr = args[0].as_array().unwrap();
         let mut path = std::path::PathBuf::new();
-        for part in arr {
-            if let Some(s) = part.as_str() {
-                path.push(s);
+        for (index, arg) in args.iter().enumerate() {
+            match arg {
+                Value::String(s) => path.push(s),
+                Value::Array(parts) => {
+                    for part in parts {
+                        if let Some(s) = part.as_str() {
+                            path.push(s);
+                        }
+                    }
+                }
+                _ => {
+                    return Err(custom_error(
+                        ctx,
+                        &format!(
+                            "path_join takes strings or arrays of strings; argument {} is neither",
+                            index + 1
+                        ),
+                    ));
+                }
             }
         }
         let result = path.to_str().unwrap_or("").to_string();
@@ -273,6 +290,23 @@ mod tests {
         let expr = runtime.compile("path_join(@)").unwrap();
         let result = expr.search(&data).unwrap();
         assert_eq!(result.as_str().unwrap(), "/usr/local/bin");
+    }
+
+    #[test]
+    fn test_path_join_segments_and_mixed() {
+        let runtime = setup_runtime();
+        let segments = runtime.compile("path_join('/foo', 'bar', 'baz')").unwrap();
+        assert_eq!(
+            segments.search(&json!(null)).unwrap(),
+            json!("/foo/bar/baz")
+        );
+        let mixed = runtime.compile("path_join(@, 'bin')").unwrap();
+        assert_eq!(
+            mixed.search(&json!(["/usr", "local"])).unwrap(),
+            json!("/usr/local/bin")
+        );
+        let bad = runtime.compile("path_join(`1`)").unwrap();
+        assert!(bad.search(&json!(null)).is_err());
     }
 
     #[test]
