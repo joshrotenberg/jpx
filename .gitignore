@@ -13,8 +13,8 @@
 # Test artifacts
 *.log
 
-# Claude Code local context
-CLAUDE.md
+# Claude Code personal context (CLAUDE.md is tracked and imports AGENTS.md)
+CLAUDE.local.md
 
 # Documentation build outputs
 /docs/book/
