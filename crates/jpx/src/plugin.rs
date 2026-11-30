@@ -22,7 +22,10 @@ const MARKETPLACE: &str = "jpx-local";
 const PLUGIN_ID: &str = "jpx@jpx-local";
 const MARKER: &str = ".jpx-install.json";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const HOST_TIMEOUT: Duration = Duration::from_secs(60);
+/// How long one host command may run before it is stopped.
+const DEFAULT_HOST_TIMEOUT: Duration = Duration::from_secs(180);
+/// Overrides [`DEFAULT_HOST_TIMEOUT`], in whole seconds.
+const TIMEOUT_ENV: &str = "JPX_PLUGIN_TIMEOUT";
 const MAX_OUTPUT: u64 = 64 * 1024;
 
 const MANIFEST: &str = include_str!("../plugin/jpx/plugin.json");
@@ -132,6 +135,7 @@ pub(crate) fn run(options: Options) -> Result<i32> {
 fn execute(options: &Options, dir: &Path, report: &mut Report) -> Result<()> {
     let state = inspect_dir(dir)?;
     report.installed_version = state.clone().flatten();
+    host_timeout()?;
     let hosts = resolve_hosts(options, report)?;
 
     match options.action {
@@ -792,8 +796,25 @@ fn read_bounded(reader: Option<impl Read + Send + 'static>) -> thread::JoinHandl
     })
 }
 
+/// The host command deadline: `$JPX_PLUGIN_TIMEOUT` seconds, else the default.
+fn host_timeout() -> Result<Duration> {
+    let Some(value) = std::env::var_os(TIMEOUT_ENV) else {
+        return Ok(DEFAULT_HOST_TIMEOUT);
+    };
+    let text = value.to_string_lossy();
+    match text.trim().parse::<u64>() {
+        Ok(secs) if secs > 0 => Ok(Duration::from_secs(secs)),
+        _ => bail!(
+            "{TIMEOUT_ENV} must be a whole number of seconds greater than 0, got '{text}'; \
+             unset it to use the default of {}s",
+            DEFAULT_HOST_TIMEOUT.as_secs()
+        ),
+    }
+}
+
 /// Run `bin args` with no stdin and no shell, a deadline, and bounded output.
 fn exec(bin: &Path, args: &[String]) -> Output {
+    let timeout = host_timeout().unwrap_or(DEFAULT_HOST_TIMEOUT);
     let mut command = Command::new(bin);
     command
         .args(args)
@@ -818,7 +839,7 @@ fn exec(bin: &Path, args: &[String]) -> Output {
     };
     let stdout = read_bounded(child.stdout.take());
     let stderr = read_bounded(child.stderr.take());
-    let deadline = Instant::now() + HOST_TIMEOUT;
+    let deadline = Instant::now() + timeout;
     let mut error = None;
     let status = loop {
         match child.try_wait() {
@@ -831,7 +852,13 @@ fn exec(bin: &Path, args: &[String]) -> Output {
                 }
                 let _ = child.kill();
                 let _ = child.wait();
-                error = Some(format!("timed out after {}s", HOST_TIMEOUT.as_secs()));
+                let secs = timeout.as_secs();
+                error = Some(format!(
+                    "did not finish within {secs}s and was stopped; the host CLI may be slow \
+                     to start. Run the command yourself to check, or allow longer with \
+                     {TIMEOUT_ENV}={}",
+                    secs * 2
+                ));
                 break None;
             }
             Ok(None) => thread::sleep(Duration::from_millis(20)),

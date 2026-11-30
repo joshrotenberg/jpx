@@ -391,6 +391,7 @@ pub(crate) struct Args {
             uninstall  Remove the host registrations and the managed files.\n\
             status     Show the installed package version and each host's registration.\n\
             Package directory: $XDG_DATA_HOME/jpx, or ~/.local/share/jpx.\n\
+            Each host command is stopped after 180s; set JPX_PLUGIN_TIMEOUT (seconds) to change it.\n\
             Use --json for a JSON report (-c for compact). jpx must stay on PATH."
     )]
     #[cfg_attr(feature = "parquet", arg(conflicts_with = "parquet_output"))]
