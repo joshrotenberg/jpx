@@ -990,6 +990,17 @@ pub(crate) struct Args {
     #[arg(long, requires = "paths")]
     pub(crate) types: bool,
 
+    /// List each path once, with array indices as [] and map keys as *
+    #[arg(
+        long,
+        requires = "paths",
+        long_help = "With --paths, list each path once, in first-seen order: array indices become\n\
+            [] (packages[].name instead of one line per package), and the keys of an object\n\
+            that --schema describes as a map become * (packages[].features.*). --types shows\n\
+            the schema types at each path, such as null|string; --values shows the first value."
+    )]
+    pub(crate) distinct: bool,
+
     /// Show values with paths
     #[arg(long, requires = "paths")]
     pub(crate) values: bool,

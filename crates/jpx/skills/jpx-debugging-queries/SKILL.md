@@ -28,8 +28,9 @@ jpx --schema -S -c -f events.json
 {"items":{"properties":{"id":{"type":"integer"},"tags":{"items":{"type":"string"},"type":"array"},"user":{"type":["null","string"]}},"required":["id","user"],"type":"object"},"type":"array"}
 ```
 
-`--paths --types` lists every path with its type. Filter it to the part you
-care about; `sort` keeps the order stable:
+`--paths --distinct --types` lists every path once, with `[]` for any array
+index, and the types seen there across all elements; `sort` keeps the order
+stable:
 
 ```sh
 cat > pods.json <<'JSON'
@@ -37,19 +38,24 @@ cat > pods.json <<'JSON'
  {"name":"worker-2c1","ns":"prod","status":"CrashLoopBackOff","restarts":14,"node":{"name":"n2","zone":"b"}},
  {"name":"web-9d0","ns":"dev","status":"Running","restarts":2,"node":{"name":"n1","zone":"a"}}]}
 JSON
-jpx --paths --types -f pods.json | grep '^items\[0\]' | sort
+jpx --paths --distinct --types -f pods.json | sort
 ```
 
 ```text
-items[0]            object{5}
-items[0].name       string
-items[0].node       object{2}
-items[0].node.name  string
-items[0].node.zone  string
-items[0].ns         string
-items[0].restarts   number
-items[0].status     string
+.                  object
+items              array
+items[]            object
+items[].name       string
+items[].node       object
+items[].node.name  string
+items[].node.zone  string
+items[].ns         string
+items[].restarts   integer
+items[].status     string
 ```
+
+Without `--distinct`, `--paths` prints one line per array element, which is
+too long to read for a large document.
 
 For a large document, list one object's keys instead, or summarize an array of
 objects with `--stats`, which reports each field's type and how often it is

@@ -28,7 +28,7 @@ output. Shipped topics:
 | `query-libraries` | Creating, validating and running `.jpx` query libraries |
 | `shell-quoting` | Single-quoting expressions, `--arg` and `--argjson` for shell values, string literals and apostrophes, quoted keys, moving long expressions into `.jpx` files |
 | `output-tables` | `-t`, `--csv` and `--tsv`; choosing and ordering columns with `--columns`; table styles; uneven rows and array cells |
-| `debugging-queries` | Why a query returns `[]` or nothing; `--schema`, `--paths --types`, `--stats`, `type()`, `-x`; flattening; parse errors; `--explain` |
+| `debugging-queries` | Why a query returns `[]` or nothing; `--schema`, `--paths --distinct --types`, `--stats`, `type()`, `-x`; flattening; parse errors; `--explain` |
 | `large-documents` | Saving output once with `--cache`, reading its schema with `--schema`, querying it with `--from`; narrowing schemas; NDJSON and many files; cache housekeeping |
 
 The assets are embedded in the binary: a copied binary works offline from an
@@ -165,6 +165,7 @@ Default mode retains lexicographic string ordering.
 | `--paths` | List all paths in the input JSON |
 | `--types` | Show types alongside paths (use with `--paths`) |
 | `--values` | Show values alongside paths (use with `--paths`) |
+| `--distinct` | List each path once, with `[]` for array indices and `*` for map keys (use with `--paths`) |
 
 Cache handles contain 12 lowercase hexadecimal digits. A unique prefix of at least four digits also works with `--from`. Writing a new entry prunes entries unused for more than seven days, then removes the least recently used entries until the cache fits within 1 GiB. The new entry is always kept.
 

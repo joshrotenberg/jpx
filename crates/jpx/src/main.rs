@@ -294,7 +294,13 @@ fn run() -> Result<i32> {
 
     // Handle --paths: list all paths in JSON
     if args.paths {
-        stats::show_paths(&single_file, &args.color, args.types, args.values)?;
+        stats::show_paths(
+            &single_file,
+            &args.color,
+            args.types,
+            args.values,
+            args.distinct,
+        )?;
         return Ok(0);
     }
 

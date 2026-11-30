@@ -266,6 +266,100 @@ mod stats_and_paths {
             .success()
             .stdout(predicate::str::contains("1"));
     }
+
+    fn paths_output(args: &[&str], input: &str) -> String {
+        let output = jpx()
+            .args(["--paths", "--color", "never"])
+            .args(args)
+            .write_stdin(input.to_string())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap()
+    }
+
+    /// Lines split on runs of spaces, so column padding does not matter.
+    fn rows(output: &str) -> Vec<Vec<String>> {
+        output
+            .lines()
+            .map(|line| {
+                line.split("  ")
+                    .map(str::trim)
+                    .filter(|c| !c.is_empty())
+                    .map(String::from)
+                    .collect()
+            })
+            .collect()
+    }
+
+    const RECORDS: &str =
+        r#"{"items":[{"id":1,"tag":"a"},{"id":2,"tag":null,"extra":[[1],[2.5,3]]}]}"#;
+
+    #[test]
+    fn paths_distinct_lists_each_path_once_in_first_seen_order() {
+        assert_eq!(
+            paths_output(&["--distinct"], RECORDS),
+            ".\nitems\nitems[]\nitems[].id\nitems[].tag\nitems[].extra\nitems[].extra[]\nitems[].extra[][]\n"
+        );
+    }
+
+    #[test]
+    fn paths_distinct_types_come_from_the_schema() {
+        let rows = rows(&paths_output(&["--distinct", "--types"], RECORDS));
+        let type_of = |path: &str| {
+            rows.iter()
+                .find(|row| row[0] == path)
+                .map(|row| row[1].clone())
+                .unwrap()
+        };
+        assert_eq!(type_of("items"), "array");
+        assert_eq!(type_of("items[].id"), "integer");
+        assert_eq!(type_of("items[].tag"), "null|string");
+        assert_eq!(type_of("items[].extra[][]"), "number");
+    }
+
+    #[test]
+    fn paths_distinct_values_show_the_first_value() {
+        let rows = rows(&paths_output(&["--distinct", "--values"], RECORDS));
+        assert!(rows.contains(&vec!["items[].id".to_string(), "1".to_string()]));
+        assert!(rows.contains(&vec!["items[].tag".to_string(), "\"a\"".to_string()]));
+    }
+
+    #[test]
+    fn paths_distinct_collapses_map_keys() {
+        // Keys in alphabetical order, so the expected order holds with or
+        // without serde_json's preserve_order.
+        let features: Vec<String> = (0..25).map(|i| format!("\"f{i}\":[\"dep\"]")).collect();
+        let input = format!(
+            r#"{{"packages":[{{"features":{{{}}},"name":"a"}}]}}"#,
+            features.join(",")
+        );
+        assert_eq!(
+            paths_output(&["--distinct"], &input),
+            ".\npackages\npackages[]\npackages[].features\npackages[].features.*\npackages[].features.*[]\npackages[].name\n"
+        );
+    }
+
+    #[test]
+    fn paths_without_distinct_keep_every_index() {
+        let output = paths_output(&[], RECORDS);
+        assert!(output.contains("items[1].extra[1][0]\n"), "{output}");
+        assert!(!output.contains("[]"));
+    }
+
+    #[test]
+    fn distinct_requires_paths() {
+        jpx()
+            .args(["--distinct"])
+            .write_stdin("{}")
+            .assert()
+            .failure()
+            .stderr(predicate::str::contains("--paths"));
+    }
 }
 
 // ============================================================================
