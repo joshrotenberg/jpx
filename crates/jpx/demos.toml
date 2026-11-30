@@ -38,7 +38,7 @@ description = "Group users by role"
 difficulty = 3
 
 [[demo.queries]]
-expression = "users | sort_by_expr(@, &age) | [].{name: name, age: age}"
+expression = "users | sort_by_expr(&age, @) | [].{name: name, age: age}"
 description = "Sort by age"
 difficulty = 4
 

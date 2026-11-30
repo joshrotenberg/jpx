@@ -293,13 +293,13 @@ Flatten nested objects and arrays with dot notation keys (arrays use numeric ind
 
 ```text
 # Array with indices
-flatten_array({a: [1, 2]}) -> {\"a.0\": 1, \"a.1\": 2}
+flatten_array({a: [1, 2]}) -> {"a.0": 1, "a.1": 2}
 # Nested object with array
-flatten_array({a: {b: [1, 2]}}) -> {\"a.b.0\": 1, \"a.b.1\": 2}
+flatten_array({a: {b: [1, 2]}}) -> {"a.b.0": 1, "a.b.1": 2}
 # Array of objects
-flatten_array([{a: 1}, {b: 2}]) -> {\"0.a\": 1, \"1.b\": 2}
+flatten_array([{a: 1}, {b: 2}]) -> {"0.a": 1, "1.b": 2}
 # Custom separator
-flatten_array({a: {b: 1}}, '/') -> {\"a/b\": 1}
+flatten_array({a: {b: 1}}, '/') -> {"a/b": 1}
 ```
 
 ### flatten_keys
@@ -312,13 +312,13 @@ Flatten nested object with dot notation keys
 
 ```text
 # Simple nested
-flatten_keys({a: {b: 1}}) -> {\"a.b\": 1}
+flatten_keys({a: {b: 1}}) -> {"a.b": 1}
 # Deep nested
-flatten_keys({a: {b: {c: 1}}}) -> {\"a.b.c\": 1}
+flatten_keys({a: {b: {c: 1}}}) -> {"a.b.c": 1}
 # Flat object
-flatten_keys({a: 1, b: 2}) -> {\"a\": 1, \"b\": 2}
+flatten_keys({a: 1, b: 2}) -> {"a": 1, "b": 2}
 # Mixed nesting
-flatten_keys({x: {y: 1}, z: 2}) -> {\"x.y\": 1, \"z\": 2}
+flatten_keys({x: {y: 1}, z: 2}) -> {"x.y": 1, "z": 2}
 ```
 
 ### from_entries
@@ -488,13 +488,13 @@ Convert object to array of [key, value] pairs
 
 ```text
 # Single key
-items({a: 1}) -> [[\"a\", 1]]
+items({a: 1}) -> [["a", 1]]
 # Multiple keys
-items({a: 1, b: 2}) -> [[\"a\", 1], [\"b\", 2]]
+items({a: 1, b: 2}) -> [["a", 1], ["b", 2]]
 # Empty object
 items({}) -> []
 # String value
-items({x: 'hello'}) -> [[\"x\", \"hello\"]]
+items({x: 'hello'}) -> [["x", "hello"]]
 ```
 
 ### kebab_keys
@@ -543,11 +543,11 @@ Get all leaf values with their JSON pointer paths
 
 ```text
 # Single leaf
-leaves_with_paths({a: 1}) -> [{path: \"/a\", value: 1}]
+leaves_with_paths({a: 1}) -> [{path: "/a", value: 1}]
 # Nested path
-leaves_with_paths({a: {b: 1}}) -> [{path: \"/a/b\", value: 1}]
+leaves_with_paths({a: {b: 1}}) -> [{path: "/a/b", value: 1}]
 # Array indices
-leaves_with_paths([1, 2]) -> [{path: \"/0\", value: 1}, {path: \"/1\", value: 2}]
+leaves_with_paths([1, 2]) -> [{path: "/0", value: 1}, {path: "/1", value: 2}]
 # Empty object
 leaves_with_paths({}) -> []
 ```
@@ -628,11 +628,11 @@ List all JSON pointer paths in value
 
 ```text
 # Nested object
-paths({a: {b: 1}}) -> [\"/a\", \"/a/b\"]
+paths({a: {b: 1}}) -> ["/a", "/a/b"]
 # Flat object
-paths({a: 1, b: 2}) -> [\"/a\", \"/b\"]
+paths({a: 1, b: 2}) -> ["/a", "/b"]
 # Array paths
-paths([1, 2]) -> [\"/0\", \"/1\"]
+paths([1, 2]) -> ["/0", "/1"]
 # Empty object
 paths({}) -> []
 ```
@@ -732,11 +732,11 @@ Recursively remove nulls, empty strings, empty arrays, and empty objects
 
 ```text
 # Remove all empty values
-remove_empty({a: \"\", b: [], c: {}, d: null, e: \"hello\"}) -> {e: \"hello\"}
+remove_empty({a: "", b: [], c: {}, d: null, e: "hello"}) -> {e: "hello"}
 # Nested cleanup
-remove_empty({a: {b: \"\", c: 1}}) -> {a: {c: 1}}
+remove_empty({a: {b: "", c: 1}}) -> {a: {c: 1}}
 # Array cleanup
-remove_empty([\"\", \"hello\", [], null]) -> [\"hello\"]
+remove_empty(["", "hello", [], null]) -> ["hello"]
 ```
 
 ### remove_empty_strings
@@ -749,11 +749,11 @@ Recursively remove empty string values
 
 ```text
 # Remove empty strings
-remove_empty_strings({name: \"alice\", bio: \"\"}) -> {name: \"alice\"}
+remove_empty_strings({name: "alice", bio: ""}) -> {name: "alice"}
 # From arrays
-remove_empty_strings([\"hello\", \"\", \"world\"]) -> [\"hello\", \"world\"]
+remove_empty_strings(["hello", "", "world"]) -> ["hello", "world"]
 # Nested
-remove_empty_strings({a: {b: \"\", c: \"x\"}}) -> {a: {c: \"x\"}}
+remove_empty_strings({a: {b: "", c: "x"}}) -> {a: {c: "x"}}
 ```
 
 ### remove_nulls
@@ -960,11 +960,11 @@ Alias for unflatten_keys - restore nested object from dot notation keys
 
 ```text
 # Simple nested
-unflatten({\"a.b\": 1}) -> {a: {b: 1}}
+unflatten({"a.b": 1}) -> {a: {b: 1}}
 # Deep nested
-unflatten({\"a.b.c\": 1}) -> {a: {b: {c: 1}}}
+unflatten({"a.b.c": 1}) -> {a: {b: {c: 1}}}
 # Flat keys
-unflatten({\"a\": 1, \"b\": 2}) -> {a: 1, b: 2}
+unflatten({"a": 1, "b": 2}) -> {a: 1, b: 2}
 ```
 
 ### unflatten_keys
@@ -977,13 +977,13 @@ Restore nested object from dot notation keys
 
 ```text
 # Simple nested
-unflatten_keys({\"a.b\": 1}) -> {a: {b: 1}}
+unflatten_keys({"a.b": 1}) -> {a: {b: 1}}
 # Deep nested
-unflatten_keys({\"a.b.c\": 1}) -> {a: {b: {c: 1}}}
+unflatten_keys({"a.b.c": 1}) -> {a: {b: {c: 1}}}
 # Flat keys
-unflatten_keys({\"a\": 1, \"b\": 2}) -> {a: 1, b: 2}
+unflatten_keys({"a": 1, "b": 2}) -> {a: 1, b: 2}
 # Mixed nesting
-unflatten_keys({\"x.y\": 1, \"z\": 2}) -> {x: {y: 1}, z: 2}
+unflatten_keys({"x.y": 1, "z": 2}) -> {x: {y: 1}, z: 2}
 ```
 
 ### with_entries

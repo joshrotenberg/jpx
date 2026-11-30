@@ -24,9 +24,9 @@ Generate nanoid with an optional whole-number size from 0 through 1024 inclusive
 
 ```text
 # Default 21 chars
-nanoid() -> \"V1StGXR8_Z5jdHi6B-myT\"
+nanoid() -> "V1StGXR8_Z5jdHi6B-myT"
 # Custom length
-nanoid(`10`) -> \"IRFa-VaY2b\"
+nanoid(`10`) -> "IRFa-VaY2b"
 ```
 
 ### ulid
@@ -39,7 +39,7 @@ Generate ULID
 
 ```text
 # Generate ULID
-ulid() -> \"01ARZ3NDEKTSV4RRFFQ69G5FAV\"
+ulid() -> "01ARZ3NDEKTSV4RRFFQ69G5FAV"
 # Always 26 chars
 length(ulid()) -> 26
 ```

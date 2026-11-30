@@ -29,7 +29,7 @@ Parse CSV string into array of arrays (jq parity)
 # Basic CSV parsing
 from_csv("a,b,c\\n1,2,3") -> [["a", "b", "c"], ["1", "2", "3"]]
 # Quoted fields with commas
-from_csv("\"hello, world\",test") -> [["hello, world", "test"]]
+from_csv(""hello, world",test") -> [["hello, world", "test"]]
 # Empty string returns empty array
 from_csv("") -> []
 ```
@@ -65,9 +65,9 @@ to_csv(['a', 'b', 'c']) -> "a,b,c"
 # Mixed types
 to_csv(['hello', `42`, `true`, `null`]) -> "hello,42,true,"
 # Value with comma is quoted
-to_csv(['hello, world', 'test']) -> "\"hello, world\",test"
+to_csv(['hello, world', 'test']) -> ""hello, world",test"
 # Quotes are doubled
-to_csv(['say "hello"', 'test']) -> "\"say \"\"hello\"\"\",test"
+to_csv(['say "hello"', 'test']) -> ""say ""hello""",test"
 ```
 
 ### to_csv_rows

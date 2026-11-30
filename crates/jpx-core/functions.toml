@@ -468,9 +468,9 @@ category = "color"
 description = "Get complementary color"
 signature = "string -> string"
 examples = [
-    { code = '''color_complement('#ff0000') -> \"#00ffff\"''', description = "Red to cyan" },
-    { code = '''color_complement('#00ff00') -> \"#ff00ff\"''', description = "Green to magenta" },
-    { code = '''color_complement('#0000ff') -> \"#ffff00\"''', description = "Blue to yellow" },
+    { code = '''color_complement('#ff0000') -> "#00ffff"''', description = "Red to cyan" },
+    { code = '''color_complement('#00ff00') -> "#ff00ff"''', description = "Green to magenta" },
+    { code = '''color_complement('#0000ff') -> "#ffff00"''', description = "Blue to yellow" },
 ]
 features = ["core"]
 
@@ -480,9 +480,9 @@ category = "color"
 description = "Convert to grayscale"
 signature = "string -> string"
 examples = [
-    { code = '''color_grayscale('#ff0000') -> \"#4c4c4c\"''', description = "Red to gray" },
-    { code = '''color_grayscale('#00ff00') -> \"#969696\"''', description = "Green to gray" },
-    { code = '''color_grayscale('#ffffff') -> \"#ffffff\"''', description = "White unchanged" },
+    { code = '''color_grayscale('#ff0000') -> "#4c4c4c"''', description = "Red to gray" },
+    { code = '''color_grayscale('#00ff00') -> "#969696"''', description = "Green to gray" },
+    { code = '''color_grayscale('#ffffff') -> "#ffffff"''', description = "White unchanged" },
 ]
 features = ["core"]
 
@@ -492,9 +492,9 @@ category = "color"
 description = "Invert a color"
 signature = "string -> string"
 examples = [
-    { code = '''color_invert('#ff0000') -> \"#00ffff\"''', description = "Invert red" },
-    { code = '''color_invert('#000000') -> \"#ffffff\"''', description = "Black to white" },
-    { code = '''color_invert('#ffffff') -> \"#000000\"''', description = "White to black" },
+    { code = '''color_invert('#ff0000') -> "#00ffff"''', description = "Invert red" },
+    { code = '''color_invert('#000000') -> "#ffffff"''', description = "Black to white" },
+    { code = '''color_invert('#ffffff') -> "#000000"''', description = "White to black" },
 ]
 features = ["core"]
 
@@ -504,9 +504,9 @@ category = "color"
 description = "Mix two colors"
 signature = "string, string, number -> string"
 examples = [
-    { code = '''color_mix('#ff0000', '#0000ff', `50`) -> \"#800080\"''', description = "Red and blue to purple" },
-    { code = '''color_mix('#ff0000', '#00ff00', `50`) -> \"#808000\"''', description = "Red and green" },
-    { code = '''color_mix('#000000', '#ffffff', `50`) -> \"#808080\"''', description = "Black and white to gray" },
+    { code = '''color_mix('#ff0000', '#0000ff', `50`) -> "#800080"''', description = "Red and blue to purple" },
+    { code = '''color_mix('#ff0000', '#00ff00', `50`) -> "#808000"''', description = "Red and green" },
+    { code = '''color_mix('#000000', '#ffffff', `50`) -> "#808080"''', description = "Black and white to gray" },
 ]
 features = ["core"]
 
@@ -516,9 +516,9 @@ category = "color"
 description = "Darken a color by percentage"
 signature = "string, number -> string"
 examples = [
-    { code = '''darken('#3366cc', `20`) -> \"#2952a3\"''', description = "Darken blue by 20%" },
-    { code = '''darken('#ff0000', `50`) -> \"#800000\"''', description = "Darken red by 50%" },
-    { code = '''darken('#ffffff', `100`) -> \"#000000\"''', description = "White to black" },
+    { code = '''darken('#3366cc', `20`) -> "#2952a3"''', description = "Darken blue by 20%" },
+    { code = '''darken('#ff0000', `50`) -> "#800000"''', description = "Darken red by 50%" },
+    { code = '''darken('#ffffff', `100`) -> "#000000"''', description = "White to black" },
 ]
 features = ["core"]
 
@@ -540,9 +540,9 @@ category = "color"
 description = "Lighten a color by percentage"
 signature = "string, number -> string"
 examples = [
-    { code = '''lighten('#3366cc', `20`) -> \"#5c85d6\"''', description = "Lighten blue by 20%" },
-    { code = '''lighten('#800000', `50`) -> \"#ff0000\"''', description = "Lighten dark red" },
-    { code = '''lighten('#000000', `100`) -> \"#ffffff\"''', description = "Black to white" },
+    { code = '''lighten('#3366cc', `20`) -> "#5c85d6"''', description = "Lighten blue by 20%" },
+    { code = '''lighten('#800000', `50`) -> "#ff0000"''', description = "Lighten dark red" },
+    { code = '''lighten('#000000', `100`) -> "#ffffff"''', description = "Black to white" },
 ]
 features = ["core"]
 
@@ -552,9 +552,9 @@ category = "color"
 description = "Convert RGB to hex color"
 signature = "number, number, number -> string"
 examples = [
-    { code = '''rgb_to_hex(`255`, `85`, `0`) -> \"#ff5500\"''', description = "Orange" },
-    { code = '''rgb_to_hex(`0`, `0`, `0`) -> \"#000000\"''', description = "Black" },
-    { code = '''rgb_to_hex(`255`, `255`, `255`) -> \"#ffffff\"''', description = "White" },
+    { code = '''rgb_to_hex(`255`, `85`, `0`) -> "#ff5500"''', description = "Orange" },
+    { code = '''rgb_to_hex(`0`, `0`, `0`) -> "#000000"''', description = "Black" },
+    { code = '''rgb_to_hex(`255`, `255`, `255`) -> "#ffffff"''', description = "White" },
 ]
 features = ["core"]
 
@@ -640,9 +640,9 @@ category = "computing"
 description = "Format bytes (decimal)"
 signature = "number -> string"
 examples = [
-    { code = '''format_bytes(`1500000000`) -> \"1.50 GB\"''', description = "Gigabytes" },
-    { code = '''format_bytes(`1000`) -> \"1.00 KB\"''', description = "Kilobytes" },
-    { code = '''format_bytes(`500`) -> \"500 B\"''', description = "Bytes" },
+    { code = '''format_bytes(`1500000000`) -> "1.50 GB"''', description = "Gigabytes" },
+    { code = '''format_bytes(`1000`) -> "1.00 KB"''', description = "Kilobytes" },
+    { code = '''format_bytes(`500`) -> "500 B"''', description = "Bytes" },
 ]
 features = ["core"]
 
@@ -652,9 +652,9 @@ category = "computing"
 description = "Format bytes (binary)"
 signature = "number -> string"
 examples = [
-    { code = '''format_bytes_binary(`1073741824`) -> \"1.00 GiB\"''', description = "Gibibytes" },
-    { code = '''format_bytes_binary(`1024`) -> \"1.00 KiB\"''', description = "Kibibytes" },
-    { code = '''format_bytes_binary(`1048576`) -> \"1.00 MiB\"''', description = "Mebibytes" },
+    { code = '''format_bytes_binary(`1073741824`) -> "1.00 GiB"''', description = "Gibibytes" },
+    { code = '''format_bytes_binary(`1024`) -> "1.00 KiB"''', description = "Kibibytes" },
+    { code = '''format_bytes_binary(`1048576`) -> "1.00 MiB"''', description = "Mebibytes" },
 ]
 features = ["core"]
 
@@ -732,7 +732,7 @@ category = "datetime"
 description = "Get ISO 8601 string for end of day (23:59:59)"
 signature = "number|string -> string"
 examples = [
-    { code = '''end_of_day('2023-12-13T15:30:00Z') -> \"2023-12-13T23:59:59Z\"''', description = "From ISO string" },
+    { code = '''end_of_day('2023-12-13T15:30:00Z') -> "2023-12-13T23:59:59Z"''', description = "From ISO string" },
     { code = "end_of_day(`1702483200`) -> end of that day", description = "From timestamp" },
     { code = "end_of_day('2024-01-01') -> last second of day", description = "From date only" },
     { code = "end_of_day(now()) -> today end", description = "End of today" },
@@ -746,7 +746,7 @@ description = "Current Unix timestamp in milliseconds (alias for now_ms)"
 signature = "-> number"
 examples = [
     { code = "epoch_ms() -> 1702483200000", description = "Current time in ms" },
-    { code = "epoch_ms() / `1000` -> seconds", description = "Convert to seconds" },
+    { code = "divide(epoch_ms(), `1000`) -> seconds", description = "Convert to seconds" },
     { code = "epoch_ms() - start_ms -> elapsed", description = "Calculate duration" },
 ]
 features = ["core"]
@@ -757,9 +757,9 @@ category = "datetime"
 description = "Format timestamp to string"
 signature = "number, string -> string"
 examples = [
-    { code = '''format_date(`1705276800`, '%Y-%m-%d') -> \"2024-01-15\"''', description = "ISO date format" },
-    { code = '''format_date(ts, '%B %d, %Y') -> \"January 15, 2024\"''', description = "Long date format" },
-    { code = '''format_date(ts, '%H:%M:%S') -> \"10:30:00\"''', description = "Time only" },
+    { code = '''format_date(`1705276800`, '%Y-%m-%d') -> "2024-01-15"''', description = "ISO date format" },
+    { code = '''format_date(ts, '%B %d, %Y') -> "January 15, 2024"''', description = "Long date format" },
+    { code = '''format_date(ts, '%H:%M:%S') -> "10:30:00"''', description = "Time only" },
     { code = '''format_date(ts, '%Y-%m-%dT%H:%M:%SZ') -> ISO string''', description = "Full ISO 8601" },
 ]
 features = ["core"]
@@ -770,8 +770,8 @@ category = "datetime"
 description = "Convert Unix timestamp (seconds) to ISO 8601 string"
 signature = "number -> string"
 examples = [
-    { code = '''from_epoch(`1702483200`) -> \"2023-12-13T16:00:00Z\"''', description = "Convert seconds" },
-    { code = '''from_epoch(`0`) -> \"1970-01-01T00:00:00Z\"''', description = "Unix epoch" },
+    { code = '''from_epoch(`1702483200`) -> "2023-12-13T16:00:00Z"''', description = "Convert seconds" },
+    { code = '''from_epoch(`0`) -> "1970-01-01T00:00:00Z"''', description = "Unix epoch" },
     { code = "from_epoch(created_at) -> ISO string", description = "Convert field" },
     { code = "from_epoch(now()) -> current ISO", description = "Current time" },
 ]
@@ -783,8 +783,8 @@ category = "datetime"
 description = "Convert Unix timestamp (milliseconds) to ISO 8601 string"
 signature = "number -> string"
 examples = [
-    { code = '''from_epoch_ms(`1702483200000`) -> \"2023-12-13T16:00:00Z\"''', description = "From milliseconds" },
-    { code = '''from_epoch_ms(`0`) -> \"1970-01-01T00:00:00Z\"''', description = "Unix epoch" },
+    { code = '''from_epoch_ms(`1702483200000`) -> "2023-12-13T16:00:00Z"''', description = "From milliseconds" },
+    { code = '''from_epoch_ms(`0`) -> "1970-01-01T00:00:00Z"''', description = "Unix epoch" },
     { code = "from_epoch_ms(js_timestamp) -> ISO", description = "JS timestamp" },
     { code = "from_epoch_ms(epoch_ms()) -> current", description = "Current time" },
 ]
@@ -932,9 +932,9 @@ category = "datetime"
 description = "Human-readable relative time from timestamp"
 signature = "number -> string"
 examples = [
-    { code = '''relative_time(now() - 3600) -> \"1 hour ago\"''', description = "One hour ago" },
-    { code = '''relative_time(now() - 60) -> \"1 minute ago\"''', description = "One minute ago" },
-    { code = '''relative_time(now() - 86400) -> \"1 day ago\"''', description = "One day ago" },
+    { code = '''relative_time(now() - 3600) -> "1 hour ago"''', description = "One hour ago" },
+    { code = '''relative_time(now() - 60) -> "1 minute ago"''', description = "One minute ago" },
+    { code = '''relative_time(now() - 86400) -> "1 day ago"''', description = "One day ago" },
     { code = "relative_time(created_at) -> human readable", description = "From field" },
 ]
 features = ["core"]
@@ -945,7 +945,7 @@ category = "datetime"
 description = "Get ISO 8601 string for start of day (00:00:00)"
 signature = "number|string -> string"
 examples = [
-    { code = '''start_of_day('2023-12-13T15:30:00Z') -> \"2023-12-13T00:00:00Z\"''', description = "From ISO string" },
+    { code = '''start_of_day('2023-12-13T15:30:00Z') -> "2023-12-13T00:00:00Z"''', description = "From ISO string" },
     { code = "start_of_day(`1702483200`) -> start of that day", description = "From timestamp" },
     { code = "start_of_day(now()) -> today midnight", description = "Today start" },
     { code = "start_of_day('2024-01-15') -> midnight", description = "From date only" },
@@ -958,10 +958,10 @@ category = "datetime"
 description = "Get ISO 8601 string for start of month"
 signature = "number|string -> string"
 examples = [
-    { code = '''start_of_month('2023-12-13T15:30:00Z') -> \"2023-12-01T00:00:00Z\"''', description = "From ISO string" },
+    { code = '''start_of_month('2023-12-13T15:30:00Z') -> "2023-12-01T00:00:00Z"''', description = "From ISO string" },
     { code = "start_of_month(now()) -> first of month", description = "Current month start" },
     { code = "start_of_month(`1702483200`) -> month start", description = "From timestamp" },
-    { code = '''start_of_month('2024-03-15') -> \"2024-03-01T00:00:00Z\"''', description = "March start" },
+    { code = '''start_of_month('2024-03-15') -> "2024-03-01T00:00:00Z"''', description = "March start" },
 ]
 features = ["core"]
 
@@ -971,10 +971,10 @@ category = "datetime"
 description = "Get ISO 8601 string for start of week (Monday 00:00:00)"
 signature = "number|string -> string"
 examples = [
-    { code = '''start_of_week('2023-12-13T15:30:00Z') -> \"2023-12-11T00:00:00Z\"''', description = "Wednesday to Monday" },
+    { code = '''start_of_week('2023-12-13T15:30:00Z') -> "2023-12-11T00:00:00Z"''', description = "Wednesday to Monday" },
     { code = "start_of_week(now()) -> this Monday", description = "Current week start" },
     { code = "start_of_week(`1702483200`) -> week start", description = "From timestamp" },
-    { code = '''start_of_week('2024-01-15') -> \"2024-01-15T00:00:00Z\"''', description = "Monday stays Monday" },
+    { code = '''start_of_week('2024-01-15') -> "2024-01-15T00:00:00Z"''', description = "Monday stays Monday" },
 ]
 features = ["core"]
 
@@ -984,10 +984,10 @@ category = "datetime"
 description = "Get ISO 8601 string for start of year"
 signature = "number|string -> string"
 examples = [
-    { code = '''start_of_year('2023-12-13T15:30:00Z') -> \"2023-01-01T00:00:00Z\"''', description = "From ISO string" },
+    { code = '''start_of_year('2023-12-13T15:30:00Z') -> "2023-01-01T00:00:00Z"''', description = "From ISO string" },
     { code = "start_of_year(now()) -> Jan 1st", description = "Current year start" },
     { code = "start_of_year(`1702483200`) -> year start", description = "From timestamp" },
-    { code = '''start_of_year('2024-06-15') -> \"2024-01-01T00:00:00Z\"''', description = "Mid-year to Jan 1" },
+    { code = '''start_of_year('2024-06-15') -> "2024-01-01T00:00:00Z"''', description = "Mid-year to Jan 1" },
 ]
 features = ["core"]
 
@@ -997,10 +997,10 @@ category = "datetime"
 description = "Human-readable time since date (accepts timestamps or date strings)"
 signature = "number|string -> string"
 examples = [
-    { code = '''time_ago('2020-01-01') -> \"4 years ago\"''', description = "From date string" },
-    { code = '''time_ago(now() - 3600) -> \"1 hour ago\"''', description = "One hour ago" },
+    { code = '''time_ago('2020-01-01') -> "4 years ago"''', description = "From date string" },
+    { code = '''time_ago(now() - 3600) -> "1 hour ago"''', description = "One hour ago" },
     { code = "time_ago(created_at) -> human readable", description = "From field" },
-    { code = '''time_ago('2023-12-01') -> \"X months ago\"''', description = "Months ago" },
+    { code = '''time_ago('2023-12-01') -> "X months ago"''', description = "Months ago" },
 ]
 features = ["core"]
 
@@ -1010,7 +1010,7 @@ category = "datetime"
 description = "Convert timestamp between timezones (IANA timezone names)"
 signature = "string, string, string -> string"
 examples = [
-    { code = '''timezone_convert('2024-01-15T10:00:00', 'America/New_York', 'Europe/London') -> \"2024-01-15T15:00:00\"''', description = "NY to London" },
+    { code = '''timezone_convert('2024-01-15T10:00:00', 'America/New_York', 'Europe/London') -> "2024-01-15T15:00:00"''', description = "NY to London" },
     { code = "timezone_convert(time, 'UTC', 'America/Los_Angeles') -> PST time", description = "UTC to Pacific" },
     { code = "timezone_convert(time, 'Asia/Tokyo', 'UTC') -> UTC time", description = "Tokyo to UTC" },
     { code = "timezone_convert(time, 'Europe/Paris', 'America/Chicago') -> CST time", description = "Paris to Chicago" },
@@ -1053,9 +1053,9 @@ category = "duration"
 description = "Add two duration strings"
 signature = "string, string -> string"
 examples = [
-    { code = '''duration_add('1h', '30m') -> \"1h30m\"''', description = "Add 1 hour and 30 minutes" },
-    { code = '''duration_add('1d', '12h') -> \"1d12h\"''', description = "Add 1 day and 12 hours" },
-    { code = '''duration_add('1h', '0s') -> \"1h\"''', description = "Identity with zero" },
+    { code = '''duration_add('1h', '30m') -> "1h30m"''', description = "Add 1 hour and 30 minutes" },
+    { code = '''duration_add('1d', '12h') -> "1d12h"''', description = "Add 1 day and 12 hours" },
+    { code = '''duration_add('1h', '0s') -> "1h"''', description = "Identity with zero" },
 ]
 features = ["core"]
 
@@ -1113,9 +1113,9 @@ category = "duration"
 description = "Subtract second duration string from first"
 signature = "string, string -> string"
 examples = [
-    { code = '''duration_subtract('2h', '30m') -> \"1h30m\"''', description = "Subtract 30 minutes from 2 hours" },
-    { code = '''duration_subtract('1h', '1h') -> \"0s\"''', description = "Equal durations" },
-    { code = '''duration_subtract('30m', '2h') -> \"0s\"''', description = "Underflow clamps to zero" },
+    { code = '''duration_subtract('2h', '30m') -> "1h30m"''', description = "Subtract 30 minutes from 2 hours" },
+    { code = '''duration_subtract('1h', '1h') -> "0s"''', description = "Equal durations" },
+    { code = '''duration_subtract('30m', '2h') -> "0s"''', description = "Underflow clamps to zero" },
 ]
 features = ["core"]
 
@@ -1125,9 +1125,9 @@ category = "duration"
 description = "Format seconds as duration string"
 signature = "number -> string"
 examples = [
-    { code = '''format_duration(`5400`) -> \"1h30m\"''', description = "1.5 hours" },
-    { code = '''format_duration(`3661`) -> \"1h1m1s\"''', description = "1 hour 1 min 1 sec" },
-    { code = '''format_duration(`60`) -> \"1m\"''', description = "1 minute" },
+    { code = '''format_duration(`5400`) -> "1h30m"''', description = "1.5 hours" },
+    { code = '''format_duration(`3661`) -> "1h1m1s"''', description = "1 hour 1 min 1 sec" },
+    { code = '''format_duration(`60`) -> "1m"''', description = "1 minute" },
 ]
 features = ["core"]
 
@@ -1153,9 +1153,9 @@ category = "encoding"
 description = "Decode base64 string"
 signature = "string -> string"
 examples = [
-    { code = '''base64_decode('aGVsbG8=') -> \"hello\"''', description = "Decode hello" },
-    { code = '''base64_decode('dGVzdA==') -> \"test\"''', description = "Decode test" },
-    { code = '''base64_decode('') -> \"\"''', description = "Empty string" },
+    { code = '''base64_decode('aGVsbG8=') -> "hello"''', description = "Decode hello" },
+    { code = '''base64_decode('dGVzdA==') -> "test"''', description = "Decode test" },
+    { code = '''base64_decode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1165,9 +1165,9 @@ category = "encoding"
 description = "Encode string to base64"
 signature = "string -> string"
 examples = [
-    { code = '''base64_encode('hello') -> \"aGVsbG8=\"''', description = "Encode hello" },
-    { code = '''base64_encode('test') -> \"dGVzdA==\"''', description = "Encode test" },
-    { code = '''base64_encode('') -> \"\"''', description = "Empty string" },
+    { code = '''base64_encode('hello') -> "aGVsbG8="''', description = "Encode hello" },
+    { code = '''base64_encode('test') -> "dGVzdA=="''', description = "Encode test" },
+    { code = '''base64_encode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1177,9 +1177,9 @@ category = "encoding"
 description = "Decode base64url (RFC 4648 §5) string"
 signature = "string -> string"
 examples = [
-    { code = '''base64url_decode('aGVsbG8') -> \"hello\"''', description = "Decode hello" },
-    { code = '''base64url_decode('dGVzdA') -> \"test\"''', description = "Decode test" },
-    { code = '''base64url_decode('') -> \"\"''', description = "Empty string" },
+    { code = '''base64url_decode('aGVsbG8') -> "hello"''', description = "Decode hello" },
+    { code = '''base64url_decode('dGVzdA') -> "test"''', description = "Decode test" },
+    { code = '''base64url_decode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1189,9 +1189,9 @@ category = "encoding"
 description = "Encode string to base64url (RFC 4648 §5, no padding)"
 signature = "string -> string"
 examples = [
-    { code = '''base64url_encode('hello') -> \"aGVsbG8\"''', description = "Encode hello" },
-    { code = '''base64url_encode('test') -> \"dGVzdA\"''', description = "Encode test" },
-    { code = '''base64url_encode('') -> \"\"''', description = "Empty string" },
+    { code = '''base64url_encode('hello') -> "aGVsbG8"''', description = "Encode hello" },
+    { code = '''base64url_encode('test') -> "dGVzdA"''', description = "Encode test" },
+    { code = '''base64url_encode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1201,9 +1201,9 @@ category = "encoding"
 description = "Decode hex string"
 signature = "string -> string"
 examples = [
-    { code = '''hex_decode('68656c6c6f') -> \"hello\"''', description = "Decode hello" },
-    { code = '''hex_decode('74657374') -> \"test\"''', description = "Decode test" },
-    { code = '''hex_decode('') -> \"\"''', description = "Empty string" },
+    { code = '''hex_decode('68656c6c6f') -> "hello"''', description = "Decode hello" },
+    { code = '''hex_decode('74657374') -> "test"''', description = "Decode test" },
+    { code = '''hex_decode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1213,9 +1213,9 @@ category = "encoding"
 description = "Encode string to hex"
 signature = "string -> string"
 examples = [
-    { code = '''hex_encode('hello') -> \"68656c6c6f\"''', description = "Encode hello" },
-    { code = '''hex_encode('test') -> \"74657374\"''', description = "Encode test" },
-    { code = '''hex_encode('') -> \"\"''', description = "Empty string" },
+    { code = '''hex_encode('hello') -> "68656c6c6f"''', description = "Encode hello" },
+    { code = '''hex_encode('test') -> "74657374"''', description = "Encode test" },
+    { code = '''hex_encode('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -1225,7 +1225,7 @@ category = "encoding"
 description = "Decode JWT payload (claims) without verification"
 signature = "string -> object"
 examples = [
-    { code = '''jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9.sig').sub -> \"user_123\"''', description = "Extract subject claim" },
+    { code = '''jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9.sig').sub -> "user_123"''', description = "Extract subject claim" },
     { code = "jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoiSm9obiJ9.sig').name -> 'John'", description = "Extract name claim" },
 ]
 features = ["core"]
@@ -1236,8 +1236,8 @@ category = "encoding"
 description = "Decode JWT header without verification"
 signature = "string -> object"
 examples = [
-    { code = '''jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').alg -> \"HS256\"''', description = "Extract algorithm" },
-    { code = '''jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').typ -> \"JWT\"''', description = "Extract type" },
+    { code = '''jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').alg -> "HS256"''', description = "Extract algorithm" },
+    { code = '''jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').typ -> "JWT"''', description = "Extract type" },
 ]
 features = ["core"]
 
@@ -1247,9 +1247,9 @@ category = "encoding"
 description = "Escape HTML special characters"
 signature = "string -> string"
 examples = [
-    { code = '''html_escape('<div>') -> \"&lt;div&gt;\"''', description = "Escape tags" },
-    { code = '''html_escape('a & b') -> \"a &amp; b\"''', description = "Escape ampersand" },
-    { code = '''html_escape('\"quoted\"') -> \"&quot;quoted&quot;\"''', description = "Escape quotes" },
+    { code = '''html_escape('<div>') -> "&lt;div&gt;"''', description = "Escape tags" },
+    { code = '''html_escape('a & b') -> "a &amp; b"''', description = "Escape ampersand" },
+    { code = '''html_escape('"quoted"') -> "&quot;quoted&quot;"''', description = "Escape quotes" },
     { code = "html_escape(user_input) -> safe for HTML", description = "Sanitize input" },
 ]
 features = ["core"]
@@ -1260,9 +1260,9 @@ category = "encoding"
 description = "Unescape HTML entities"
 signature = "string -> string"
 examples = [
-    { code = '''html_unescape('&lt;div&gt;') -> \"<div>\"''', description = "Unescape tags" },
-    { code = '''html_unescape('a &amp; b') -> \"a & b\"''', description = "Unescape ampersand" },
-    { code = '''html_unescape('&quot;quoted&quot;') -> \"\\\"quoted\\\"\"''', description = "Unescape quotes" },
+    { code = '''html_unescape('&lt;div&gt;') -> "<div>"''', description = "Unescape tags" },
+    { code = '''html_unescape('a &amp; b') -> "a & b"''', description = "Unescape ampersand" },
+    { code = '''html_unescape('&quot;quoted&quot;') -> "\"quoted\""''', description = "Unescape quotes" },
     { code = "html_unescape(escaped) -> original", description = "Decode entities" },
 ]
 features = ["core"]
@@ -1275,12 +1275,12 @@ features = ["core"]
 name = "all_expr"
 category = "expression"
 description = "Return true if every element satisfies the expression (short-circuits on false)"
-signature = "array, expression -> boolean"
+signature = "expression, array -> boolean"
 examples = [
-    { code = "all_expr([1, 2, 3], &@ > `0`) -> true", description = "All positive" },
-    { code = "all_expr([1, 2, 3], &@ > `2`) -> false", description = "Not all > 2" },
-    { code = "all_expr([], &@ > `0`) -> true", description = "Empty array is true" },
-    { code = "all_expr(users, &age >= `18`) -> true/false", description = "Check all adults" },
+    { code = "all_expr(&@ > `0`, [1, 2, 3]) -> true", description = "All positive" },
+    { code = "all_expr(&@ > `2`, [1, 2, 3]) -> false", description = "Not all > 2" },
+    { code = "all_expr(&@ > `0`, []) -> true", description = "Empty array is true" },
+    { code = "all_expr(&age >= `18`, users) -> true/false", description = "Check all adults" },
 ]
 aliases = ["every"]
 features = ["core", "fp"]
@@ -1289,12 +1289,12 @@ features = ["core", "fp"]
 name = "any_expr"
 category = "expression"
 description = "Return true if any element satisfies the expression (short-circuits)"
-signature = "array, expression -> boolean"
+signature = "expression, array -> boolean"
 examples = [
-    { code = "any_expr([1, 2, 3], &@ > `2`) -> true", description = "At least one > 2" },
-    { code = "any_expr([1, 2, 3], &@ > `5`) -> false", description = "None > 5" },
-    { code = "any_expr([], &@ > `0`) -> false", description = "Empty array is false" },
-    { code = "any_expr(users, &status == 'active') -> true/false", description = "Any active user" },
+    { code = "any_expr(&@ > `2`, [1, 2, 3]) -> true", description = "At least one > 2" },
+    { code = "any_expr(&@ > `5`, [1, 2, 3]) -> false", description = "None > 5" },
+    { code = "any_expr(&@ > `0`, []) -> false", description = "Empty array is false" },
+    { code = "any_expr(&status == 'active', users) -> true/false", description = "Any active user" },
 ]
 aliases = ["some"]
 features = ["core", "fp"]
@@ -1305,7 +1305,7 @@ category = "expression"
 description = "Apply a partial function or invoke a function by name with arguments"
 signature = "object|string, ...any -> any"
 examples = [
-    { code = '''apply(partial('join', `\"-\"`), `[\"a\", \"b\"]`) -> 'a-b' ''', description = "Apply partial function" },
+    { code = '''apply(partial('join', `"-"`), `["a", "b"]`) -> 'a-b' ''', description = "Apply partial function" },
     { code = "apply('length', 'hello') -> 5", description = "Call function by name" },
     { code = "apply('add', `1`, `2`) -> 3", description = "Call with multiple args" },
     { code = "apply(partial('contains', 'hello'), 'ell') -> true", description = "Partial with contains" },
@@ -1329,12 +1329,12 @@ features = ["core"]
 name = "count_expr"
 category = "expression"
 description = "Count how many elements satisfy the expression"
-signature = "array, expression -> number"
+signature = "expression, array -> number"
 examples = [
-    { code = "count_expr([1, 2, 3], &@ > `1`) -> 2", description = "Count > 1" },
-    { code = "count_expr([1, 2, 3], &@ > `5`) -> 0", description = "None match" },
-    { code = "count_expr(users, &active == `true`) -> 5", description = "Count active users" },
-    { code = "count_expr([], &@ > `0`) -> 0", description = "Empty array" },
+    { code = "count_expr(&@ > `1`, [1, 2, 3]) -> 2", description = "Count > 1" },
+    { code = "count_expr(&@ > `5`, [1, 2, 3]) -> 0", description = "None match" },
+    { code = "count_expr(&active == `true`, users) -> 5", description = "Count active users" },
+    { code = "count_expr(&@ > `0`, []) -> 0", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1380,12 +1380,12 @@ features = ["core", "fp"]
 name = "filter_expr"
 category = "expression"
 description = "Keep elements where JMESPath expression evaluates to truthy value"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "filter_expr([1, 2, 3], &@ > `1`) -> [2, 3]", description = "Filter numbers" },
-    { code = "filter_expr(users, &age >= `18`) -> [adult users]", description = "Filter objects by field" },
-    { code = "filter_expr(['a', '', 'b'], &length(@) > `0`) -> ['a', 'b']", description = "Filter empty strings" },
-    { code = "filter_expr([], &@ > `0`) -> []", description = "Empty array returns empty" },
+    { code = "filter_expr(&@ > `1`, [1, 2, 3]) -> [2, 3]", description = "Filter numbers" },
+    { code = "filter_expr(&age >= `18`, users) -> [adult users]", description = "Filter objects by field" },
+    { code = "filter_expr(&length(@) > `0`, ['a', '', 'b']) -> ['a', 'b']", description = "Filter empty strings" },
+    { code = "filter_expr(&@ > `0`, []) -> []", description = "Empty array returns empty" },
 ]
 aliases = ["filter"]
 features = ["core", "fp"]
@@ -1394,12 +1394,12 @@ features = ["core", "fp"]
 name = "find_expr"
 category = "expression"
 description = "Return first element where expression is truthy, or null if none match"
-signature = "array, expression -> any"
+signature = "expression, array -> any"
 examples = [
-    { code = "find_expr([1, 2, 3], &@ > `1`) -> 2", description = "First > 1" },
-    { code = "find_expr([1, 2, 3], &@ > `5`) -> null", description = "None found" },
-    { code = "find_expr(users, &name == 'alice') -> {name: 'alice', ...}", description = "Find user" },
-    { code = "find_expr([], &@ > `0`) -> null", description = "Empty array" },
+    { code = "find_expr(&@ > `1`, [1, 2, 3]) -> 2", description = "First > 1" },
+    { code = "find_expr(&@ > `5`, [1, 2, 3]) -> null", description = "None found" },
+    { code = "find_expr(&name == 'alice', users) -> {name: 'alice', ...}", description = "Find user" },
+    { code = "find_expr(&@ > `0`, []) -> null", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1407,12 +1407,12 @@ features = ["core"]
 name = "find_index_expr"
 category = "expression"
 description = "Return zero-based index of first matching element, or -1 if none match"
-signature = "array, expression -> number | null"
+signature = "expression, array -> number | null"
 examples = [
-    { code = "find_index_expr([1, 2, 3], &@ > `1`) -> 1", description = "Index of first > 1" },
-    { code = "find_index_expr([1, 2, 3], &@ > `5`) -> -1", description = "Not found" },
-    { code = "find_index_expr([5, 10, 15], &@ == `10`) -> 1", description = "Exact match" },
-    { code = "find_index_expr([], &@ > `0`) -> -1", description = "Empty array" },
+    { code = "find_index_expr(&@ > `1`, [1, 2, 3]) -> 1", description = "Index of first > 1" },
+    { code = "find_index_expr(&@ > `5`, [1, 2, 3]) -> -1", description = "Not found" },
+    { code = "find_index_expr(&@ == `10`, [5, 10, 15]) -> 1", description = "Exact match" },
+    { code = "find_index_expr(&@ > `0`, []) -> -1", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1420,12 +1420,12 @@ features = ["core"]
 name = "flat_map_expr"
 category = "expression"
 description = "Apply expression to each element and flatten all results into one array"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "flat_map_expr([[1], [2]], &@) -> [1, 2]", description = "Flatten nested arrays" },
-    { code = "flat_map_expr([1, 2], &[@, @ * `2`]) -> [1, 2, 2, 4]", description = "Duplicate and transform" },
-    { code = "flat_map_expr(users, &tags) -> all tags flattened", description = "Flatten object arrays" },
-    { code = "flat_map_expr([], &@) -> []", description = "Empty array" },
+    { code = "flat_map_expr(&@, [[1], [2]]) -> [1, 2]", description = "Flatten nested arrays" },
+    { code = "flat_map_expr(&[@, multiply(@, `2`)], [1, 2]) -> [1, 2, 2, 4]", description = "Duplicate and transform" },
+    { code = "flat_map_expr(&tags, users) -> all tags flattened", description = "Flatten object arrays" },
+    { code = "flat_map_expr(&@, []) -> []", description = "Empty array" },
 ]
 aliases = ["mapcat"]
 features = ["core"]
@@ -1459,12 +1459,12 @@ features = ["core"]
 name = "map_expr"
 category = "expression"
 description = "Apply a JMESPath expression to each element, returning transformed array"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "map_expr([1, 2], &@ * `2`) -> [2, 4]", description = "Double each number" },
-    { code = "map_expr(users, &name) -> ['alice', 'bob']", description = "Extract field from objects" },
-    { code = "map_expr(['hello', 'world'], &upper(@)) -> ['HELLO', 'WORLD']", description = "Transform strings" },
-    { code = "map_expr([], &@ * `2`) -> []", description = "Empty array returns empty" },
+    { code = "map_expr(&multiply(@, `2`), [1, 2]) -> [2, 4]", description = "Double each number" },
+    { code = "map_expr(&name, users) -> ['alice', 'bob']", description = "Extract field from objects" },
+    { code = "map_expr(&upper(@), ['hello', 'world']) -> ['HELLO', 'WORLD']", description = "Transform strings" },
+    { code = "map_expr(&multiply(@, `2`), []) -> []", description = "Empty array returns empty" },
 ]
 features = ["core"]
 
@@ -1487,10 +1487,10 @@ category = "expression"
 description = "Transform object values using expression"
 signature = "expref, object -> object"
 examples = [
-    { code = "map_values(&@ * `2`, {a: 1, b: 2}) -> {a: 2, b: 4}", description = "Double values" },
+    { code = "map_values(&multiply(@, `2`), {a: 1, b: 2}) -> {a: 2, b: 4}", description = "Double values" },
     { code = "map_values(&upper(@), {a: 'x', b: 'y'}) -> {a: 'X', b: 'Y'}", description = "Uppercase strings" },
-    { code = "map_values(&@ + `10`, {x: 5}) -> {x: 15}", description = "Add to values" },
-    { code = "map_values(&@ * `2`, {}) -> {}", description = "Empty object" },
+    { code = "map_values(&add(@, `10`), {x: 5}) -> {x: 15}", description = "Add to values" },
+    { code = "map_values(&multiply(@, `2`), {}) -> {}", description = "Empty object" },
 ]
 features = ["core", "fp"]
 
@@ -1498,12 +1498,12 @@ features = ["core", "fp"]
 name = "max_by_expr"
 category = "expression"
 description = "Return element with largest expression result, or null for empty array"
-signature = "array, expression -> any"
+signature = "expression, array -> any"
 examples = [
-    { code = "max_by_expr([{a: 2}, {a: 1}], &a) -> {a: 2}", description = "Max by field" },
-    { code = "max_by_expr(['a', 'abc', 'ab'], &length(@)) -> 'abc'", description = "Longest string" },
-    { code = "max_by_expr(products, &price) -> most expensive", description = "Max price product" },
-    { code = "max_by_expr([], &a) -> null", description = "Empty array" },
+    { code = "max_by_expr(&a, [{a: 2}, {a: 1}]) -> {a: 2}", description = "Max by field" },
+    { code = "max_by_expr(&length(@), ['a', 'abc', 'ab']) -> 'abc'", description = "Longest string" },
+    { code = "max_by_expr(&price, products) -> most expensive", description = "Max price product" },
+    { code = "max_by_expr(&a, []) -> null", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1511,12 +1511,12 @@ features = ["core"]
 name = "min_by_expr"
 category = "expression"
 description = "Return element with smallest expression result, or null for empty array"
-signature = "array, expression -> any"
+signature = "expression, array -> any"
 examples = [
-    { code = "min_by_expr([{a: 2}, {a: 1}], &a) -> {a: 1}", description = "Min by field" },
-    { code = "min_by_expr(['a', 'abc', 'ab'], &length(@)) -> 'a'", description = "Shortest string" },
-    { code = "min_by_expr(products, &price) -> cheapest", description = "Min price product" },
-    { code = "min_by_expr([], &a) -> null", description = "Empty array" },
+    { code = "min_by_expr(&a, [{a: 2}, {a: 1}]) -> {a: 1}", description = "Min by field" },
+    { code = "min_by_expr(&length(@), ['a', 'abc', 'ab']) -> 'a'", description = "Shortest string" },
+    { code = "min_by_expr(&price, products) -> cheapest", description = "Min price product" },
+    { code = "min_by_expr(&a, []) -> null", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1539,7 +1539,7 @@ category = "expression"
 description = "Create a partial function with some arguments pre-filled"
 signature = "string, ...any -> object"
 examples = [
-    { code = '''partial('contains', `\"hello\"`) -> {__partial__: true, ...}''', description = "Partial contains" },
+    { code = '''partial('contains', `"hello"`) -> {__partial__: true, ...}''', description = "Partial contains" },
     { code = "partial('add', `10`) -> partial add 10", description = "Partial addition" },
     { code = "partial('join', '-') -> partial join with dash", description = "Partial join" },
     { code = "partial('multiply', `2`) -> partial multiply by 2", description = "Partial multiply" },
@@ -1550,12 +1550,12 @@ features = ["core"]
 name = "partition_expr"
 category = "expression"
 description = "Split array into [matches, non-matches] based on expression"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "partition_expr([1, 2, 3], &@ > `1`) -> [[2, 3], [1]]", description = "Split by condition" },
-    { code = "partition_expr([1, 2, 3, 4], &@ % `2` == `0`) -> [[2, 4], [1, 3]]", description = "Even vs odd" },
-    { code = "partition_expr(users, &active) -> [active, inactive]", description = "Partition users" },
-    { code = "partition_expr([], &@ > `0`) -> [[], []]", description = "Empty array" },
+    { code = "partition_expr(&@ > `1`, [1, 2, 3]) -> [[2, 3], [1]]", description = "Split by condition" },
+    { code = "partition_expr(&mod_fn(@, `2`) == `0`, [1, 2, 3, 4]) -> [[2, 4], [1, 3]]", description = "Even vs odd" },
+    { code = "partition_expr(&active, users) -> [active, inactive]", description = "Partition users" },
+    { code = "partition_expr(&@ > `0`, []) -> [[], []]", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1665,12 +1665,12 @@ features = ["core", "fp"]
 name = "sort_by_expr"
 category = "expression"
 description = "Sort array by expression result in ascending order"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "sort_by_expr([{a: 2}, {a: 1}], &a) -> [{a: 1}, {a: 2}]", description = "Sort by field" },
-    { code = "sort_by_expr(['bb', 'a', 'ccc'], &length(@)) -> ['a', 'bb', 'ccc']", description = "Sort by length" },
-    { code = "sort_by_expr(users, &name) -> alphabetical", description = "Sort users by name" },
-    { code = "sort_by_expr([], &a) -> []", description = "Empty array" },
+    { code = "sort_by_expr(&a, [{a: 2}, {a: 1}]) -> [{a: 1}, {a: 2}]", description = "Sort by field" },
+    { code = "sort_by_expr(&length(@), ['bb', 'a', 'ccc']) -> ['a', 'bb', 'ccc']", description = "Sort by length" },
+    { code = "sort_by_expr(&name, users) -> alphabetical", description = "Sort users by name" },
+    { code = "sort_by_expr(&a, []) -> []", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -1691,12 +1691,12 @@ features = ["core", "fp"]
 name = "unique_by_expr"
 category = "expression"
 description = "Remove duplicates by expression result, keeping first occurrence"
-signature = "array, expression -> array"
+signature = "expression, array -> array"
 examples = [
-    { code = "unique_by_expr([{a: 1}, {a: 1}], &a) -> [{a: 1}]", description = "Unique by field" },
-    { code = "unique_by_expr([{id: 1, v: 'a'}, {id: 1, v: 'b'}], &id) -> [{id: 1, v: 'a'}]", description = "First wins" },
-    { code = "unique_by_expr(['aa', 'b', 'cc'], &length(@)) -> ['aa', 'b']", description = "Unique by length" },
-    { code = "unique_by_expr([], &a) -> []", description = "Empty array" },
+    { code = "unique_by_expr(&a, [{a: 1}, {a: 1}]) -> [{a: 1}]", description = "Unique by field" },
+    { code = "unique_by_expr(&id, [{id: 1, v: 'a'}, {id: 1, v: 'b'}]) -> [{id: 1, v: 'a'}]", description = "First wins" },
+    { code = "unique_by_expr(&length(@), ['aa', 'b', 'cc']) -> ['aa', 'b']", description = "Unique by length" },
+    { code = "unique_by_expr(&a, []) -> []", description = "Empty array" },
 ]
 features = ["core"]
 
@@ -2046,8 +2046,8 @@ category = "hash"
 description = "Calculate HMAC-MD5 signature"
 signature = "string, string -> string"
 examples = [
-    { code = '''hmac_md5('hello', 'secret') -> \"e17e4e4a205c55782dce5b6ff41e6e19\"''', description = "With secret key" },
-    { code = '''hmac_md5('message', 'key') -> \"a24c903c3a7e7b741ea77bd467b98bca\"''', description = "Different message" },
+    { code = '''hmac_md5('hello', 'secret') -> "e17e4e4a205c55782dce5b6ff41e6e19"''', description = "With secret key" },
+    { code = '''hmac_md5('message', 'key') -> "a24c903c3a7e7b741ea77bd467b98bca"''', description = "Different message" },
 ]
 features = ["core"]
 
@@ -2057,8 +2057,8 @@ category = "hash"
 description = "Calculate HMAC-SHA1 signature"
 signature = "string, string -> string"
 examples = [
-    { code = '''hmac_sha1('hello', 'secret') -> \"5112055c36b16a6693045d75a054332e4555b52f\"''', description = "With secret key" },
-    { code = '''hmac_sha1('data', 'key') -> \"104152c5bfdca07bc633eebd46199f0255c9f49d\"''', description = "Different data" },
+    { code = '''hmac_sha1('hello', 'secret') -> "5112055c36b16a6693045d75a054332e4555b52f"''', description = "With secret key" },
+    { code = '''hmac_sha1('data', 'key') -> "104152c5bfdca07bc633eebd46199f0255c9f49d"''', description = "Different data" },
 ]
 features = ["core"]
 
@@ -2068,8 +2068,8 @@ category = "hash"
 description = "Calculate HMAC-SHA256 signature"
 signature = "string, string -> string"
 examples = [
-    { code = '''hmac_sha256('hello', 'secret') -> \"88aab3ede8d3adf94d26ab90d3bafd4a2083070c3bcce9c014ee04a443847c0b\"''', description = "With secret key" },
-    { code = '''hmac_sha256('data', 'key') -> \"5031fe3d989c6d1537a013fa6e739da23463fdaec3b70137d828e36ace221bd0\"''', description = "Different data" },
+    { code = '''hmac_sha256('hello', 'secret') -> "88aab3ede8d3adf94d26ab90d3bafd4a2083070c3bcce9c014ee04a443847c0b"''', description = "With secret key" },
+    { code = '''hmac_sha256('data', 'key') -> "5031fe3d989c6d1537a013fa6e739da23463fdaec3b70137d828e36ace221bd0"''', description = "Different data" },
 ]
 features = ["core"]
 
@@ -2079,8 +2079,8 @@ category = "hash"
 description = "Calculate HMAC-SHA512 signature"
 signature = "string, string -> string"
 examples = [
-    { code = '''hmac_sha512('hello', 'secret') -> \"d05888a20ae...\"''', description = "With secret key" },
-    { code = '''hmac_sha512('data', 'key') -> \"3c5953a18...\"''', description = "Different data" },
+    { code = '''hmac_sha512('hello', 'secret') -> "d05888a20ae..."''', description = "With secret key" },
+    { code = '''hmac_sha512('data', 'key') -> "3c5953a18..."''', description = "Different data" },
 ]
 features = ["core"]
 
@@ -2090,9 +2090,9 @@ category = "hash"
 description = "Calculate MD5 hash"
 signature = "string -> string"
 examples = [
-    { code = '''md5('hello') -> \"5d41402abc4b2a76b9719d911017c592\"''', description = "Simple string" },
-    { code = '''md5('') -> \"d41d8cd98f00b204e9800998ecf8427e\"''', description = "Empty string" },
-    { code = '''md5('test') -> \"098f6bcd4621d373cade4e832627b4f6\"''', description = "Another string" },
+    { code = '''md5('hello') -> "5d41402abc4b2a76b9719d911017c592"''', description = "Simple string" },
+    { code = '''md5('') -> "d41d8cd98f00b204e9800998ecf8427e"''', description = "Empty string" },
+    { code = '''md5('test') -> "098f6bcd4621d373cade4e832627b4f6"''', description = "Another string" },
 ]
 features = ["core"]
 
@@ -2102,9 +2102,9 @@ category = "hash"
 description = "Calculate SHA-1 hash"
 signature = "string -> string"
 examples = [
-    { code = '''sha1('hello') -> \"aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d\"''', description = "Simple string" },
-    { code = '''sha1('') -> \"da39a3ee5e6b4b0d3255bfef95601890afd80709\"''', description = "Empty string" },
-    { code = '''sha1('test') -> \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3\"''', description = "Another string" },
+    { code = '''sha1('hello') -> "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d"''', description = "Simple string" },
+    { code = '''sha1('') -> "da39a3ee5e6b4b0d3255bfef95601890afd80709"''', description = "Empty string" },
+    { code = '''sha1('test') -> "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"''', description = "Another string" },
 ]
 features = ["core"]
 
@@ -2114,9 +2114,9 @@ category = "hash"
 description = "Calculate SHA-256 hash"
 signature = "string -> string"
 examples = [
-    { code = '''sha256('hello') -> \"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\"''', description = "Simple string" },
-    { code = '''sha256('') -> \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"''', description = "Empty string" },
-    { code = '''sha256('test') -> \"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"''', description = "Another string" },
+    { code = '''sha256('hello') -> "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"''', description = "Simple string" },
+    { code = '''sha256('') -> "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"''', description = "Empty string" },
+    { code = '''sha256('test') -> "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"''', description = "Another string" },
 ]
 features = ["core"]
 
@@ -2126,8 +2126,8 @@ category = "hash"
 description = "Calculate SHA-512 hash"
 signature = "string -> string"
 examples = [
-    { code = '''sha512('hello') -> \"9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043\"''', description = "Simple string" },
-    { code = '''sha512('test') -> \"ee26b0dd4af7e749aa1a8ee3c10ae9923f618980772e473f8819a5d4940e0db27ac185f8a0e1d5f84f88bc887fd67b143732c304cc5fa9ad8e6f57f50028a8ff\"''', description = "Another string" },
+    { code = '''sha512('hello') -> "9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043"''', description = "Simple string" },
+    { code = '''sha512('test') -> "ee26b0dd4af7e749aa1a8ee3c10ae9923f618980772e473f8819a5d4940e0db27ac185f8a0e1d5f84f88bc887fd67b143732c304cc5fa9ad8e6f57f50028a8ff"''', description = "Another string" },
 ]
 features = ["core"]
 
@@ -2141,8 +2141,8 @@ category = "ids"
 description = "Generate nanoid with an optional whole-number size from 0 through 1024 inclusive (integral floats accepted). Defaults to 21 characters; size 0 returns an empty string."
 signature = "number? -> string"
 examples = [
-    { code = '''nanoid() -> \"V1StGXR8_Z5jdHi6B-myT\"''', description = "Default 21 chars" },
-    { code = '''nanoid(`10`) -> \"IRFa-VaY2b\"''', description = "Custom length" },
+    { code = '''nanoid() -> "V1StGXR8_Z5jdHi6B-myT"''', description = "Default 21 chars" },
+    { code = '''nanoid(`10`) -> "IRFa-VaY2b"''', description = "Custom length" },
 ]
 features = ["core"]
 
@@ -2152,7 +2152,7 @@ category = "ids"
 description = "Generate ULID"
 signature = "-> string"
 examples = [
-    { code = '''ulid() -> \"01ARZ3NDEKTSV4RRFFQ69G5FAV\"''', description = "Generate ULID" },
+    { code = '''ulid() -> "01ARZ3NDEKTSV4RRFFQ69G5FAV"''', description = "Generate ULID" },
     { code = '''length(ulid()) -> 26''', description = "Always 26 chars" },
 ]
 features = ["core"]
@@ -2383,10 +2383,10 @@ category = "math"
 description = "Format number with separators and optional suffix"
 signature = "number, number?, string? -> string"
 examples = [
-    { code = '''format_number(`1234567`, `0`) -> \"1,234,567\"''', description = "With commas" },
-    { code = '''format_number(`1234.56`, `2`) -> \"1,234.56\"''', description = "With decimals" },
-    { code = '''format_number(`1000000`, `0`) -> \"1,000,000\"''', description = "Million" },
-    { code = '''format_number(`99.9`, `1`) -> \"99.9\"''', description = "Small number" },
+    { code = '''format_number(`1234567`, `0`) -> "1,234,567"''', description = "With commas" },
+    { code = '''format_number(`1234.56`, `2`) -> "1,234.56"''', description = "With decimals" },
+    { code = '''format_number(`1000000`, `0`) -> "1,000,000"''', description = "Million" },
+    { code = '''format_number(`99.9`, `1`) -> "99.9"''', description = "Small number" },
 ]
 features = ["core"]
 
@@ -2604,10 +2604,10 @@ category = "math"
 description = "Format number with exact decimal places"
 signature = "number, number -> string"
 examples = [
-    { code = '''to_fixed(`3.14159`, `2`) -> \"3.14\"''', description = "Two decimals" },
-    { code = '''to_fixed(`5`, `2`) -> \"5.00\"''', description = "Pad with zeros" },
-    { code = '''to_fixed(`99.9`, `0`) -> \"100\"''', description = "Round to integer" },
-    { code = '''to_fixed(`1.5`, `3`) -> \"1.500\"''', description = "Extra precision" },
+    { code = '''to_fixed(`3.14159`, `2`) -> "3.14"''', description = "Two decimals" },
+    { code = '''to_fixed(`5`, `2`) -> "5.00"''', description = "Pad with zeros" },
+    { code = '''to_fixed(`99.9`, `0`) -> "100"''', description = "Round to integer" },
+    { code = '''to_fixed(`1.5`, `3`) -> "1.500"''', description = "Extra precision" },
 ]
 features = ["core"]
 
@@ -2761,8 +2761,8 @@ category = "multimatch"
 description = "Extract text between two delimiters"
 signature = "string, string, string -> string|null"
 examples = [
-    { code = '''extract_between('<title>Page</title>', '<title>', '</title>') -> \"Page\"''', description = "HTML tag content" },
-    { code = '''extract_between('Hello [world]!', '[', ']') -> \"world\"''', description = "Bracketed content" },
+    { code = '''extract_between('<title>Page</title>', '<title>', '</title>') -> "Page"''', description = "HTML tag content" },
+    { code = '''extract_between('Hello [world]!', '[', ']') -> "world"''', description = "Bracketed content" },
     { code = "extract_between('no match', '[', ']') -> null", description = "No delimiters found" },
 ]
 features = ["core"]
@@ -2820,8 +2820,8 @@ category = "multimatch"
 description = "Return array of patterns that match the string (Aho-Corasick)"
 signature = "string, array[string] -> array[string]"
 examples = [
-    { code = '''match_which('hello world', ['hello', 'foo', 'world']) -> [\"hello\", \"world\"]''', description = "Find matching patterns" },
-    { code = '''match_which('abc', ['a', 'b', 'x']) -> [\"a\", \"b\"]''', description = "Partial matches" },
+    { code = '''match_which('hello world', ['hello', 'foo', 'world']) -> ["hello", "world"]''', description = "Find matching patterns" },
+    { code = '''match_which('abc', ['a', 'b', 'x']) -> ["a", "b"]''', description = "Partial matches" },
     { code = "match_which('abc', ['x', 'y']) -> []", description = "No matches" },
 ]
 features = ["core"]
@@ -2832,9 +2832,9 @@ category = "multimatch"
 description = "Replace multiple patterns simultaneously (Aho-Corasick)"
 signature = "string, object -> string"
 examples = [
-    { code = '''replace_many('hello world', {hello: 'hi', world: 'earth'}) -> \"hi earth\"''', description = "Multiple replacements" },
-    { code = '''replace_many('aaa', {a: 'b'}) -> \"bbb\"''', description = "Repeated pattern" },
-    { code = '''replace_many('abc', {x: 'y'}) -> \"abc\"''', description = "No matches" },
+    { code = '''replace_many('hello world', {hello: 'hi', world: 'earth'}) -> "hi earth"''', description = "Multiple replacements" },
+    { code = '''replace_many('aaa', {a: 'b'}) -> "bbb"''', description = "Repeated pattern" },
+    { code = '''replace_many('abc', {x: 'y'}) -> "abc"''', description = "No matches" },
 ]
 features = ["core"]
 
@@ -2844,9 +2844,9 @@ category = "multimatch"
 description = "Split string keeping delimiters in result"
 signature = "string, string -> array[string]"
 examples = [
-    { code = '''split_keep('a-b-c', '-') -> [\"a\", \"-\", \"b\", \"-\", \"c\"]''', description = "Keep dashes" },
-    { code = '''split_keep('hello world', ' ') -> [\"hello\", \" \", \"world\"]''', description = "Keep spaces" },
-    { code = '''split_keep('abc', '-') -> [\"abc\"]''', description = "No delimiter" },
+    { code = '''split_keep('a-b-c', '-') -> ["a", "-", "b", "-", "c"]''', description = "Keep dashes" },
+    { code = '''split_keep('hello world', ' ') -> ["hello", " ", "world"]''', description = "Keep spaces" },
+    { code = '''split_keep('abc', '-') -> ["abc"]''', description = "No delimiter" },
 ]
 features = ["core"]
 
@@ -2856,9 +2856,9 @@ category = "multimatch"
 description = "Smart word tokenization with optional lowercase and min_length"
 signature = "string, object? -> array[string]"
 examples = [
-    { code = '''mm_tokenize('Hello, World!') -> [\"Hello\", \"World\"]''', description = "Basic tokenization" },
-    { code = '''mm_tokenize('Hello, World!', {lowercase: `true`}) -> [\"hello\", \"world\"]''', description = "Lowercase option" },
-    { code = '''mm_tokenize('a bb ccc', {min_length: `2`}) -> [\"bb\", \"ccc\"]''', description = "Minimum length" },
+    { code = '''mm_tokenize('Hello, World!') -> ["Hello", "World"]''', description = "Basic tokenization" },
+    { code = '''mm_tokenize('Hello, World!', {lowercase: `true`}) -> ["hello", "world"]''', description = "Lowercase option" },
+    { code = '''mm_tokenize('a bb ccc', {min_length: `2`}) -> ["bb", "ccc"]''', description = "Minimum length" },
 ]
 features = ["core"]
 
@@ -2872,9 +2872,9 @@ category = "network"
 description = "Get broadcast address from CIDR"
 signature = "string -> string"
 examples = [
-    { code = '''cidr_broadcast('192.168.1.0/24') -> \"192.168.1.255\"''', description = "/24 network" },
-    { code = '''cidr_broadcast('10.0.0.0/8') -> \"10.255.255.255\"''', description = "/8 network" },
-    { code = '''cidr_broadcast('172.16.0.0/16') -> \"172.16.255.255\"''', description = "/16 network" },
+    { code = '''cidr_broadcast('192.168.1.0/24') -> "192.168.1.255"''', description = "/24 network" },
+    { code = '''cidr_broadcast('10.0.0.0/8') -> "10.255.255.255"''', description = "/8 network" },
+    { code = '''cidr_broadcast('172.16.0.0/16') -> "172.16.255.255"''', description = "/16 network" },
 ]
 features = ["core"]
 
@@ -2896,9 +2896,9 @@ category = "network"
 description = "Get network address from CIDR"
 signature = "string -> string"
 examples = [
-    { code = '''cidr_network('192.168.1.0/24') -> \"192.168.1.0\"''', description = "/24 network" },
-    { code = '''cidr_network('10.0.0.0/8') -> \"10.0.0.0\"''', description = "/8 network" },
-    { code = '''cidr_network('192.168.1.100/24') -> \"192.168.1.0\"''', description = "Host in network" },
+    { code = '''cidr_network('192.168.1.0/24') -> "192.168.1.0"''', description = "/24 network" },
+    { code = '''cidr_network('10.0.0.0/8') -> "10.0.0.0"''', description = "/8 network" },
+    { code = '''cidr_network('192.168.1.100/24') -> "192.168.1.0"''', description = "Host in network" },
 ]
 features = ["core"]
 
@@ -2920,9 +2920,9 @@ category = "network"
 description = "Convert integer to IP address"
 signature = "number -> string"
 examples = [
-    { code = '''int_to_ip(`3232235777`) -> \"192.168.1.1\"''', description = "Private IP" },
-    { code = '''int_to_ip(`0`) -> \"0.0.0.0\"''', description = "Zero" },
-    { code = '''int_to_ip(`4294967295`) -> \"255.255.255.255\"''', description = "Max value" },
+    { code = '''int_to_ip(`3232235777`) -> "192.168.1.1"''', description = "Private IP" },
+    { code = '''int_to_ip(`0`) -> "0.0.0.0"''', description = "Zero" },
+    { code = '''int_to_ip(`4294967295`) -> "255.255.255.255"''', description = "Max value" },
 ]
 features = ["core"]
 
@@ -3038,10 +3038,10 @@ category = "object"
 description = "Flatten nested objects and arrays with dot notation keys (arrays use numeric indices)"
 signature = "any, string? -> object"
 examples = [
-    { code = '''flatten_array({a: [1, 2]}) -> {\"a.0\": 1, \"a.1\": 2}''', description = "Array with indices" },
-    { code = '''flatten_array({a: {b: [1, 2]}}) -> {\"a.b.0\": 1, \"a.b.1\": 2}''', description = "Nested object with array" },
-    { code = '''flatten_array([{a: 1}, {b: 2}]) -> {\"0.a\": 1, \"1.b\": 2}''', description = "Array of objects" },
-    { code = '''flatten_array({a: {b: 1}}, '/') -> {\"a/b\": 1}''', description = "Custom separator" },
+    { code = '''flatten_array({a: [1, 2]}) -> {"a.0": 1, "a.1": 2}''', description = "Array with indices" },
+    { code = '''flatten_array({a: {b: [1, 2]}}) -> {"a.b.0": 1, "a.b.1": 2}''', description = "Nested object with array" },
+    { code = '''flatten_array([{a: 1}, {b: 2}]) -> {"0.a": 1, "1.b": 2}''', description = "Array of objects" },
+    { code = '''flatten_array({a: {b: 1}}, '/') -> {"a/b": 1}''', description = "Custom separator" },
 ]
 features = ["core"]
 
@@ -3051,10 +3051,10 @@ category = "object"
 description = "Flatten nested object with dot notation keys"
 signature = "object -> object"
 examples = [
-    { code = '''flatten_keys({a: {b: 1}}) -> {\"a.b\": 1}''', description = "Simple nested" },
-    { code = '''flatten_keys({a: {b: {c: 1}}}) -> {\"a.b.c\": 1}''', description = "Deep nested" },
-    { code = '''flatten_keys({a: 1, b: 2}) -> {\"a\": 1, \"b\": 2}''', description = "Flat object" },
-    { code = '''flatten_keys({x: {y: 1}, z: 2}) -> {\"x.y\": 1, \"z\": 2}''', description = "Mixed nesting" },
+    { code = '''flatten_keys({a: {b: 1}}) -> {"a.b": 1}''', description = "Simple nested" },
+    { code = '''flatten_keys({a: {b: {c: 1}}}) -> {"a.b.c": 1}''', description = "Deep nested" },
+    { code = '''flatten_keys({a: 1, b: 2}) -> {"a": 1, "b": 2}''', description = "Flat object" },
+    { code = '''flatten_keys({x: {y: 1}, z: 2}) -> {"x.y": 1, "z": 2}''', description = "Mixed nesting" },
 ]
 features = ["core"]
 
@@ -3151,10 +3151,10 @@ category = "object"
 description = "Convert object to array of [key, value] pairs"
 signature = "object -> array"
 examples = [
-    { code = '''items({a: 1}) -> [[\"a\", 1]]''', description = "Single key" },
-    { code = '''items({a: 1, b: 2}) -> [[\"a\", 1], [\"b\", 2]]''', description = "Multiple keys" },
+    { code = '''items({a: 1}) -> [["a", 1]]''', description = "Single key" },
+    { code = '''items({a: 1, b: 2}) -> [["a", 1], ["b", 2]]''', description = "Multiple keys" },
     { code = '''items({}) -> []''', description = "Empty object" },
-    { code = '''items({x: 'hello'}) -> [[\"x\", \"hello\"]]''', description = "String value" },
+    { code = '''items({x: 'hello'}) -> [["x", "hello"]]''', description = "String value" },
 ]
 jep = "JEP-013"
 features = ["core", "jep"]
@@ -3190,9 +3190,9 @@ category = "object"
 description = "Get all leaf values with their JSON pointer paths"
 signature = "any -> array"
 examples = [
-    { code = '''leaves_with_paths({a: 1}) -> [{path: \"/a\", value: 1}]''', description = "Single leaf" },
-    { code = '''leaves_with_paths({a: {b: 1}}) -> [{path: \"/a/b\", value: 1}]''', description = "Nested path" },
-    { code = '''leaves_with_paths([1, 2]) -> [{path: \"/0\", value: 1}, {path: \"/1\", value: 2}]''', description = "Array indices" },
+    { code = '''leaves_with_paths({a: 1}) -> [{path: "/a", value: 1}]''', description = "Single leaf" },
+    { code = '''leaves_with_paths({a: {b: 1}}) -> [{path: "/a/b", value: 1}]''', description = "Nested path" },
+    { code = '''leaves_with_paths([1, 2]) -> [{path: "/0", value: 1}, {path: "/1", value: 2}]''', description = "Array indices" },
     { code = '''leaves_with_paths({}) -> []''', description = "Empty object" },
 ]
 features = ["core"]
@@ -3216,9 +3216,9 @@ category = "object"
 description = "List all JSON pointer paths in value"
 signature = "any -> array"
 examples = [
-    { code = '''paths({a: {b: 1}}) -> [\"/a\", \"/a/b\"]''', description = "Nested object" },
-    { code = '''paths({a: 1, b: 2}) -> [\"/a\", \"/b\"]''', description = "Flat object" },
-    { code = '''paths([1, 2]) -> [\"/0\", \"/1\"]''', description = "Array paths" },
+    { code = '''paths({a: {b: 1}}) -> ["/a", "/a/b"]''', description = "Nested object" },
+    { code = '''paths({a: 1, b: 2}) -> ["/a", "/b"]''', description = "Flat object" },
+    { code = '''paths([1, 2]) -> ["/0", "/1"]''', description = "Array paths" },
     { code = '''paths({}) -> []''', description = "Empty object" },
 ]
 features = ["core"]
@@ -3268,9 +3268,9 @@ category = "object"
 description = "Alias for unflatten_keys - restore nested object from dot notation keys"
 signature = "object -> object"
 examples = [
-    { code = '''unflatten({\"a.b\": 1}) -> {a: {b: 1}}''', description = "Simple nested" },
-    { code = '''unflatten({\"a.b.c\": 1}) -> {a: {b: {c: 1}}}''', description = "Deep nested" },
-    { code = '''unflatten({\"a\": 1, \"b\": 2}) -> {a: 1, b: 2}''', description = "Flat keys" },
+    { code = '''unflatten({"a.b": 1}) -> {a: {b: 1}}''', description = "Simple nested" },
+    { code = '''unflatten({"a.b.c": 1}) -> {a: {b: {c: 1}}}''', description = "Deep nested" },
+    { code = '''unflatten({"a": 1, "b": 2}) -> {a: 1, b: 2}''', description = "Flat keys" },
 ]
 features = ["core"]
 
@@ -3280,10 +3280,10 @@ category = "object"
 description = "Restore nested object from dot notation keys"
 signature = "object -> object"
 examples = [
-    { code = '''unflatten_keys({\"a.b\": 1}) -> {a: {b: 1}}''', description = "Simple nested" },
-    { code = '''unflatten_keys({\"a.b.c\": 1}) -> {a: {b: {c: 1}}}''', description = "Deep nested" },
-    { code = '''unflatten_keys({\"a\": 1, \"b\": 2}) -> {a: 1, b: 2}''', description = "Flat keys" },
-    { code = '''unflatten_keys({\"x.y\": 1, \"z\": 2}) -> {x: {y: 1}, z: 2}''', description = "Mixed nesting" },
+    { code = '''unflatten_keys({"a.b": 1}) -> {a: {b: 1}}''', description = "Simple nested" },
+    { code = '''unflatten_keys({"a.b.c": 1}) -> {a: {b: {c: 1}}}''', description = "Deep nested" },
+    { code = '''unflatten_keys({"a": 1, "b": 2}) -> {a: 1, b: 2}''', description = "Flat keys" },
+    { code = '''unflatten_keys({"x.y": 1, "z": 2}) -> {x: {y: 1}, z: 2}''', description = "Mixed nesting" },
 ]
 features = ["core"]
 
@@ -3305,9 +3305,9 @@ category = "object"
 description = "Recursively remove nulls, empty strings, empty arrays, and empty objects"
 signature = "any -> any"
 examples = [
-    { code = '''remove_empty({a: \"\", b: [], c: {}, d: null, e: \"hello\"}) -> {e: \"hello\"}''', description = "Remove all empty values" },
-    { code = '''remove_empty({a: {b: \"\", c: 1}}) -> {a: {c: 1}}''', description = "Nested cleanup" },
-    { code = '''remove_empty([\"\", \"hello\", [], null]) -> [\"hello\"]''', description = "Array cleanup" },
+    { code = '''remove_empty({a: "", b: [], c: {}, d: null, e: "hello"}) -> {e: "hello"}''', description = "Remove all empty values" },
+    { code = '''remove_empty({a: {b: "", c: 1}}) -> {a: {c: 1}}''', description = "Nested cleanup" },
+    { code = '''remove_empty(["", "hello", [], null]) -> ["hello"]''', description = "Array cleanup" },
 ]
 features = ["core"]
 
@@ -3317,9 +3317,9 @@ category = "object"
 description = "Recursively remove empty string values"
 signature = "any -> any"
 examples = [
-    { code = '''remove_empty_strings({name: \"alice\", bio: \"\"}) -> {name: \"alice\"}''', description = "Remove empty strings" },
-    { code = '''remove_empty_strings([\"hello\", \"\", \"world\"]) -> [\"hello\", \"world\"]''', description = "From arrays" },
-    { code = '''remove_empty_strings({a: {b: \"\", c: \"x\"}}) -> {a: {c: \"x\"}}''', description = "Nested" },
+    { code = '''remove_empty_strings({name: "alice", bio: ""}) -> {name: "alice"}''', description = "Remove empty strings" },
+    { code = '''remove_empty_strings(["hello", "", "world"]) -> ["hello", "world"]''', description = "From arrays" },
+    { code = '''remove_empty_strings({a: {b: "", c: "x"}}) -> {a: {c: "x"}}''', description = "Nested" },
 ]
 features = ["core"]
 
@@ -3584,9 +3584,9 @@ category = "path"
 description = "Get filename from path"
 signature = "string -> string"
 examples = [
-    { code = '''path_basename('/foo/bar.txt') -> \"bar.txt\"''', description = "Unix path" },
-    { code = '''path_basename('/foo/bar/') -> \"bar\"''', description = "Directory path" },
-    { code = '''path_basename('file.txt') -> \"file.txt\"''', description = "Just filename" },
+    { code = '''path_basename('/foo/bar.txt') -> "bar.txt"''', description = "Unix path" },
+    { code = '''path_basename('/foo/bar/') -> "bar"''', description = "Directory path" },
+    { code = '''path_basename('file.txt') -> "file.txt"''', description = "Just filename" },
 ]
 features = ["core"]
 
@@ -3596,9 +3596,9 @@ category = "path"
 description = "Get directory from path"
 signature = "string -> string"
 examples = [
-    { code = '''path_dirname('/foo/bar.txt') -> \"/foo\"''', description = "Unix path" },
-    { code = '''path_dirname('/foo/bar/baz') -> \"/foo/bar\"''', description = "Nested path" },
-    { code = '''path_dirname('file.txt') -> \"\"''', description = "No directory" },
+    { code = '''path_dirname('/foo/bar.txt') -> "/foo"''', description = "Unix path" },
+    { code = '''path_dirname('/foo/bar/baz') -> "/foo/bar"''', description = "Nested path" },
+    { code = '''path_dirname('file.txt') -> ""''', description = "No directory" },
 ]
 features = ["core"]
 
@@ -3608,9 +3608,9 @@ category = "path"
 description = "Get file extension"
 signature = "string -> string"
 examples = [
-    { code = '''path_ext('/foo/bar.txt') -> \"txt\"''', description = "Text file" },
-    { code = '''path_ext('image.png') -> \"png\"''', description = "Image file" },
-    { code = '''path_ext('noext') -> \"\"''', description = "No extension" },
+    { code = '''path_ext('/foo/bar.txt') -> "txt"''', description = "Text file" },
+    { code = '''path_ext('image.png') -> "png"''', description = "Image file" },
+    { code = '''path_ext('noext') -> ""''', description = "No extension" },
 ]
 features = ["core"]
 
@@ -3641,12 +3641,13 @@ features = ["core"]
 [[functions]]
 name = "path_join"
 category = "path"
-description = "Join path segments"
-signature = "string... -> string"
+description = "Join path segments; each argument is a segment or an array of segments"
+signature = "array|string... -> string"
 examples = [
-    { code = '''path_join('/foo', 'bar', 'baz') -> \"/foo/bar/baz\"''', description = "Multiple segments" },
-    { code = '''path_join('/home', 'user', 'file.txt') -> \"/home/user/file.txt\"''', description = "Full path" },
-    { code = '''path_join('a', 'b') -> \"a/b\"''', description = "Relative path" },
+    { code = '''path_join('/foo', 'bar', 'baz') -> "/foo/bar/baz"''', description = "Multiple segments" },
+    { code = '''path_join('/home', 'user', 'file.txt') -> "/home/user/file.txt"''', description = "Full path" },
+    { code = '''path_join('a', 'b') -> "a/b"''', description = "Relative path" },
+    { code = '''path_join(['/usr', 'local'], 'bin') -> "/usr/local/bin"''', description = "Array of segments" },
 ]
 features = ["core"]
 
@@ -3656,9 +3657,9 @@ category = "path"
 description = "Get filename without extension"
 signature = "string -> string"
 examples = [
-    { code = '''path_stem('file.txt') -> \"file\"''', description = "Simple file" },
-    { code = '''path_stem('/foo/bar.tar.gz') -> \"bar.tar\"''', description = "Double extension" },
-    { code = '''path_stem('noext') -> \"noext\"''', description = "No extension" },
+    { code = '''path_stem('file.txt') -> "file"''', description = "Simple file" },
+    { code = '''path_stem('/foo/bar.tar.gz') -> "bar.tar"''', description = "Double extension" },
+    { code = '''path_stem('noext') -> "noext"''', description = "No extension" },
 ]
 features = ["core"]
 
@@ -3672,8 +3673,8 @@ category = "phonetic"
 description = "Caverphone code"
 signature = "string -> string"
 examples = [
-    { code = '''caverphone('Smith') -> \"SMT1111111\"''', description = "Common name" },
-    { code = '''caverphone('Thompson') -> \"TMPSN11111\"''', description = "Another name" },
+    { code = '''caverphone('Smith') -> "SMT1111111"''', description = "Common name" },
+    { code = '''caverphone('Thompson') -> "TMPSN11111"''', description = "Another name" },
 ]
 features = ["core"]
 
@@ -3683,8 +3684,8 @@ category = "phonetic"
 description = "Caverphone 2 code"
 signature = "string -> string"
 examples = [
-    { code = '''caverphone2('Smith') -> \"SMT1111111\"''', description = "Common name" },
-    { code = '''caverphone2('Thompson') -> \"TMPSN11111\"''', description = "Another name" },
+    { code = '''caverphone2('Smith') -> "SMT1111111"''', description = "Common name" },
+    { code = '''caverphone2('Thompson') -> "TMPSN11111"''', description = "Another name" },
 ]
 features = ["core"]
 
@@ -3705,8 +3706,8 @@ category = "phonetic"
 description = "Match Rating codex"
 signature = "string -> string"
 examples = [
-    { code = '''match_rating_codex('Smith') -> \"SMTH\"''', description = "Common name" },
-    { code = '''match_rating_codex('Johnson') -> \"JHNSN\"''', description = "Another name" },
+    { code = '''match_rating_codex('Smith') -> "SMTH"''', description = "Common name" },
+    { code = '''match_rating_codex('Johnson') -> "JHNSN"''', description = "Another name" },
 ]
 features = ["core"]
 
@@ -3716,8 +3717,8 @@ category = "phonetic"
 description = "Metaphone phonetic code"
 signature = "string -> string"
 examples = [
-    { code = '''metaphone('Smith') -> \"SM0\"''', description = "Common name" },
-    { code = '''metaphone('phone') -> \"FN\"''', description = "Ph sound" },
+    { code = '''metaphone('Smith') -> "SM0"''', description = "Common name" },
+    { code = '''metaphone('phone') -> "FN"''', description = "Ph sound" },
 ]
 features = ["core"]
 
@@ -3727,8 +3728,8 @@ category = "phonetic"
 description = "NYSIIS phonetic code"
 signature = "string -> string"
 examples = [
-    { code = '''nysiis('Smith') -> \"SNAT\"''', description = "Common name" },
-    { code = '''nysiis('Johnson') -> \"JANSAN\"''', description = "Another name" },
+    { code = '''nysiis('Smith') -> "SNAT"''', description = "Common name" },
+    { code = '''nysiis('Johnson') -> "JANSAN"''', description = "Another name" },
 ]
 features = ["core"]
 
@@ -3750,9 +3751,9 @@ category = "phonetic"
 description = "Soundex phonetic code"
 signature = "string -> string"
 examples = [
-    { code = '''soundex('Robert') -> \"R163\"''', description = "Common name" },
-    { code = '''soundex('Rupert') -> \"R163\"''', description = "Same code as Robert" },
-    { code = '''soundex('Smith') -> \"S530\"''', description = "Another name" },
+    { code = '''soundex('Robert') -> "R163"''', description = "Common name" },
+    { code = '''soundex('Rupert') -> "R163"''', description = "Same code as Robert" },
+    { code = '''soundex('Smith') -> "S530"''', description = "Another name" },
 ]
 features = ["core"]
 
@@ -3851,8 +3852,8 @@ category = "regex"
 description = "Extract regex matches. Use backtick-JSON syntax: regex_extract(text, `\"\\\\w+\"`)"
 signature = "string, string -> array"
 examples = [
-    { code = '''regex_extract(`"a1b2"`, `"\\\\d+"`) -> [\"1\", \"2\"]''', description = "Extract numbers" },
-    { code = '''regex_extract(`"hello world"`, `"\\\\w+"`) -> [\"hello\", \"world\"]''', description = "Extract words" },
+    { code = '''regex_extract(`"a1b2"`, `"\\\\d+"`) -> ["1", "2"]''', description = "Extract numbers" },
+    { code = '''regex_extract(`"hello world"`, `"\\\\w+"`) -> ["hello", "world"]''', description = "Extract words" },
     { code = '''regex_extract(`"abc"`, `"\\\\d+"`) -> []''', description = "No matches" },
 ]
 features = ["core"]
@@ -3875,9 +3876,9 @@ category = "regex"
 description = "Replace regex matches. Use backtick-JSON syntax: regex_replace(text, `\"\\\\d+\"`, `\"X\"`)"
 signature = "string, string, string -> string"
 examples = [
-    { code = '''regex_replace(`"a1b2"`, `"\\\\d+"`, `"X"`) -> \"aXbX\"''', description = "Replace digits" },
-    { code = '''regex_replace(`"hello world"`, `"\\\\s+"`, `"-"`) -> \"hello-world\"''', description = "Replace spaces" },
-    { code = '''regex_replace(`"abc"`, `"x"`, `"y"`) -> \"abc\"''', description = "No match unchanged" },
+    { code = '''regex_replace(`"a1b2"`, `"\\\\d+"`, `"X"`) -> "aXbX"''', description = "Replace digits" },
+    { code = '''regex_replace(`"hello world"`, `"\\\\s+"`, `"-"`) -> "hello-world"''', description = "Replace spaces" },
+    { code = '''regex_replace(`"abc"`, `"x"`, `"y"`) -> "abc"''', description = "No match unchanged" },
 ]
 features = ["core"]
 
@@ -3887,9 +3888,9 @@ category = "regex"
 description = "Split a string by a regex pattern. Use backtick-JSON syntax: regex_split(text, `\"\\\\s+\"`)"
 signature = "string, string -> array"
 examples = [
-    { code = '''regex_split(`"a,b,c"`, `","`) -> [\"a\", \"b\", \"c\"]''', description = "Split by comma" },
-    { code = '''regex_split(`"hello   world"`, `"\\\\s+"`) -> [\"hello\", \"world\"]''', description = "Split by whitespace" },
-    { code = '''regex_split(`"abc"`, `","`) -> [\"abc\"]''', description = "No match returns single element" },
+    { code = '''regex_split(`"a,b,c"`, `","`) -> ["a", "b", "c"]''', description = "Split by comma" },
+    { code = '''regex_split(`"hello   world"`, `"\\\\s+"`) -> ["hello", "world"]''', description = "Split by whitespace" },
+    { code = '''regex_split(`"abc"`, `","`) -> ["abc"]''', description = "No match returns single element" },
 ]
 features = ["core"]
 
@@ -4068,9 +4069,9 @@ category = "standard"
 description = "Returns array elements joined into a string with a separator"
 signature = "string, array[string] -> string"
 examples = [
-    { code = '''join(', ', ['a', 'b', 'c']) -> \"a, b, c\"''', description = "Join with comma" },
-    { code = '''join('-', ['2024', '01', '15']) -> \"2024-01-15\"''', description = "Join date parts" },
-    { code = '''join('', ['a', 'b', 'c']) -> \"abc\"''', description = "Join without separator" },
+    { code = '''join(', ', ['a', 'b', 'c']) -> "a, b, c"''', description = "Join with comma" },
+    { code = '''join('-', ['2024', '01', '15']) -> "2024-01-15"''', description = "Join date parts" },
+    { code = '''join('', ['a', 'b', 'c']) -> "abc"''', description = "Join without separator" },
 ]
 is_standard = true
 features = ["spec"]
@@ -4081,8 +4082,8 @@ category = "standard"
 description = "Returns an array of keys from an object"
 signature = "object -> array[string]"
 examples = [
-    { code = '''keys({a: 1, b: 2}) -> [\"a\", \"b\"]''', description = "Get object keys" },
-    { code = '''keys({name: \"John\", age: 30}) -> [\"age\", \"name\"]''', description = "Keys sorted alphabetically" },
+    { code = '''keys({a: 1, b: 2}) -> ["a", "b"]''', description = "Get object keys" },
+    { code = '''keys({name: "John", age: 30}) -> ["age", "name"]''', description = "Keys sorted alphabetically" },
     { code = "keys({}) -> []", description = "Empty object" },
 ]
 is_standard = true
@@ -4185,8 +4186,8 @@ category = "standard"
 description = "Returns the first non-null argument"
 signature = "any... -> any"
 examples = [
-    { code = '''not_null(`null`, 'a', 'b') -> \"a\"''', description = "Skip nulls" },
-    { code = '''not_null('first', 'second') -> \"first\"''', description = "First non-null" },
+    { code = '''not_null(`null`, 'a', 'b') -> "a"''', description = "Skip nulls" },
+    { code = '''not_null('first', 'second') -> "first"''', description = "First non-null" },
     { code = "not_null(`null`, `null`, `1`) -> 1", description = "Multiple nulls" },
 ]
 is_standard = true
@@ -4263,7 +4264,7 @@ category = "standard"
 description = "Converts a value to an array"
 signature = "any -> array"
 examples = [
-    { code = '''to_array('hello') -> [\"hello\"]''', description = "String to array" },
+    { code = '''to_array('hello') -> ["hello"]''', description = "String to array" },
     { code = "to_array([1, 2]) -> [1, 2]", description = "Array unchanged" },
     { code = "to_array(`5`) -> [5]", description = "Number to array" },
 ]
@@ -4289,9 +4290,9 @@ category = "standard"
 description = "Converts a value to a string"
 signature = "any -> string"
 examples = [
-    { code = '''to_string(`42`) -> \"42\"''', description = "Number to string" },
-    { code = '''to_string(`true`) -> \"true\"''', description = "Boolean to string" },
-    { code = '''to_string('hello') -> \"hello\"''', description = "String unchanged" },
+    { code = '''to_string(`42`) -> "42"''', description = "Number to string" },
+    { code = '''to_string(`true`) -> "true"''', description = "Boolean to string" },
+    { code = '''to_string('hello') -> "hello"''', description = "String unchanged" },
 ]
 is_standard = true
 features = ["spec"]
@@ -4302,10 +4303,10 @@ category = "standard"
 description = "Returns the type of a value as a string"
 signature = "any -> string"
 examples = [
-    { code = '''type('hello') -> \"string\"''', description = "String type" },
-    { code = '''type(`42`) -> \"number\"''', description = "Number type" },
-    { code = '''type([1, 2]) -> \"array\"''', description = "Array type" },
-    { code = '''type({a: 1}) -> \"object\"''', description = "Object type" },
+    { code = '''type('hello') -> "string"''', description = "String type" },
+    { code = '''type(`42`) -> "number"''', description = "Number type" },
+    { code = '''type([1, 2]) -> "array"''', description = "Array type" },
+    { code = '''type({a: 1}) -> "object"''', description = "Object type" },
 ]
 is_standard = true
 features = ["spec"]
@@ -4333,9 +4334,9 @@ category = "string"
 description = "Truncate string with ellipsis suffix"
 signature = "string, number, string? -> string"
 examples = [
-    { code = '''abbreviate('hello world', `8`) -> \"hello...\"''', description = "Default ellipsis" },
-    { code = '''abbreviate('hello', `10`) -> \"hello\"''', description = "No truncation needed" },
-    { code = '''abbreviate('hello world', `8`, '>>') -> \"hello >>\"''', description = "Custom suffix" },
+    { code = '''abbreviate('hello world', `8`) -> "hello..."''', description = "Default ellipsis" },
+    { code = '''abbreviate('hello', `10`) -> "hello"''', description = "No truncation needed" },
+    { code = '''abbreviate('hello world', `8`, '>>') -> "hello >>"''', description = "Custom suffix" },
 ]
 features = ["core"]
 
@@ -4345,9 +4346,9 @@ category = "string"
 description = "Convert to camelCase"
 signature = "string -> string"
 examples = [
-    { code = '''camel_case('hello_world') -> \"helloWorld\"''', description = "From snake_case" },
-    { code = '''camel_case('hello-world') -> \"helloWorld\"''', description = "From kebab-case" },
-    { code = '''camel_case('Hello World') -> \"helloWorld\"''', description = "From title case" },
+    { code = '''camel_case('hello_world') -> "helloWorld"''', description = "From snake_case" },
+    { code = '''camel_case('hello-world') -> "helloWorld"''', description = "From kebab-case" },
+    { code = '''camel_case('Hello World') -> "helloWorld"''', description = "From title case" },
 ]
 features = ["core"]
 
@@ -4357,9 +4358,9 @@ category = "string"
 description = "Capitalize the first character"
 signature = "string -> string"
 examples = [
-    { code = '''capitalize('hello') -> \"Hello\"''', description = "Basic capitalize" },
-    { code = '''capitalize('HELLO') -> \"HELLO\"''', description = "Already uppercase" },
-    { code = '''capitalize('') -> \"\"''', description = "Empty string" },
+    { code = '''capitalize('hello') -> "Hello"''', description = "Basic capitalize" },
+    { code = '''capitalize('HELLO') -> "HELLO"''', description = "Already uppercase" },
+    { code = '''capitalize('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -4369,21 +4370,22 @@ category = "string"
 description = "Center-pad string to given width"
 signature = "string, number, string? -> string"
 examples = [
-    { code = '''center('hi', `6`) -> \"  hi  \"''', description = "Center with spaces" },
-    { code = '''center('hi', `6`, '-') -> \"--hi--\"''', description = "Center with dashes" },
-    { code = '''center('hello', `3`) -> \"hello\"''', description = "Already wider" },
+    { code = '''center('hi', `6`) -> "  hi  "''', description = "Center with spaces" },
+    { code = '''center('hi', `6`, '-') -> "--hi--"''', description = "Center with dashes" },
+    { code = '''center('hello', `3`) -> "hello"''', description = "Already wider" },
 ]
 features = ["core"]
 
 [[functions]]
 name = "concat"
 category = "string"
-description = "Concatenate strings"
-signature = "string... -> string"
+description = "Concatenate strings, or join an array of strings with an optional separator"
+signature = "array|string, string... -> string"
 examples = [
-    { code = '''concat('hello', ' ', 'world') -> \"hello world\"''', description = "Multiple strings" },
-    { code = '''concat('a', 'b') -> \"ab\"''', description = "Two strings" },
-    { code = '''concat('only') -> \"only\"''', description = "Single string" },
+    { code = '''concat('hello', ' ', 'world') -> "hello world"''', description = "Multiple strings" },
+    { code = '''concat(['a', 'b', 'c'], '-') -> "a-b-c"''', description = "Array with a separator" },
+    { code = '''concat('a', 'b') -> "ab"''', description = "Two strings" },
+    { code = '''concat('only') -> "only"''', description = "Single string" },
 ]
 features = ["core"]
 
@@ -4443,9 +4445,9 @@ category = "string"
 description = "Convert an array of Unicode codepoints to a string"
 signature = "array -> string"
 examples = [
-    { code = '''implode([97, 98, 99]) -> \"abc\"''', description = "ASCII codepoints" },
-    { code = '''implode([65, 9786]) -> \"A☺\"''', description = "Unicode codepoints" },
-    { code = '''implode([]) -> \"\"''', description = "Empty array" },
+    { code = '''implode([97, 98, 99]) -> "abc"''', description = "ASCII codepoints" },
+    { code = '''implode([65, 9786]) -> "A☺"''', description = "Unicode codepoints" },
+    { code = '''implode([]) -> ""''', description = "Empty array" },
 ]
 features = ["core"]
 
@@ -4455,10 +4457,10 @@ category = "string"
 description = "Escape a string for safe use in shell commands (POSIX sh compatible, jq parity)"
 signature = "string -> string"
 examples = [
-    { code = '''shell_escape('hello') -> \"hello\"''', description = "Simple string unchanged" },
-    { code = '''shell_escape('hello world') -> \"'hello world'\"''', description = "Spaces get quoted" },
-    { code = '''shell_escape('$PATH') -> \"'$PATH'\"''', description = "Variables are escaped" },
-    { code = '''shell_escape('it'\\''s') -> \"'it'\\\\''s'\"''', description = "Single quotes escaped" },
+    { code = '''shell_escape('hello') -> "hello"''', description = "Simple string unchanged" },
+    { code = '''shell_escape('hello world') -> "'hello world'"''', description = "Spaces get quoted" },
+    { code = '''shell_escape('$PATH') -> "'$PATH'"''', description = "Variables are escaped" },
+    { code = '''shell_escape('it'\\''s') -> "'it'\\\\''s'"''', description = "Single quotes escaped" },
 ]
 features = ["core"]
 
@@ -4492,9 +4494,9 @@ category = "string"
 description = "Convert to kebab-case"
 signature = "string -> string"
 examples = [
-    { code = '''kebab_case('helloWorld') -> \"hello-world\"''', description = "From camelCase" },
-    { code = '''kebab_case('hello_world') -> \"hello-world\"''', description = "From snake_case" },
-    { code = '''kebab_case('Hello World') -> \"hello-world\"''', description = "From title case" },
+    { code = '''kebab_case('helloWorld') -> "hello-world"''', description = "From camelCase" },
+    { code = '''kebab_case('hello_world') -> "hello-world"''', description = "From snake_case" },
+    { code = '''kebab_case('Hello World') -> "hello-world"''', description = "From title case" },
 ]
 features = ["core"]
 
@@ -4504,9 +4506,9 @@ category = "string"
 description = "Convert string to lowercase"
 signature = "string -> string"
 examples = [
-    { code = '''lower('HELLO') -> \"hello\"''', description = "All uppercase" },
-    { code = '''lower('Hello World') -> \"hello world\"''', description = "Mixed case" },
-    { code = '''lower('hello') -> \"hello\"''', description = "Already lowercase" },
+    { code = '''lower('HELLO') -> "hello"''', description = "All uppercase" },
+    { code = '''lower('Hello World') -> "hello world"''', description = "Mixed case" },
+    { code = '''lower('hello') -> "hello"''', description = "Already lowercase" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4517,9 +4519,9 @@ category = "string"
 description = "Remove prefix from string if present"
 signature = "string, string -> string"
 examples = [
-    { code = '''ltrimstr('foobar', 'foo') -> \"bar\"''', description = "Remove prefix" },
-    { code = '''ltrimstr('foobar', 'bar') -> \"foobar\"''', description = "Prefix not found" },
-    { code = '''ltrimstr('hello', '') -> \"hello\"''', description = "Empty prefix" },
+    { code = '''ltrimstr('foobar', 'foo') -> "bar"''', description = "Remove prefix" },
+    { code = '''ltrimstr('foobar', 'bar') -> "foobar"''', description = "Prefix not found" },
+    { code = '''ltrimstr('hello', '') -> "hello"''', description = "Empty prefix" },
 ]
 features = ["core"]
 
@@ -4529,9 +4531,9 @@ category = "string"
 description = "Mask all but the last N characters, with an optional mask character (defaults to masking the whole string with '*')"
 signature = "string, number?, string? -> string"
 examples = [
-    { code = '''obscure('4111111111111111', `4`) -> \"************1111\"''', description = "Credit card" },
-    { code = '''obscure('secret', `0`) -> \"******\"''', description = "Mask all" },
-    { code = '''obscure('password', `4`, '#') -> \"####word\"''', description = "Custom mask char" },
+    { code = '''obscure('4111111111111111', `4`) -> "************1111"''', description = "Credit card" },
+    { code = '''obscure('secret', `0`) -> "******"''', description = "Mask all" },
+    { code = '''obscure('password', `4`, '#') -> "####word"''', description = "Custom mask char" },
 ]
 features = ["core"]
 
@@ -4541,9 +4543,9 @@ category = "string"
 description = "Collapse multiple whitespace to single space"
 signature = "string -> string"
 examples = [
-    { code = '''normalize_whitespace('a  b  c') -> \"a b c\"''', description = "Multiple spaces" },
-    { code = '''normalize_whitespace('a\\n\\nb') -> \"a b\"''', description = "Newlines to space" },
-    { code = '''normalize_whitespace('hello') -> \"hello\"''', description = "Already normalized" },
+    { code = '''normalize_whitespace('a  b  c') -> "a b c"''', description = "Multiple spaces" },
+    { code = '''normalize_whitespace('a\\n\\nb') -> "a b"''', description = "Newlines to space" },
+    { code = '''normalize_whitespace('hello') -> "hello"''', description = "Already normalized" },
 ]
 features = ["core"]
 
@@ -4553,9 +4555,9 @@ category = "string"
 description = "Pad string on the left to reach target length"
 signature = "string, number, string -> string"
 examples = [
-    { code = '''pad_left('5', `3`, '0') -> \"005\"''', description = "Zero-pad number" },
-    { code = '''pad_left('hi', `5`, ' ') -> \"   hi\"''', description = "Right-align text" },
-    { code = '''pad_left('hello', `3`, '0') -> \"hello\"''', description = "Already long enough" },
+    { code = '''pad_left('5', `3`, '0') -> "005"''', description = "Zero-pad number" },
+    { code = '''pad_left('hi', `5`, ' ') -> "   hi"''', description = "Right-align text" },
+    { code = '''pad_left('hello', `3`, '0') -> "hello"''', description = "Already long enough" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4566,9 +4568,9 @@ category = "string"
 description = "Pad string on the right to reach target length"
 signature = "string, number, string -> string"
 examples = [
-    { code = '''pad_right('5', `3`, '0') -> \"500\"''', description = "Pad with zeros" },
-    { code = '''pad_right('hi', `5`, ' ') -> \"hi   \"''', description = "Left-align text" },
-    { code = '''pad_right('hello', `3`, '0') -> \"hello\"''', description = "Already long enough" },
+    { code = '''pad_right('5', `3`, '0') -> "500"''', description = "Pad with zeros" },
+    { code = '''pad_right('hi', `5`, ' ') -> "hi   "''', description = "Left-align text" },
+    { code = '''pad_right('hello', `3`, '0') -> "hello"''', description = "Already long enough" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4579,9 +4581,9 @@ category = "string"
 description = "Redact regex pattern matches with replacement"
 signature = "string, string, string? -> string"
 examples = [
-    { code = '''redact_pattern('email: test@example.com', '\\S+@\\S+', '[EMAIL]') -> \"email: [EMAIL]\"''', description = "Redact email" },
-    { code = '''redact_pattern('call 555-1234', '\\d{3}-\\d{4}', '[PHONE]') -> \"call [PHONE]\"''', description = "Redact phone" },
-    { code = '''redact_pattern('no match', 'xyz', '[X]') -> \"no match\"''', description = "No matches" },
+    { code = '''redact_pattern('email: test@example.com', '\\S+@\\S+', '[EMAIL]') -> "email: [EMAIL]"''', description = "Redact email" },
+    { code = '''redact_pattern('call 555-1234', '\\d{3}-\\d{4}', '[PHONE]') -> "call [PHONE]"''', description = "Redact phone" },
+    { code = '''redact_pattern('no match', 'xyz', '[X]') -> "no match"''', description = "No matches" },
 ]
 features = ["core"]
 
@@ -4591,9 +4593,9 @@ category = "string"
 description = "Repeat a string n times"
 signature = "string, number -> string"
 examples = [
-    { code = '''repeat('ab', `3`) -> \"ababab\"''', description = "Repeat 3 times" },
-    { code = '''repeat('-', `5`) -> \"-----\"''', description = "Create separator" },
-    { code = '''repeat('x', `0`) -> \"\"''', description = "Zero times" },
+    { code = '''repeat('ab', `3`) -> "ababab"''', description = "Repeat 3 times" },
+    { code = '''repeat('-', `5`) -> "-----"''', description = "Create separator" },
+    { code = '''repeat('x', `0`) -> ""''', description = "Zero times" },
 ]
 features = ["core"]
 
@@ -4603,9 +4605,9 @@ category = "string"
 description = "Replace occurrences of a substring. Use backtick-JSON syntax: replace(text, `\"\\n\"`, `\" \"`)"
 signature = "string, string, string -> string"
 examples = [
-    { code = '''replace(`"hello"`, `"l"`, `"L"`) -> \"heLLo\"''', description = "Replace all occurrences" },
-    { code = '''replace(`"line1\\nline2"`, `"\\n"`, `" "`) -> \"line1 line2\"''', description = "Replace newlines" },
-    { code = '''replace(`"aaa"`, `"a"`, `"b"`) -> \"bbb\"''', description = "Replace all" },
+    { code = '''replace(`"hello"`, `"l"`, `"L"`) -> "heLLo"''', description = "Replace all occurrences" },
+    { code = '''replace(`"line1\\nline2"`, `"\\n"`, `" "`) -> "line1 line2"''', description = "Replace newlines" },
+    { code = '''replace(`"aaa"`, `"a"`, `"b"`) -> "bbb"''', description = "Replace all" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4616,9 +4618,9 @@ category = "string"
 description = "Reverse a string"
 signature = "string -> string"
 examples = [
-    { code = '''reverse_string('hello') -> \"olleh\"''', description = "Reverse word" },
-    { code = '''reverse_string('ab') -> \"ba\"''', description = "Two chars" },
-    { code = '''reverse_string('') -> \"\"''', description = "Empty string" },
+    { code = '''reverse_string('hello') -> "olleh"''', description = "Reverse word" },
+    { code = '''reverse_string('ab') -> "ba"''', description = "Two chars" },
+    { code = '''reverse_string('') -> ""''', description = "Empty string" },
 ]
 features = ["core"]
 
@@ -4628,10 +4630,10 @@ category = "string"
 description = "Remove suffix from string if present"
 signature = "string, string -> string"
 examples = [
-    { code = '''rtrimstr('foobar', 'bar') -> \"foo\"''', description = "Remove suffix" },
-    { code = '''rtrimstr('hello.txt', '.txt') -> \"hello\"''', description = "Remove file extension" },
-    { code = '''rtrimstr('hello', 'xyz') -> \"hello\"''', description = "Suffix not present" },
-    { code = '''rtrimstr('barbar', 'bar') -> \"bar\"''', description = "Only removes once" },
+    { code = '''rtrimstr('foobar', 'bar') -> "foo"''', description = "Remove suffix" },
+    { code = '''rtrimstr('hello.txt', '.txt') -> "hello"''', description = "Remove file extension" },
+    { code = '''rtrimstr('hello', 'xyz') -> "hello"''', description = "Suffix not present" },
+    { code = '''rtrimstr('barbar', 'bar') -> "bar"''', description = "Only removes once" },
 ]
 features = ["core"]
 
@@ -4641,10 +4643,10 @@ category = "string"
 description = "Extract substring by start and end index"
 signature = "string, number, number -> string"
 examples = [
-    { code = '''slice('hello', `1`, `4`) -> \"ell\"''', description = "Middle slice" },
-    { code = '''slice('hello', `0`, `2`) -> \"he\"''', description = "From start" },
-    { code = '''slice('hello', `3`, `5`) -> \"lo\"''', description = "To end" },
-    { code = '''slice('abcdef', `2`, `4`) -> \"cd\"''', description = "Two characters" },
+    { code = '''slice('hello', `1`, `4`) -> "ell"''', description = "Middle slice" },
+    { code = '''slice('hello', `0`, `2`) -> "he"''', description = "From start" },
+    { code = '''slice('hello', `3`, `5`) -> "lo"''', description = "To end" },
+    { code = '''slice('abcdef', `2`, `4`) -> "cd"''', description = "Two characters" },
 ]
 features = ["core"]
 
@@ -4654,10 +4656,10 @@ category = "string"
 description = "Convert to snake_case"
 signature = "string -> string"
 examples = [
-    { code = '''snake_case('helloWorld') -> \"hello_world\"''', description = "From camelCase" },
-    { code = '''snake_case('HelloWorld') -> \"hello_world\"''', description = "From PascalCase" },
-    { code = '''snake_case('hello-world') -> \"hello_world\"''', description = "From kebab-case" },
-    { code = '''snake_case('HELLO_WORLD') -> \"hello_world\"''', description = "From UPPER_CASE" },
+    { code = '''snake_case('helloWorld') -> "hello_world"''', description = "From camelCase" },
+    { code = '''snake_case('HelloWorld') -> "hello_world"''', description = "From PascalCase" },
+    { code = '''snake_case('hello-world') -> "hello_world"''', description = "From kebab-case" },
+    { code = '''snake_case('HELLO_WORLD') -> "hello_world"''', description = "From UPPER_CASE" },
 ]
 features = ["core"]
 
@@ -4667,10 +4669,10 @@ category = "string"
 description = "Split string by delimiter. Use backtick-JSON syntax for literals: split(text, `\"\\n\"`) to split on newlines"
 signature = "string, string -> array"
 examples = [
-    { code = '''split(`"a,b,c"`, `","`) -> [\"a\", \"b\", \"c\"]''', description = "Basic split" },
-    { code = '''split(`"hello world"`, `" "`) -> [\"hello\", \"world\"]''', description = "Split by space" },
-    { code = '''split(`"line1\\nline2"`, `"\\n"`) -> [\"line1\", \"line2\"]''', description = "Split on newline" },
-    { code = '''split(`"no-delim"`, `","`) -> [\"no-delim\"]''', description = "No delimiter found" },
+    { code = '''split(`"a,b,c"`, `","`) -> ["a", "b", "c"]''', description = "Basic split" },
+    { code = '''split(`"hello world"`, `" "`) -> ["hello", "world"]''', description = "Split by space" },
+    { code = '''split(`"line1\\nline2"`, `"\\n"`) -> ["line1", "line2"]''', description = "Split on newline" },
+    { code = '''split(`"no-delim"`, `","`) -> ["no-delim"]''', description = "No delimiter found" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4681,10 +4683,10 @@ category = "string"
 description = "Printf-style string formatting"
 signature = "string, any... -> string"
 examples = [
-    { code = '''sprintf('Pi is %.2f', `3.14159`) -> \"Pi is 3.14\"''', description = "Float formatting" },
-    { code = '''sprintf('Hello %s', 'world') -> \"Hello world\"''', description = "String interpolation" },
-    { code = '''sprintf('%d items', `42`) -> \"42 items\"''', description = "Integer formatting" },
-    { code = '''sprintf('%s: %d', 'count', `5`) -> \"count: 5\"''', description = "Multiple args" },
+    { code = '''sprintf('Pi is %.2f', `3.14159`) -> "Pi is 3.14"''', description = "Float formatting" },
+    { code = '''sprintf('Hello %s', 'world') -> "Hello world"''', description = "String interpolation" },
+    { code = '''sprintf('%d items', `42`) -> "42 items"''', description = "Integer formatting" },
+    { code = '''sprintf('%s: %d', 'count', `5`) -> "count: 5"''', description = "Multiple args" },
 ]
 features = ["core"]
 
@@ -4694,10 +4696,10 @@ category = "string"
 description = "Extract substring by start index and length"
 signature = "string, number, number -> string"
 examples = [
-    { code = '''substr('hello', `1`, `3`) -> \"ell\"''', description = "From index 1, length 3" },
-    { code = '''substr('hello', `0`, `2`) -> \"he\"''', description = "From start" },
-    { code = '''substr('abcdef', `2`, `2`) -> \"cd\"''', description = "Middle portion" },
-    { code = '''substr('hello', `4`, `1`) -> \"o\"''', description = "Single character" },
+    { code = '''substr('hello', `1`, `3`) -> "ell"''', description = "From index 1, length 3" },
+    { code = '''substr('hello', `0`, `2`) -> "he"''', description = "From start" },
+    { code = '''substr('abcdef', `2`, `2`) -> "cd"''', description = "Middle portion" },
+    { code = '''substr('hello', `4`, `1`) -> "o"''', description = "Single character" },
 ]
 features = ["core"]
 
@@ -4707,10 +4709,10 @@ category = "string"
 description = "Convert to title case"
 signature = "string -> string"
 examples = [
-    { code = '''title('hello world') -> \"Hello World\"''', description = "Basic title case" },
-    { code = '''title('HELLO WORLD') -> \"Hello World\"''', description = "From uppercase" },
-    { code = '''title('hello') -> \"Hello\"''', description = "Single word" },
-    { code = '''title('a b c') -> \"A B C\"''', description = "Single letters" },
+    { code = '''title('hello world') -> "Hello World"''', description = "Basic title case" },
+    { code = '''title('HELLO WORLD') -> "Hello World"''', description = "From uppercase" },
+    { code = '''title('hello') -> "Hello"''', description = "Single word" },
+    { code = '''title('a b c') -> "A B C"''', description = "Single letters" },
 ]
 features = ["core"]
 
@@ -4720,10 +4722,10 @@ category = "string"
 description = "Remove leading and trailing whitespace"
 signature = "string -> string"
 examples = [
-    { code = '''trim('  hello  ') -> \"hello\"''', description = "Remove both sides" },
-    { code = '''trim('hello') -> \"hello\"''', description = "No whitespace" },
-    { code = '''trim('   ') -> \"\"''', description = "Only whitespace" },
-    { code = '''trim('\t\nhello\t\n') -> \"hello\"''', description = "Tabs and newlines" },
+    { code = '''trim('  hello  ') -> "hello"''', description = "Remove both sides" },
+    { code = '''trim('hello') -> "hello"''', description = "No whitespace" },
+    { code = '''trim('   ') -> ""''', description = "Only whitespace" },
+    { code = '''trim('\t\nhello\t\n') -> "hello"''', description = "Tabs and newlines" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4734,10 +4736,10 @@ category = "string"
 description = "Remove leading whitespace"
 signature = "string -> string"
 examples = [
-    { code = '''trim_left('  hello') -> \"hello\"''', description = "Remove leading spaces" },
-    { code = '''trim_left('hello  ') -> \"hello  \"''', description = "Trailing preserved" },
-    { code = '''trim_left('\t\thello') -> \"hello\"''', description = "Remove tabs" },
-    { code = '''trim_left('hello') -> \"hello\"''', description = "No change needed" },
+    { code = '''trim_left('  hello') -> "hello"''', description = "Remove leading spaces" },
+    { code = '''trim_left('hello  ') -> "hello  "''', description = "Trailing preserved" },
+    { code = '''trim_left('\t\thello') -> "hello"''', description = "Remove tabs" },
+    { code = '''trim_left('hello') -> "hello"''', description = "No change needed" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4748,10 +4750,10 @@ category = "string"
 description = "Remove trailing whitespace"
 signature = "string -> string"
 examples = [
-    { code = '''trim_right('hello  ') -> \"hello\"''', description = "Remove trailing spaces" },
-    { code = '''trim_right('  hello') -> \"  hello\"''', description = "Leading preserved" },
-    { code = '''trim_right('hello\t\t') -> \"hello\"''', description = "Remove tabs" },
-    { code = '''trim_right('hello') -> \"hello\"''', description = "No change needed" },
+    { code = '''trim_right('hello  ') -> "hello"''', description = "Remove trailing spaces" },
+    { code = '''trim_right('  hello') -> "  hello"''', description = "Leading preserved" },
+    { code = '''trim_right('hello\t\t') -> "hello"''', description = "Remove tabs" },
+    { code = '''trim_right('hello') -> "hello"''', description = "No change needed" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4762,10 +4764,10 @@ category = "string"
 description = "Convert string to uppercase"
 signature = "string -> string"
 examples = [
-    { code = '''upper('hello') -> \"HELLO\"''', description = "Basic uppercase" },
-    { code = '''upper('Hello World') -> \"HELLO WORLD\"''', description = "Mixed case" },
-    { code = '''upper('HELLO') -> \"HELLO\"''', description = "Already uppercase" },
-    { code = '''upper('abc123') -> \"ABC123\"''', description = "With numbers" },
+    { code = '''upper('hello') -> "HELLO"''', description = "Basic uppercase" },
+    { code = '''upper('Hello World') -> "HELLO WORLD"''', description = "Mixed case" },
+    { code = '''upper('HELLO') -> "HELLO"''', description = "Already uppercase" },
+    { code = '''upper('abc123') -> "ABC123"''', description = "With numbers" },
 ]
 jep = "JEP-014"
 features = ["core", "jep"]
@@ -4776,10 +4778,10 @@ category = "string"
 description = "Wrap text to specified width"
 signature = "string, number -> string"
 examples = [
-    { code = '''wrap('hello world', `5`) -> \"hello\\nworld\"''', description = "Wrap at word boundary" },
-    { code = '''wrap('a b c d e', `3`) -> \"a b\\nc d\\ne\"''', description = "Multiple wraps" },
-    { code = '''wrap('short', `10`) -> \"short\"''', description = "No wrap needed" },
-    { code = '''wrap('one two three', `7`) -> \"one two\\nthree\"''', description = "Longer text" },
+    { code = '''wrap('hello world', `5`) -> "hello\\nworld"''', description = "Wrap at word boundary" },
+    { code = '''wrap('a b c d e', `3`) -> "a b\\nc d\\ne"''', description = "Multiple wraps" },
+    { code = '''wrap('short', `10`) -> "short"''', description = "No wrap needed" },
+    { code = '''wrap('one two three', `7`) -> "one two\\nthree"''', description = "Longer text" },
 ]
 features = ["core"]
 
@@ -4829,8 +4831,8 @@ category = "text"
 description = "Estimate reading time"
 signature = "string -> string"
 examples = [
-    { code = '''reading_time('The quick brown fox') -> \"1 min read\"''', description = "Short text" },
-    { code = '''reading_time('') -> \"1 min read\"''', description = "Empty text minimum" },
+    { code = '''reading_time('The quick brown fox') -> "1 min read"''', description = "Short text" },
+    { code = '''reading_time('') -> "1 min read"''', description = "Empty text minimum" },
 ]
 features = ["core"]
 
@@ -5147,10 +5149,10 @@ category = "type"
 description = "Get the type of a value"
 signature = "any -> string"
 examples = [
-    { code = '''type_of(`42`) -> \"number\"''', description = "Number type" },
-    { code = '''type_of('hello') -> \"string\"''', description = "String type" },
-    { code = '''type_of([1, 2]) -> \"array\"''', description = "Array type" },
-    { code = '''type_of({a: 1}) -> \"object\"''', description = "Object type" },
+    { code = '''type_of(`42`) -> "number"''', description = "Number type" },
+    { code = '''type_of('hello') -> "string"''', description = "String type" },
+    { code = '''type_of([1, 2]) -> "array"''', description = "Array type" },
+    { code = '''type_of({a: 1}) -> "object"''', description = "Object type" },
 ]
 features = ["core"]
 
@@ -5160,9 +5162,9 @@ category = "type"
 description = "Intelligently parse strings to numbers, booleans, and nulls"
 signature = "any -> any"
 examples = [
-    { code = '''auto_parse({num: \"42\", bool: \"true\", nil: \"null\"}) -> {num: 42, bool: true, nil: null}''', description = "Parse mixed types" },
-    { code = '''auto_parse([\"42\", \"true\", \"hello\"]) -> [42, true, \"hello\"]''', description = "Parse array" },
-    { code = '''auto_parse({a: {b: \"123\"}}) -> {a: {b: 123}}''', description = "Nested parsing" },
+    { code = '''auto_parse({num: "42", bool: "true", nil: "null"}) -> {num: 42, bool: true, nil: null}''', description = "Parse mixed types" },
+    { code = '''auto_parse(["42", "true", "hello"]) -> [42, true, "hello"]''', description = "Parse array" },
+    { code = '''auto_parse({a: {b: "123"}}) -> {a: {b: 123}}''', description = "Nested parsing" },
 ]
 features = ["core"]
 
@@ -5251,10 +5253,10 @@ category = "url"
 description = "URL decode a string"
 signature = "string -> string"
 examples = [
-    { code = '''url_decode('hello%20world') -> \"hello world\"''', description = "Decode space" },
-    { code = '''url_decode('a%2Bb') -> \"a+b\"''', description = "Decode plus sign" },
-    { code = '''url_decode('100%25') -> \"100%\"''', description = "Decode percent" },
-    { code = '''url_decode('hello') -> \"hello\"''', description = "No encoding" },
+    { code = '''url_decode('hello%20world') -> "hello world"''', description = "Decode space" },
+    { code = '''url_decode('a%2Bb') -> "a+b"''', description = "Decode plus sign" },
+    { code = '''url_decode('100%25') -> "100%"''', description = "Decode percent" },
+    { code = '''url_decode('hello') -> "hello"''', description = "No encoding" },
 ]
 features = ["core"]
 
@@ -5264,10 +5266,10 @@ category = "url"
 description = "URL encode a string"
 signature = "string -> string"
 examples = [
-    { code = '''url_encode('hello world') -> \"hello%20world\"''', description = "Encode space" },
-    { code = '''url_encode('a+b') -> \"a%2Bb\"''', description = "Encode plus" },
-    { code = '''url_encode('100%') -> \"100%25\"''', description = "Encode percent" },
-    { code = '''url_encode('hello') -> \"hello\"''', description = "No special chars" },
+    { code = '''url_encode('hello world') -> "hello%20world"''', description = "Encode space" },
+    { code = '''url_encode('a+b') -> "a%2Bb"''', description = "Encode plus" },
+    { code = '''url_encode('100%') -> "100%25"''', description = "Encode percent" },
+    { code = '''url_encode('hello') -> "hello"''', description = "No special chars" },
 ]
 features = ["core"]
 
@@ -5294,7 +5296,7 @@ category = "utility"
 description = "Return first non-null value"
 signature = "any... -> any"
 examples = [
-    { code = '''coalesce(`null`, `null`, 'value') -> \"value\"''', description = "Skip nulls" },
+    { code = '''coalesce(`null`, `null`, 'value') -> "value"''', description = "Skip nulls" },
     { code = "coalesce(field1, field2, 'default') -> first non-null", description = "Field fallback" },
     { code = "coalesce('first', 'second') -> 'first'", description = "First wins" },
     { code = "coalesce(`null`, `null`) -> null", description = "All null" },
@@ -5307,7 +5309,7 @@ category = "utility"
 description = "Return default value if null"
 signature = "any, any -> any"
 examples = [
-    { code = '''default(`null`, 'fallback') -> \"fallback\"''', description = "Null uses default" },
+    { code = '''default(`null`, 'fallback') -> "fallback"''', description = "Null uses default" },
     { code = "default('value', 'fallback') -> 'value'", description = "Non-null keeps value" },
     { code = "default(missing_field, `0`) -> 0", description = "Missing field default" },
     { code = "default('', 'fallback') -> ''", description = "Empty string not null" },
@@ -5320,8 +5322,8 @@ category = "utility"
 description = "Conditional expression"
 signature = "boolean, any, any -> any"
 examples = [
-    { code = '''if(`true`, 'yes', 'no') -> \"yes\"''', description = "True branch" },
-    { code = '''if(`false`, 'yes', 'no') -> \"no\"''', description = "False branch" },
+    { code = '''if(`true`, 'yes', 'no') -> "yes"''', description = "True branch" },
+    { code = '''if(`false`, 'yes', 'no') -> "no"''', description = "False branch" },
     { code = "if(age >= `18`, 'adult', 'minor') -> depends", description = "Conditional logic" },
     { code = "if(is_empty(arr), 'none', first(arr)) -> value or none", description = "Safe access" },
 ]
@@ -5333,9 +5335,9 @@ category = "utility"
 description = "Parse JSON string"
 signature = "string -> any"
 examples = [
-    { code = '''json_decode('{\"a\": 1}') -> {a: 1}''', description = "Parse object" },
+    { code = '''json_decode('{"a": 1}') -> {a: 1}''', description = "Parse object" },
     { code = '''json_decode('[1, 2, 3]') -> [1, 2, 3]''', description = "Parse array" },
-    { code = '''json_decode('\"hello\"') -> \"hello\"''', description = "Parse string" },
+    { code = '''json_decode('"hello"') -> "hello"''', description = "Parse string" },
     { code = "json_decode(json_field) -> parsed", description = "Parse field" },
 ]
 features = ["core"]
@@ -5346,9 +5348,9 @@ category = "utility"
 description = "Serialize value to JSON string"
 signature = "any -> string"
 examples = [
-    { code = '''json_encode({a: 1}) -> \"{\\\"a\\\":1}\"''', description = "Encode object" },
-    { code = '''json_encode([1, 2, 3]) -> \"[1,2,3]\"''', description = "Encode array" },
-    { code = '''json_encode('hello') -> \"\\\"hello\\\"\"''', description = "Encode string" },
+    { code = '''json_encode({a: 1}) -> "{\"a\":1}"''', description = "Encode object" },
+    { code = '''json_encode([1, 2, 3]) -> "[1,2,3]"''', description = "Encode array" },
+    { code = '''json_encode('hello') -> "\"hello\""''', description = "Encode string" },
     { code = "json_encode(data) -> JSON string", description = "Encode any value" },
 ]
 aliases = ["to_json"]
@@ -5375,7 +5377,7 @@ signature = "-> number"
 examples = [
     { code = "now() -> 1699900000", description = "Current timestamp" },
     { code = "now() - 3600 -> one hour ago", description = "Subtract seconds" },
-    { code = "now() + 86400 -> tomorrow", description = "Add one day" },
+    { code = "add(now(), `86400`) -> tomorrow", description = "Add one day" },
     { code = "from_epoch(now()) -> current ISO", description = "Convert to string" },
 ]
 features = ["core"]
@@ -5388,7 +5390,7 @@ signature = "-> number"
 examples = [
     { code = "now_ms() -> 1699900000000", description = "Current time in ms" },
     { code = "now_ms() - start_ms -> elapsed ms", description = "Calculate duration" },
-    { code = "now_ms() / `1000` -> seconds", description = "Convert to seconds" },
+    { code = "divide(now_ms(), `1000`) -> seconds", description = "Convert to seconds" },
     { code = "from_epoch_ms(now_ms()) -> current ISO", description = "Convert to string" },
 ]
 features = ["core"]
@@ -5399,7 +5401,7 @@ category = "utility"
 description = "Pretty-print value as formatted JSON string"
 signature = "any, number? -> string"
 examples = [
-    { code = '''pretty({a: 1}) -> \"{\n  \\\"a\\\": 1\n}\"''', description = "Default 2-space indent" },
+    { code = '''pretty({a: 1}) -> "{\n  \"a\": 1\n}"''', description = "Default 2-space indent" },
     { code = '''pretty({a: 1}, `4`) -> 4-space indent''', description = "Custom indent" },
     { code = "pretty(config) -> readable JSON", description = "Format for display" },
     { code = "sprintf('Config:\\n%s', pretty(@)) -> embedded", description = "Embed in output" },
@@ -5416,7 +5418,7 @@ category = "uuid"
 description = "Generate a UUID v4"
 signature = "-> string"
 examples = [
-    { code = '''uuid() -> \"550e8400-e29b-41d4-a716-446655440000\"''', description = "Generate UUID" },
+    { code = '''uuid() -> "550e8400-e29b-41d4-a716-446655440000"''', description = "Generate UUID" },
     { code = "uuid() -> random unique ID", description = "Each call is unique" },
     { code = "{id: uuid(), name: 'item'} -> with UUID", description = "Add ID to object" },
 ]
@@ -5516,7 +5518,7 @@ category = "validation"
 description = "Check if string is valid JSON"
 signature = "string -> boolean"
 examples = [
-    { code = '''is_json('{\"a\": 1}') -> true''', description = "Valid JSON object" },
+    { code = '''is_json('{"a": 1}') -> true''', description = "Valid JSON object" },
     { code = "is_json('[1, 2, 3]') -> true", description = "Valid JSON array" },
     { code = "is_json('not json') -> false", description = "Invalid JSON" },
 ]
@@ -5599,8 +5601,8 @@ signature = "array -> string"
 examples = [
     { code = '''to_csv(['a', 'b', 'c']) -> "a,b,c"''', description = "Simple strings" },
     { code = '''to_csv(['hello', `42`, `true`, `null`]) -> "hello,42,true,"''', description = "Mixed types" },
-    { code = '''to_csv(['hello, world', 'test']) -> "\"hello, world\",test"''', description = "Value with comma is quoted" },
-    { code = '''to_csv(['say "hello"', 'test']) -> "\"say \"\"hello\"\"\",test"''', description = "Quotes are doubled" },
+    { code = '''to_csv(['hello, world', 'test']) -> ""hello, world",test"''', description = "Value with comma is quoted" },
+    { code = '''to_csv(['say "hello"', 'test']) -> ""say ""hello""",test"''', description = "Quotes are doubled" },
 ]
 features = ["format"]
 
@@ -5647,7 +5649,7 @@ description = "Parse CSV string into array of arrays (jq parity)"
 signature = "string -> array"
 examples = [
     { code = '''from_csv("a,b,c\\n1,2,3") -> [["a", "b", "c"], ["1", "2", "3"]]''', description = "Basic CSV parsing" },
-    { code = '''from_csv("\"hello, world\",test") -> [["hello, world", "test"]]''', description = "Quoted fields with commas" },
+    { code = '''from_csv(""hello, world",test") -> [["hello, world", "test"]]''', description = "Quoted fields with commas" },
     { code = '''from_csv("") -> []''', description = "Empty string returns empty array" },
 ]
 features = ["format"]
@@ -5686,7 +5688,7 @@ category = "utility"
 description = "Get a single environment variable by name"
 signature = "string -> string | null"
 examples = [
-    { code = '''get_env('HOME') -> \"/Users/josh\"''', description = "Get home directory" },
+    { code = '''get_env('HOME') -> "/Users/josh"''', description = "Get home directory" },
     { code = "get_env('PATH') -> system PATH", description = "Get PATH" },
     { code = "get_env('MISSING') -> null", description = "Returns null if not set" },
     { code = "default(get_env('PORT'), '8080') -> with fallback", description = "With default value" },
@@ -5703,9 +5705,9 @@ category = "language"
 description = "Detect the language of text, returning the native language name"
 signature = "string -> string | null"
 examples = [
-    { code = '''detect_language('This is English text.') -> \"English\"''', description = "Detect English" },
-    { code = '''detect_language('Esto es texto en español.') -> \"Español\"''', description = "Detect Spanish (native name)" },
-    { code = '''detect_language('Ceci est du texte français.') -> \"Français\"''', description = "Detect French (native name)" },
+    { code = '''detect_language('This is English text.') -> "English"''', description = "Detect English" },
+    { code = '''detect_language('Esto es texto en español.') -> "Español"''', description = "Detect Spanish (native name)" },
+    { code = '''detect_language('Ceci est du texte français.') -> "Français"''', description = "Detect French (native name)" },
     { code = "detect_language('') -> null", description = "Empty or undetectable returns null" },
 ]
 features = ["core"]
@@ -5716,9 +5718,9 @@ category = "language"
 description = "Detect the language of text, returning the ISO 639-3 code"
 signature = "string -> string | null"
 examples = [
-    { code = '''detect_language_iso('This is English text.') -> \"eng\"''', description = "English ISO code" },
-    { code = '''detect_language_iso('Esto es texto en español.') -> \"spa\"''', description = "Spanish ISO code" },
-    { code = '''detect_language_iso('Dies ist deutscher Text.') -> \"deu\"''', description = "German ISO code" },
+    { code = '''detect_language_iso('This is English text.') -> "eng"''', description = "English ISO code" },
+    { code = '''detect_language_iso('Esto es texto en español.') -> "spa"''', description = "Spanish ISO code" },
+    { code = '''detect_language_iso('Dies ist deutscher Text.') -> "deu"''', description = "German ISO code" },
     { code = "detect_language_iso('') -> null", description = "Empty or undetectable returns null" },
 ]
 features = ["core"]
@@ -5729,10 +5731,10 @@ category = "language"
 description = "Detect the script (writing system) of text"
 signature = "string -> string | null"
 examples = [
-    { code = '''detect_script('Hello world') -> \"Latin\"''', description = "Latin script" },
-    { code = '''detect_script('Привет мир') -> \"Cyrillic\"''', description = "Cyrillic script" },
-    { code = '''detect_script('مرحبا بالعالم') -> \"Arabic\"''', description = "Arabic script" },
-    { code = '''detect_script('こんにちは') -> \"Hiragana\"''', description = "Japanese Hiragana" },
+    { code = '''detect_script('Hello world') -> "Latin"''', description = "Latin script" },
+    { code = '''detect_script('Привет мир') -> "Cyrillic"''', description = "Cyrillic script" },
+    { code = '''detect_script('مرحبا بالعالم') -> "Arabic"''', description = "Arabic script" },
+    { code = '''detect_script('こんにちは') -> "Hiragana"''', description = "Japanese Hiragana" },
 ]
 features = ["core"]
 
@@ -6059,7 +6061,7 @@ category = "string"
 description = "Lowercase every character (no word splitting; same as lower)"
 signature = "string -> string"
 examples = [
-    { code = '''lower_case('fooBar') -> \"foobar\"''', description = "Per-character lowercase" },
+    { code = '''lower_case('fooBar') -> "foobar"''', description = "Per-character lowercase" },
 ]
 features = ["core"]
 
@@ -6069,7 +6071,7 @@ category = "string"
 description = "Uppercase every character (no word splitting; same as upper)"
 signature = "string -> string"
 examples = [
-    { code = '''upper_case('fooBar') -> \"FOOBAR\"''', description = "Per-character uppercase" },
+    { code = '''upper_case('fooBar') -> "FOOBAR"''', description = "Per-character uppercase" },
 ]
 features = ["core"]
 
@@ -6079,8 +6081,8 @@ category = "string"
 description = "Convert to Start Case: capitalize each word, lowercase the rest, space-separated"
 signature = "string -> string"
 examples = [
-    { code = '''start_case('hello_world') -> \"Hello World\"''', description = "From snake_case" },
-    { code = '''start_case('helloWorld') -> \"Hello World\"''', description = "From camelCase" },
+    { code = '''start_case('hello_world') -> "Hello World"''', description = "From snake_case" },
+    { code = '''start_case('helloWorld') -> "Hello World"''', description = "From camelCase" },
 ]
 features = ["core"]
 
@@ -6090,8 +6092,8 @@ category = "string"
 description = "Convert to Title Case with space-separated capitalized words"
 signature = "string -> string"
 examples = [
-    { code = '''title_case('hello_world') -> \"Hello World\"''', description = "From snake_case" },
-    { code = '''title_case('fooBar') -> \"Foo Bar\"''', description = "From camelCase" },
+    { code = '''title_case('hello_world') -> "Hello World"''', description = "From snake_case" },
+    { code = '''title_case('fooBar') -> "Foo Bar"''', description = "From camelCase" },
 ]
 features = ["core"]
 
@@ -6101,8 +6103,8 @@ category = "string"
 description = "Convert to Train-Case: capitalized words joined by hyphens"
 signature = "string -> string"
 examples = [
-    { code = '''train_case('hello_world') -> \"Hello-World\"''', description = "From snake_case" },
-    { code = '''train_case('fooBar') -> \"Foo-Bar\"''', description = "From camelCase" },
+    { code = '''train_case('hello_world') -> "Hello-World"''', description = "From snake_case" },
+    { code = '''train_case('fooBar') -> "Foo-Bar"''', description = "From camelCase" },
 ]
 features = ["core"]
 
@@ -6112,8 +6114,8 @@ category = "string"
 description = "Convert to PascalCase (UpperCamelCase) with no separators"
 signature = "string -> string"
 examples = [
-    { code = '''pascal_case('hello_world') -> \"HelloWorld\"''', description = "From snake_case" },
-    { code = '''pascal_case('hello-world') -> \"HelloWorld\"''', description = "From kebab-case" },
+    { code = '''pascal_case('hello_world') -> "HelloWorld"''', description = "From snake_case" },
+    { code = '''pascal_case('hello-world') -> "HelloWorld"''', description = "From kebab-case" },
 ]
 features = ["core"]
 
@@ -6123,8 +6125,8 @@ category = "string"
 description = "Convert to SHOUTY_SNAKE_CASE (uppercase words joined by underscores)"
 signature = "string -> string"
 examples = [
-    { code = '''shouty_snake_case('helloWorld') -> \"HELLO_WORLD\"''', description = "From camelCase" },
-    { code = '''shouty_snake_case('hello-world') -> \"HELLO_WORLD\"''', description = "From kebab-case" },
+    { code = '''shouty_snake_case('helloWorld') -> "HELLO_WORLD"''', description = "From camelCase" },
+    { code = '''shouty_snake_case('hello-world') -> "HELLO_WORLD"''', description = "From kebab-case" },
 ]
 features = ["core"]
 
@@ -6134,8 +6136,8 @@ category = "string"
 description = "Convert to SHOUTY-KEBAB-CASE (uppercase words joined by hyphens)"
 signature = "string -> string"
 examples = [
-    { code = '''shouty_kebab_case('helloWorld') -> \"HELLO-WORLD\"''', description = "From camelCase" },
-    { code = '''shouty_kebab_case('hello_world') -> \"HELLO-WORLD\"''', description = "From snake_case" },
+    { code = '''shouty_kebab_case('helloWorld') -> "HELLO-WORLD"''', description = "From camelCase" },
+    { code = '''shouty_kebab_case('hello_world') -> "HELLO-WORLD"''', description = "From snake_case" },
 ]
 features = ["core"]
 
@@ -6145,8 +6147,8 @@ category = "string"
 description = "Remove diacritical marks by mapping Latin-1 accented characters to ASCII equivalents"
 signature = "string -> string"
 examples = [
-    { code = '''deburr('déjà vu') -> \"deja vu\"''', description = "Strips accents" },
-    { code = '''deburr('hello') -> \"hello\"''', description = "Plain ASCII unchanged" },
+    { code = '''deburr('déjà vu') -> "deja vu"''', description = "Strips accents" },
+    { code = '''deburr('hello') -> "hello"''', description = "Plain ASCII unchanged" },
 ]
 features = ["core"]
 
@@ -6156,7 +6158,7 @@ category = "string"
 description = "Escape HTML special characters (& < > \" ') into entities"
 signature = "string -> string"
 examples = [
-    { code = '''escape('a < b & c') -> \"a &lt; b &amp; c\"''', description = "Escapes < and &" },
+    { code = '''escape('a < b & c') -> "a &lt; b &amp; c"''', description = "Escapes < and &" },
 ]
 features = ["core"]
 
@@ -6166,7 +6168,7 @@ category = "string"
 description = "Unescape HTML entities (&amp; &lt; &gt; &quot; &#39;) back to characters"
 signature = "string -> string"
 examples = [
-    { code = '''unescape('a &lt; b &amp; c') -> \"a < b & c\"''', description = "Unescapes &lt; and &amp;" },
+    { code = '''unescape('a &lt; b &amp; c') -> "a < b & c"''', description = "Unescapes &lt; and &amp;" },
 ]
 features = ["core"]
 
@@ -6176,7 +6178,7 @@ category = "string"
 description = "Escape regular-expression metacharacters with a backslash"
 signature = "string -> string"
 examples = [
-    { code = '''escape_regex('(group)') -> \"\\(group\\)\"''', description = "Escapes parentheses" },
+    { code = '''escape_regex('(group)') -> "\\(group\\)"''', description = "Escapes parentheses" },
 ]
 features = ["core"]
 
@@ -6186,8 +6188,8 @@ category = "string"
 description = "Substitute placeholders in a template using positional ({0}) or named ({key}) references"
 signature = "string, any -> string"
 examples = [
-    { code = '''format('Hello {0}', 'World') -> \"Hello World\"''', description = "Positional substitution" },
-    { code = '''format('Hello {name}', {name: 'World'}) -> \"Hello World\"''', description = "Named substitution" },
+    { code = '''format('Hello {0}', 'World') -> "Hello World"''', description = "Positional substitution" },
+    { code = '''format('Hello {name}', {name: 'World'}) -> "Hello World"''', description = "Named substitution" },
 ]
 features = ["core"]
 
@@ -6197,8 +6199,8 @@ category = "string"
 description = "Convert an identifier to a human-readable phrase (first word capitalized, rest lowercased)"
 signature = "string -> string"
 examples = [
-    { code = '''humanize('first_name') -> \"First name\"''', description = "From snake_case" },
-    { code = '''humanize('helloWorld') -> \"Hello world\"''', description = "From camelCase" },
+    { code = '''humanize('first_name') -> "First name"''', description = "From snake_case" },
+    { code = '''humanize('helloWorld') -> "Hello world"''', description = "From camelCase" },
 ]
 features = ["core"]
 
@@ -6219,8 +6221,8 @@ category = "string"
 description = "Truncate to a maximum length, appending a suffix (default \"...\") that counts toward the length"
 signature = "string, number -> string"
 examples = [
-    { code = '''truncate('hello world', `5`) -> \"he...\"''', description = "Truncate to 5 chars incl ellipsis" },
-    { code = '''truncate('hi', `10`) -> \"hi\"''', description = "Shorter than max, unchanged" },
+    { code = '''truncate('hello world', `5`) -> "he..."''', description = "Truncate to 5 chars incl ellipsis" },
+    { code = '''truncate('hi', `10`) -> "hi"''', description = "Shorter than max, unchanged" },
 ]
 features = ["core"]
 

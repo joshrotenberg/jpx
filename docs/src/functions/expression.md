@@ -8,30 +8,30 @@ Higher-order functions that evaluate JMESPath expression references.
 
 | Function | Signature | Description |
 |----------|-----------|-------------|
-| [`all_expr`](#all_expr) | `array, expression -> boolean` | Return true if every element satisfies the expression (short-circuits on false) |
-| [`any_expr`](#any_expr) | `array, expression -> boolean` | Return true if any element satisfies the expression (short-circuits) |
+| [`all_expr`](#all_expr) | `expression, array -> boolean` | Return true if every element satisfies the expression (short-circuits on false) |
+| [`any_expr`](#any_expr) | `expression, array -> boolean` | Return true if any element satisfies the expression (short-circuits) |
 | [`apply`](#apply) | `object\|string, ...any -> any` | Apply a partial function or invoke a function by name with arguments |
 | [`count_by`](#count_by) | `expref, array -> object` | Count occurrences grouped by expression result |
-| [`count_expr`](#count_expr) | `array, expression -> number` | Count how many elements satisfy the expression |
+| [`count_expr`](#count_expr) | `expression, array -> number` | Count how many elements satisfy the expression |
 | [`dense_rank`](#dense_rank) | `expref, array -> array` | Assign ranks without gaps for ties (1, 2, 2, 3) |
 | [`drop_while`](#drop_while) | `expref, array -> array` | Drop elements from array while expression is truthy |
 | [`every`](#every) | `expref, array -> boolean` | Check if all elements match (alias for all_expr) |
-| [`filter_expr`](#filter_expr) | `array, expression -> array` | Keep elements where JMESPath expression evaluates to truthy value |
-| [`find_expr`](#find_expr) | `array, expression -> any` | Return first element where expression is truthy, or null if none match |
-| [`find_index_expr`](#find_index_expr) | `array, expression -> number \| null` | Return zero-based index of first matching element, or -1 if none match |
-| [`flat_map_expr`](#flat_map_expr) | `array, expression -> array` | Apply expression to each element and flatten all results into one array |
+| [`filter_expr`](#filter_expr) | `expression, array -> array` | Keep elements where JMESPath expression evaluates to truthy value |
+| [`find_expr`](#find_expr) | `expression, array -> any` | Return first element where expression is truthy, or null if none match |
+| [`find_index_expr`](#find_index_expr) | `expression, array -> number \| null` | Return zero-based index of first matching element, or -1 if none match |
+| [`flat_map_expr`](#flat_map_expr) | `expression, array -> array` | Apply expression to each element and flatten all results into one array |
 | [`fold`](#fold) | `expref, array, any -> any` | Alias for reduce_expr - reduce array to single value using accumulator expression |
 | [`group_by_expr`](#group_by_expr) | `expression, array -> object` | Group elements into object keyed by expression result (legacy alias, prefer group_by(array, &expr)) |
-| [`map_expr`](#map_expr) | `array, expression -> array` | Apply a JMESPath expression to each element, returning transformed array |
+| [`map_expr`](#map_expr) | `expression, array -> array` | Apply a JMESPath expression to each element, returning transformed array |
 | [`map_keys`](#map_keys) | `expref, object -> object` | Transform object keys using expression |
 | [`map_values`](#map_values) | `expref, object -> object` | Transform object values using expression |
 | [`mapcat`](#mapcat) | `expref, array -> array` | Apply expression to each element and concatenate all results (Clojure-style alias for flat_map_expr) |
-| [`max_by_expr`](#max_by_expr) | `array, expression -> any` | Return element with largest expression result, or null for empty array |
-| [`min_by_expr`](#min_by_expr) | `array, expression -> any` | Return element with smallest expression result, or null for empty array |
+| [`max_by_expr`](#max_by_expr) | `expression, array -> any` | Return element with largest expression result, or null for empty array |
+| [`min_by_expr`](#min_by_expr) | `expression, array -> any` | Return element with smallest expression result, or null for empty array |
 | [`none`](#none) | `expref, array -> boolean` | Return true if no elements satisfy the expression (opposite of any_expr/some) |
 | [`order_by`](#order_by) | `array, array[[string, string]] -> array` | Sort array by multiple fields with ascending/descending control |
 | [`partial`](#partial) | `string, ...any -> object` | Create a partial function with some arguments pre-filled |
-| [`partition_expr`](#partition_expr) | `array, expression -> array` | Split array into [matches, non-matches] based on expression |
+| [`partition_expr`](#partition_expr) | `expression, array -> array` | Split array into [matches, non-matches] based on expression |
 | [`pivot`](#pivot) | `array, expression, expression -> object` | Transform array of objects into object using key/value exprefs |
 | [`rank`](#rank) | `expref, array -> array` | Assign ranks with gaps for ties (1, 2, 2, 4) |
 | [`recurse`](#recurse) | `any -> array` | Collect all nested values recursively (jq parity) |
@@ -41,9 +41,9 @@ Higher-order functions that evaluate JMESPath expression references.
 | [`reject`](#reject) | `expref, array -> array` | Keep elements where expression is falsy (inverse of filter_expr) |
 | [`scan_expr`](#scan_expr) | `expref, array, any -> array` | Like reduce but returns array of intermediate accumulator values |
 | [`some`](#some) | `expref, array -> boolean` | Check if any element matches (alias for any_expr) |
-| [`sort_by_expr`](#sort_by_expr) | `array, expression -> array` | Sort array by expression result in ascending order |
+| [`sort_by_expr`](#sort_by_expr) | `expression, array -> array` | Sort array by expression result in ascending order |
 | [`take_while`](#take_while) | `expref, array -> array` | Take elements from array while expression is truthy |
-| [`unique_by_expr`](#unique_by_expr) | `array, expression -> array` | Remove duplicates by expression result, keeping first occurrence |
+| [`unique_by_expr`](#unique_by_expr) | `expression, array -> array` | Remove duplicates by expression result, keeping first occurrence |
 | [`unpivot`](#unpivot) | `object -> array` | Transform object into array of {key, value} pairs (inverse of pivot) |
 | [`until_expr`](#until_expr) | `any, expression, expression -> array` | Loop until condition becomes true, collecting intermediate values (jq parity) |
 | [`walk`](#walk) | `expref, any -> any` | Recursively apply expression to all components of a value (bottom-up) |
@@ -57,7 +57,7 @@ Higher-order functions that evaluate JMESPath expression references.
 
 Return true if every element satisfies the expression (short-circuits on false)
 
-**Signature:** `array, expression -> boolean`
+**Signature:** `expression, array -> boolean`
 
 **Aliases:** `every`
 
@@ -65,13 +65,13 @@ Return true if every element satisfies the expression (short-circuits on false)
 
 ```text
 # All positive
-all_expr([1, 2, 3], &@ > `0`) -> true
+all_expr(&@ > `0`, [1, 2, 3]) -> true
 # Not all > 2
-all_expr([1, 2, 3], &@ > `2`) -> false
+all_expr(&@ > `2`, [1, 2, 3]) -> false
 # Empty array is true
-all_expr([], &@ > `0`) -> true
+all_expr(&@ > `0`, []) -> true
 # Check all adults
-all_expr(users, &age >= `18`) -> true/false
+all_expr(&age >= `18`, users) -> true/false
 ```
 
 <a id="some"></a>
@@ -79,7 +79,7 @@ all_expr(users, &age >= `18`) -> true/false
 
 Return true if any element satisfies the expression (short-circuits)
 
-**Signature:** `array, expression -> boolean`
+**Signature:** `expression, array -> boolean`
 
 **Aliases:** `some`
 
@@ -87,13 +87,13 @@ Return true if any element satisfies the expression (short-circuits)
 
 ```text
 # At least one > 2
-any_expr([1, 2, 3], &@ > `2`) -> true
+any_expr(&@ > `2`, [1, 2, 3]) -> true
 # None > 5
-any_expr([1, 2, 3], &@ > `5`) -> false
+any_expr(&@ > `5`, [1, 2, 3]) -> false
 # Empty array is false
-any_expr([], &@ > `0`) -> false
+any_expr(&@ > `0`, []) -> false
 # Any active user
-any_expr(users, &status == 'active') -> true/false
+any_expr(&status == 'active', users) -> true/false
 ```
 
 ### apply
@@ -106,7 +106,7 @@ Apply a partial function or invoke a function by name with arguments
 
 ```text
 # Apply partial function
-apply(partial('join', `\"-\"`), `[\"a\", \"b\"]`) -> 'a-b' 
+apply(partial('join', `"-"`), `["a", "b"]`) -> 'a-b' 
 # Call function by name
 apply('length', 'hello') -> 5
 # Call with multiple args
@@ -138,19 +138,19 @@ count_by(&category, []) -> {}
 
 Count how many elements satisfy the expression
 
-**Signature:** `array, expression -> number`
+**Signature:** `expression, array -> number`
 
 **Examples:**
 
 ```text
 # Count > 1
-count_expr([1, 2, 3], &@ > `1`) -> 2
+count_expr(&@ > `1`, [1, 2, 3]) -> 2
 # None match
-count_expr([1, 2, 3], &@ > `5`) -> 0
+count_expr(&@ > `5`, [1, 2, 3]) -> 0
 # Count active users
-count_expr(users, &active == `true`) -> 5
+count_expr(&active == `true`, users) -> 5
 # Empty array
-count_expr([], &@ > `0`) -> 0
+count_expr(&@ > `0`, []) -> 0
 ```
 
 ### dense_rank
@@ -213,7 +213,7 @@ every(&@ > `0`, []) -> true
 
 Keep elements where JMESPath expression evaluates to truthy value
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Aliases:** `filter`
 
@@ -221,51 +221,51 @@ Keep elements where JMESPath expression evaluates to truthy value
 
 ```text
 # Filter numbers
-filter_expr([1, 2, 3], &@ > `1`) -> [2, 3]
+filter_expr(&@ > `1`, [1, 2, 3]) -> [2, 3]
 # Filter objects by field
-filter_expr(users, &age >= `18`) -> [adult users]
+filter_expr(&age >= `18`, users) -> [adult users]
 # Filter empty strings
-filter_expr(['a', '', 'b'], &length(@) > `0`) -> ['a', 'b']
+filter_expr(&length(@) > `0`, ['a', '', 'b']) -> ['a', 'b']
 # Empty array returns empty
-filter_expr([], &@ > `0`) -> []
+filter_expr(&@ > `0`, []) -> []
 ```
 
 ### find_expr
 
 Return first element where expression is truthy, or null if none match
 
-**Signature:** `array, expression -> any`
+**Signature:** `expression, array -> any`
 
 **Examples:**
 
 ```text
 # First > 1
-find_expr([1, 2, 3], &@ > `1`) -> 2
+find_expr(&@ > `1`, [1, 2, 3]) -> 2
 # None found
-find_expr([1, 2, 3], &@ > `5`) -> null
+find_expr(&@ > `5`, [1, 2, 3]) -> null
 # Find user
-find_expr(users, &name == 'alice') -> {name: 'alice', ...}
+find_expr(&name == 'alice', users) -> {name: 'alice', ...}
 # Empty array
-find_expr([], &@ > `0`) -> null
+find_expr(&@ > `0`, []) -> null
 ```
 
 ### find_index_expr
 
 Return zero-based index of first matching element, or -1 if none match
 
-**Signature:** `array, expression -> number | null`
+**Signature:** `expression, array -> number | null`
 
 **Examples:**
 
 ```text
 # Index of first > 1
-find_index_expr([1, 2, 3], &@ > `1`) -> 1
+find_index_expr(&@ > `1`, [1, 2, 3]) -> 1
 # Not found
-find_index_expr([1, 2, 3], &@ > `5`) -> -1
+find_index_expr(&@ > `5`, [1, 2, 3]) -> -1
 # Exact match
-find_index_expr([5, 10, 15], &@ == `10`) -> 1
+find_index_expr(&@ == `10`, [5, 10, 15]) -> 1
 # Empty array
-find_index_expr([], &@ > `0`) -> -1
+find_index_expr(&@ > `0`, []) -> -1
 ```
 
 <a id="mapcat"></a>
@@ -273,7 +273,7 @@ find_index_expr([], &@ > `0`) -> -1
 
 Apply expression to each element and flatten all results into one array
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Aliases:** `mapcat`
 
@@ -281,13 +281,13 @@ Apply expression to each element and flatten all results into one array
 
 ```text
 # Flatten nested arrays
-flat_map_expr([[1], [2]], &@) -> [1, 2]
+flat_map_expr(&@, [[1], [2]]) -> [1, 2]
 # Duplicate and transform
-flat_map_expr([1, 2], &[@, @ * `2`]) -> [1, 2, 2, 4]
+flat_map_expr(&[@, multiply(@, `2`)], [1, 2]) -> [1, 2, 2, 4]
 # Flatten object arrays
-flat_map_expr(users, &tags) -> all tags flattened
+flat_map_expr(&tags, users) -> all tags flattened
 # Empty array
-flat_map_expr([], &@) -> []
+flat_map_expr(&@, []) -> []
 ```
 
 ### fold
@@ -324,19 +324,19 @@ group_by_expr(&@, []) -> {}
 
 Apply a JMESPath expression to each element, returning transformed array
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Examples:**
 
 ```text
 # Double each number
-map_expr([1, 2], &@ * `2`) -> [2, 4]
+map_expr(&multiply(@, `2`), [1, 2]) -> [2, 4]
 # Extract field from objects
-map_expr(users, &name) -> ['alice', 'bob']
+map_expr(&name, users) -> ['alice', 'bob']
 # Transform strings
-map_expr(['hello', 'world'], &upper(@)) -> ['HELLO', 'WORLD']
+map_expr(&upper(@), ['hello', 'world']) -> ['HELLO', 'WORLD']
 # Empty array returns empty
-map_expr([], &@ * `2`) -> []
+map_expr(&multiply(@, `2`), []) -> []
 ```
 
 ### map_keys
@@ -368,13 +368,13 @@ Transform object values using expression
 
 ```text
 # Double values
-map_values(&@ * `2`, {a: 1, b: 2}) -> {a: 2, b: 4}
+map_values(&multiply(@, `2`), {a: 1, b: 2}) -> {a: 2, b: 4}
 # Uppercase strings
 map_values(&upper(@), {a: 'x', b: 'y'}) -> {a: 'X', b: 'Y'}
 # Add to values
-map_values(&@ + `10`, {x: 5}) -> {x: 15}
+map_values(&add(@, `10`), {x: 5}) -> {x: 15}
 # Empty object
-map_values(&@ * `2`, {}) -> {}
+map_values(&multiply(@, `2`), {}) -> {}
 ```
 
 ### mapcat
@@ -400,38 +400,38 @@ mapcat('tags', []) -> []
 
 Return element with largest expression result, or null for empty array
 
-**Signature:** `array, expression -> any`
+**Signature:** `expression, array -> any`
 
 **Examples:**
 
 ```text
 # Max by field
-max_by_expr([{a: 2}, {a: 1}], &a) -> {a: 2}
+max_by_expr(&a, [{a: 2}, {a: 1}]) -> {a: 2}
 # Longest string
-max_by_expr(['a', 'abc', 'ab'], &length(@)) -> 'abc'
+max_by_expr(&length(@), ['a', 'abc', 'ab']) -> 'abc'
 # Max price product
-max_by_expr(products, &price) -> most expensive
+max_by_expr(&price, products) -> most expensive
 # Empty array
-max_by_expr([], &a) -> null
+max_by_expr(&a, []) -> null
 ```
 
 ### min_by_expr
 
 Return element with smallest expression result, or null for empty array
 
-**Signature:** `array, expression -> any`
+**Signature:** `expression, array -> any`
 
 **Examples:**
 
 ```text
 # Min by field
-min_by_expr([{a: 2}, {a: 1}], &a) -> {a: 1}
+min_by_expr(&a, [{a: 2}, {a: 1}]) -> {a: 1}
 # Shortest string
-min_by_expr(['a', 'abc', 'ab'], &length(@)) -> 'a'
+min_by_expr(&length(@), ['a', 'abc', 'ab']) -> 'a'
 # Min price product
-min_by_expr(products, &price) -> cheapest
+min_by_expr(&price, products) -> cheapest
 # Empty array
-min_by_expr([], &a) -> null
+min_by_expr(&a, []) -> null
 ```
 
 ### none
@@ -482,7 +482,7 @@ Create a partial function with some arguments pre-filled
 
 ```text
 # Partial contains
-partial('contains', `\"hello\"`) -> {__partial__: true, ...}
+partial('contains', `"hello"`) -> {__partial__: true, ...}
 # Partial addition
 partial('add', `10`) -> partial add 10
 # Partial join
@@ -495,19 +495,19 @@ partial('multiply', `2`) -> partial multiply by 2
 
 Split array into [matches, non-matches] based on expression
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Examples:**
 
 ```text
 # Split by condition
-partition_expr([1, 2, 3], &@ > `1`) -> [[2, 3], [1]]
+partition_expr(&@ > `1`, [1, 2, 3]) -> [[2, 3], [1]]
 # Even vs odd
-partition_expr([1, 2, 3, 4], &@ % `2` == `0`) -> [[2, 4], [1, 3]]
+partition_expr(&mod_fn(@, `2`) == `0`, [1, 2, 3, 4]) -> [[2, 4], [1, 3]]
 # Partition users
-partition_expr(users, &active) -> [active, inactive]
+partition_expr(&active, users) -> [active, inactive]
 # Empty array
-partition_expr([], &@ > `0`) -> [[], []]
+partition_expr(&@ > `0`, []) -> [[], []]
 ```
 
 ### pivot
@@ -683,19 +683,19 @@ some(&@ > `0`, []) -> false
 
 Sort array by expression result in ascending order
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Examples:**
 
 ```text
 # Sort by field
-sort_by_expr([{a: 2}, {a: 1}], &a) -> [{a: 1}, {a: 2}]
+sort_by_expr(&a, [{a: 2}, {a: 1}]) -> [{a: 1}, {a: 2}]
 # Sort by length
-sort_by_expr(['bb', 'a', 'ccc'], &length(@)) -> ['a', 'bb', 'ccc']
+sort_by_expr(&length(@), ['bb', 'a', 'ccc']) -> ['a', 'bb', 'ccc']
 # Sort users by name
-sort_by_expr(users, &name) -> alphabetical
+sort_by_expr(&name, users) -> alphabetical
 # Empty array
-sort_by_expr([], &a) -> []
+sort_by_expr(&a, []) -> []
 ```
 
 ### take_while
@@ -721,19 +721,19 @@ take_while(&@ < `0`, [1, 2, 3]) -> []
 
 Remove duplicates by expression result, keeping first occurrence
 
-**Signature:** `array, expression -> array`
+**Signature:** `expression, array -> array`
 
 **Examples:**
 
 ```text
 # Unique by field
-unique_by_expr([{a: 1}, {a: 1}], &a) -> [{a: 1}]
+unique_by_expr(&a, [{a: 1}, {a: 1}]) -> [{a: 1}]
 # First wins
-unique_by_expr([{id: 1, v: 'a'}, {id: 1, v: 'b'}], &id) -> [{id: 1, v: 'a'}]
+unique_by_expr(&id, [{id: 1, v: 'a'}, {id: 1, v: 'b'}]) -> [{id: 1, v: 'a'}]
 # Unique by length
-unique_by_expr(['aa', 'b', 'cc'], &length(@)) -> ['aa', 'b']
+unique_by_expr(&length(@), ['aa', 'b', 'cc']) -> ['aa', 'b']
 # Empty array
-unique_by_expr([], &a) -> []
+unique_by_expr(&a, []) -> []
 ```
 
 ### unpivot

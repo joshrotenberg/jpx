@@ -32,7 +32,7 @@ Return first non-null value
 
 ```text
 # Skip nulls
-coalesce(`null`, `null`, 'value') -> \"value\"
+coalesce(`null`, `null`, 'value') -> "value"
 # Field fallback
 coalesce(field1, field2, 'default') -> first non-null
 # First wins
@@ -51,7 +51,7 @@ Return default value if null
 
 ```text
 # Null uses default
-default(`null`, 'fallback') -> \"fallback\"
+default(`null`, 'fallback') -> "fallback"
 # Non-null keeps value
 default('value', 'fallback') -> 'value'
 # Missing field default
@@ -87,7 +87,7 @@ Get a single environment variable by name
 
 ```text
 # Get home directory
-get_env('HOME') -> \"/Users/josh\"
+get_env('HOME') -> "/Users/josh"
 # Get PATH
 get_env('PATH') -> system PATH
 # Returns null if not set
@@ -106,9 +106,9 @@ Conditional expression
 
 ```text
 # True branch
-if(`true`, 'yes', 'no') -> \"yes\"
+if(`true`, 'yes', 'no') -> "yes"
 # False branch
-if(`false`, 'yes', 'no') -> \"no\"
+if(`false`, 'yes', 'no') -> "no"
 # Conditional logic
 if(age >= `18`, 'adult', 'minor') -> depends
 # Safe access
@@ -125,11 +125,11 @@ Parse JSON string
 
 ```text
 # Parse object
-json_decode('{\"a\": 1}') -> {a: 1}
+json_decode('{"a": 1}') -> {a: 1}
 # Parse array
 json_decode('[1, 2, 3]') -> [1, 2, 3]
 # Parse string
-json_decode('\"hello\"') -> \"hello\"
+json_decode('"hello"') -> "hello"
 # Parse field
 json_decode(json_field) -> parsed
 ```
@@ -147,11 +147,11 @@ Serialize value to JSON string
 
 ```text
 # Encode object
-json_encode({a: 1}) -> \"{\\\"a\\\":1}\"
+json_encode({a: 1}) -> "{\"a\":1}"
 # Encode array
-json_encode([1, 2, 3]) -> \"[1,2,3]\"
+json_encode([1, 2, 3]) -> "[1,2,3]"
 # Encode string
-json_encode('hello') -> \"\\\"hello\\\"\"
+json_encode('hello') -> "\"hello\""
 # Encode any value
 json_encode(data) -> JSON string
 ```
@@ -189,7 +189,7 @@ now() -> 1699900000
 # Subtract seconds
 now() - 3600 -> one hour ago
 # Add one day
-now() + 86400 -> tomorrow
+add(now(), `86400`) -> tomorrow
 # Convert to string
 from_epoch(now()) -> current ISO
 ```
@@ -208,7 +208,7 @@ now_ms() -> 1699900000000
 # Calculate duration
 now_ms() - start_ms -> elapsed ms
 # Convert to seconds
-now_ms() / `1000` -> seconds
+divide(now_ms(), `1000`) -> seconds
 # Convert to string
 from_epoch_ms(now_ms()) -> current ISO
 ```
@@ -223,7 +223,7 @@ Pretty-print value as formatted JSON string
 
 ```text
 # Default 2-space indent
-pretty({a: 1}) -> \"{\n  \\\"a\\\": 1\n}\"
+pretty({a: 1}) -> "{\n  \"a\": 1\n}"
 # Custom indent
 pretty({a: 1}, `4`) -> 4-space indent
 # Format for display

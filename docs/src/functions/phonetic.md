@@ -30,9 +30,9 @@ Caverphone code
 
 ```text
 # Common name
-caverphone('Smith') -> \"SMT1111111\"
+caverphone('Smith') -> "SMT1111111"
 # Another name
-caverphone('Thompson') -> \"TMPSN11111\"
+caverphone('Thompson') -> "TMPSN11111"
 ```
 
 ### caverphone2
@@ -45,9 +45,9 @@ Caverphone 2 code
 
 ```text
 # Common name
-caverphone2('Smith') -> \"SMT1111111\"
+caverphone2('Smith') -> "SMT1111111"
 # Another name
-caverphone2('Thompson') -> \"TMPSN11111\"
+caverphone2('Thompson') -> "TMPSN11111"
 ```
 
 ### double_metaphone
@@ -75,9 +75,9 @@ Match Rating codex
 
 ```text
 # Common name
-match_rating_codex('Smith') -> \"SMTH\"
+match_rating_codex('Smith') -> "SMTH"
 # Another name
-match_rating_codex('Johnson') -> \"JHNSN\"
+match_rating_codex('Johnson') -> "JHNSN"
 ```
 
 ### metaphone
@@ -90,9 +90,9 @@ Metaphone phonetic code
 
 ```text
 # Common name
-metaphone('Smith') -> \"SM0\"
+metaphone('Smith') -> "SM0"
 # Ph sound
-metaphone('phone') -> \"FN\"
+metaphone('phone') -> "FN"
 ```
 
 ### nysiis
@@ -105,9 +105,9 @@ NYSIIS phonetic code
 
 ```text
 # Common name
-nysiis('Smith') -> \"SNAT\"
+nysiis('Smith') -> "SNAT"
 # Another name
-nysiis('Johnson') -> \"JANSAN\"
+nysiis('Johnson') -> "JANSAN"
 ```
 
 ### phonetic_match
@@ -137,11 +137,11 @@ Soundex phonetic code
 
 ```text
 # Common name
-soundex('Robert') -> \"R163\"
+soundex('Robert') -> "R163"
 # Same code as Robert
-soundex('Rupert') -> \"R163\"
+soundex('Rupert') -> "R163"
 # Another name
-soundex('Smith') -> \"S530\"
+soundex('Smith') -> "S530"
 ```
 
 ### sounds_like

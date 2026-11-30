@@ -26,11 +26,11 @@ Detect the language of text, returning the native language name
 
 ```text
 # Detect English
-detect_language('This is English text.') -> \"English\"
+detect_language('This is English text.') -> "English"
 # Detect Spanish (native name)
-detect_language('Esto es texto en español.') -> \"Español\"
+detect_language('Esto es texto en español.') -> "Español"
 # Detect French (native name)
-detect_language('Ceci est du texte français.') -> \"Français\"
+detect_language('Ceci est du texte français.') -> "Français"
 # Empty or undetectable returns null
 detect_language('') -> null
 ```
@@ -81,11 +81,11 @@ Detect the language of text, returning the ISO 639-3 code
 
 ```text
 # English ISO code
-detect_language_iso('This is English text.') -> \"eng\"
+detect_language_iso('This is English text.') -> "eng"
 # Spanish ISO code
-detect_language_iso('Esto es texto en español.') -> \"spa\"
+detect_language_iso('Esto es texto en español.') -> "spa"
 # German ISO code
-detect_language_iso('Dies ist deutscher Text.') -> \"deu\"
+detect_language_iso('Dies ist deutscher Text.') -> "deu"
 # Empty or undetectable returns null
 detect_language_iso('') -> null
 ```
@@ -100,11 +100,11 @@ Detect the script (writing system) of text
 
 ```text
 # Latin script
-detect_script('Hello world') -> \"Latin\"
+detect_script('Hello world') -> "Latin"
 # Cyrillic script
-detect_script('Привет мир') -> \"Cyrillic\"
+detect_script('Привет мир') -> "Cyrillic"
 # Arabic script
-detect_script('مرحبا بالعالم') -> \"Arabic\"
+detect_script('مرحبا بالعالم') -> "Arabic"
 # Japanese Hiragana
-detect_script('こんにちは') -> \"Hiragana\"
+detect_script('こんにちは') -> "Hiragana"
 ```

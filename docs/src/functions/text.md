@@ -174,9 +174,9 @@ Estimate reading time
 
 ```text
 # Short text
-reading_time('The quick brown fox') -> \"1 min read\"
+reading_time('The quick brown fox') -> "1 min read"
 # Empty text minimum
-reading_time('') -> \"1 min read\"
+reading_time('') -> "1 min read"
 ```
 
 ### reading_time_seconds

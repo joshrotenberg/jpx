@@ -46,9 +46,9 @@ Extract text between two delimiters
 
 ```text
 # HTML tag content
-extract_between('<title>Page</title>', '<title>', '</title>') -> \"Page\"
+extract_between('<title>Page</title>', '<title>', '</title>') -> "Page"
 # Bracketed content
-extract_between('Hello [world]!', '[', ']') -> \"world\"
+extract_between('Hello [world]!', '[', ']') -> "world"
 # No delimiters found
 extract_between('no match', '[', ']') -> null
 ```
@@ -129,9 +129,9 @@ Return array of patterns that match the string (Aho-Corasick)
 
 ```text
 # Find matching patterns
-match_which('hello world', ['hello', 'foo', 'world']) -> [\"hello\", \"world\"]
+match_which('hello world', ['hello', 'foo', 'world']) -> ["hello", "world"]
 # Partial matches
-match_which('abc', ['a', 'b', 'x']) -> [\"a\", \"b\"]
+match_which('abc', ['a', 'b', 'x']) -> ["a", "b"]
 # No matches
 match_which('abc', ['x', 'y']) -> []
 ```
@@ -146,11 +146,11 @@ Smart word tokenization with optional lowercase and min_length
 
 ```text
 # Basic tokenization
-mm_tokenize('Hello, World!') -> [\"Hello\", \"World\"]
+mm_tokenize('Hello, World!') -> ["Hello", "World"]
 # Lowercase option
-mm_tokenize('Hello, World!', {lowercase: `true`}) -> [\"hello\", \"world\"]
+mm_tokenize('Hello, World!', {lowercase: `true`}) -> ["hello", "world"]
 # Minimum length
-mm_tokenize('a bb ccc', {min_length: `2`}) -> [\"bb\", \"ccc\"]
+mm_tokenize('a bb ccc', {min_length: `2`}) -> ["bb", "ccc"]
 ```
 
 ### replace_many
@@ -163,11 +163,11 @@ Replace multiple patterns simultaneously (Aho-Corasick)
 
 ```text
 # Multiple replacements
-replace_many('hello world', {hello: 'hi', world: 'earth'}) -> \"hi earth\"
+replace_many('hello world', {hello: 'hi', world: 'earth'}) -> "hi earth"
 # Repeated pattern
-replace_many('aaa', {a: 'b'}) -> \"bbb\"
+replace_many('aaa', {a: 'b'}) -> "bbb"
 # No matches
-replace_many('abc', {x: 'y'}) -> \"abc\"
+replace_many('abc', {x: 'y'}) -> "abc"
 ```
 
 ### split_keep
@@ -180,9 +180,9 @@ Split string keeping delimiters in result
 
 ```text
 # Keep dashes
-split_keep('a-b-c', '-') -> [\"a\", \"-\", \"b\", \"-\", \"c\"]
+split_keep('a-b-c', '-') -> ["a", "-", "b", "-", "c"]
 # Keep spaces
-split_keep('hello world', ' ') -> [\"hello\", \" \", \"world\"]
+split_keep('hello world', ' ') -> ["hello", " ", "world"]
 # No delimiter
-split_keep('abc', '-') -> [\"abc\"]
+split_keep('abc', '-') -> ["abc"]
 ```

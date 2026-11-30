@@ -31,11 +31,11 @@ Decode base64 string
 
 ```text
 # Decode hello
-base64_decode('aGVsbG8=') -> \"hello\"
+base64_decode('aGVsbG8=') -> "hello"
 # Decode test
-base64_decode('dGVzdA==') -> \"test\"
+base64_decode('dGVzdA==') -> "test"
 # Empty string
-base64_decode('') -> \"\"
+base64_decode('') -> ""
 ```
 
 ### base64_encode
@@ -48,11 +48,11 @@ Encode string to base64
 
 ```text
 # Encode hello
-base64_encode('hello') -> \"aGVsbG8=\"
+base64_encode('hello') -> "aGVsbG8="
 # Encode test
-base64_encode('test') -> \"dGVzdA==\"
+base64_encode('test') -> "dGVzdA=="
 # Empty string
-base64_encode('') -> \"\"
+base64_encode('') -> ""
 ```
 
 ### base64url_decode
@@ -65,11 +65,11 @@ Decode base64url (RFC 4648 §5) string
 
 ```text
 # Decode hello
-base64url_decode('aGVsbG8') -> \"hello\"
+base64url_decode('aGVsbG8') -> "hello"
 # Decode test
-base64url_decode('dGVzdA') -> \"test\"
+base64url_decode('dGVzdA') -> "test"
 # Empty string
-base64url_decode('') -> \"\"
+base64url_decode('') -> ""
 ```
 
 ### base64url_encode
@@ -82,11 +82,11 @@ Encode string to base64url (RFC 4648 §5, no padding)
 
 ```text
 # Encode hello
-base64url_encode('hello') -> \"aGVsbG8\"
+base64url_encode('hello') -> "aGVsbG8"
 # Encode test
-base64url_encode('test') -> \"dGVzdA\"
+base64url_encode('test') -> "dGVzdA"
 # Empty string
-base64url_encode('') -> \"\"
+base64url_encode('') -> ""
 ```
 
 ### hex_decode
@@ -99,11 +99,11 @@ Decode hex string
 
 ```text
 # Decode hello
-hex_decode('68656c6c6f') -> \"hello\"
+hex_decode('68656c6c6f') -> "hello"
 # Decode test
-hex_decode('74657374') -> \"test\"
+hex_decode('74657374') -> "test"
 # Empty string
-hex_decode('') -> \"\"
+hex_decode('') -> ""
 ```
 
 ### hex_encode
@@ -116,11 +116,11 @@ Encode string to hex
 
 ```text
 # Encode hello
-hex_encode('hello') -> \"68656c6c6f\"
+hex_encode('hello') -> "68656c6c6f"
 # Encode test
-hex_encode('test') -> \"74657374\"
+hex_encode('test') -> "74657374"
 # Empty string
-hex_encode('') -> \"\"
+hex_encode('') -> ""
 ```
 
 ### html_escape
@@ -133,11 +133,11 @@ Escape HTML special characters
 
 ```text
 # Escape tags
-html_escape('<div>') -> \"&lt;div&gt;\"
+html_escape('<div>') -> "&lt;div&gt;"
 # Escape ampersand
-html_escape('a & b') -> \"a &amp; b\"
+html_escape('a & b') -> "a &amp; b"
 # Escape quotes
-html_escape('\"quoted\"') -> \"&quot;quoted&quot;\"
+html_escape('"quoted"') -> "&quot;quoted&quot;"
 # Sanitize input
 html_escape(user_input) -> safe for HTML
 ```
@@ -152,11 +152,11 @@ Unescape HTML entities
 
 ```text
 # Unescape tags
-html_unescape('&lt;div&gt;') -> \"<div>\"
+html_unescape('&lt;div&gt;') -> "<div>"
 # Unescape ampersand
-html_unescape('a &amp; b') -> \"a & b\"
+html_unescape('a &amp; b') -> "a & b"
 # Unescape quotes
-html_unescape('&quot;quoted&quot;') -> \"\\\"quoted\\\"\"
+html_unescape('&quot;quoted&quot;') -> "\"quoted\""
 # Decode entities
 html_unescape(escaped) -> original
 ```
@@ -171,7 +171,7 @@ Decode JWT payload (claims) without verification
 
 ```text
 # Extract subject claim
-jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9.sig').sub -> \"user_123\"
+jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEyMyJ9.sig').sub -> "user_123"
 # Extract name claim
 jwt_decode('eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoiSm9obiJ9.sig').name -> 'John'
 ```
@@ -186,7 +186,7 @@ Decode JWT header without verification
 
 ```text
 # Extract algorithm
-jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').alg -> \"HS256\"
+jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').alg -> "HS256"
 # Extract type
-jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').typ -> \"JWT\"
+jwt_header('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payload.sig').typ -> "JWT"
 ```

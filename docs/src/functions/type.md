@@ -34,11 +34,11 @@ Intelligently parse strings to numbers, booleans, and nulls
 
 ```text
 # Parse mixed types
-auto_parse({num: \"42\", bool: \"true\", nil: \"null\"}) -> {num: 42, bool: true, nil: null}
+auto_parse({num: "42", bool: "true", nil: "null"}) -> {num: 42, bool: true, nil: null}
 # Parse array
-auto_parse([\"42\", \"true\", \"hello\"]) -> [42, true, \"hello\"]
+auto_parse(["42", "true", "hello"]) -> [42, true, "hello"]
 # Nested parsing
-auto_parse({a: {b: \"123\"}}) -> {a: {b: 123}}
+auto_parse({a: {b: "123"}}) -> {a: {b: 123}}
 ```
 
 ### is_array
@@ -260,11 +260,11 @@ Get the type of a value
 
 ```text
 # Number type
-type_of(`42`) -> \"number\"
+type_of(`42`) -> "number"
 # String type
-type_of('hello') -> \"string\"
+type_of('hello') -> "string"
 # Array type
-type_of([1, 2]) -> \"array\"
+type_of([1, 2]) -> "array"
 # Object type
-type_of({a: 1}) -> \"object\"
+type_of({a: 1}) -> "object"
 ```

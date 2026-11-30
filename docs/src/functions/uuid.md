@@ -22,7 +22,7 @@ Generate a UUID v4
 
 ```text
 # Generate UUID
-uuid() -> \"550e8400-e29b-41d4-a716-446655440000\"
+uuid() -> "550e8400-e29b-41d4-a716-446655440000"
 # Each call is unique
 uuid() -> random unique ID
 # Add ID to object

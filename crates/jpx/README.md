@@ -569,10 +569,10 @@ The `testdata/` directory contains sample JSON files for experimenting:
 ```bash
 # Users data
 jpx -f testdata/users.json '[].name'
-jpx -f testdata/users.json 'filter_expr(@, &age > `25`) | [].name'
+jpx -f testdata/users.json 'filter_expr(&age > `25`, @) | [].name'
 
 # Server logs
-jpx -f testdata/servers.json 'filter_expr(@, &status == `active`) | length(@)'
+jpx -f testdata/servers.json 'filter_expr(&status == `"active"`, @) | length(@)'
 jpx -f testdata/servers.json '[].{name: name, uptime: format_duration(uptime_seconds)}'
 
 # E-commerce orders
@@ -583,7 +583,7 @@ jpx -f testdata/orders.json 'group_by_expr(@, &status)'
 jpx -f testdata/locations.json 'haversine_km([0].lat, [0].lon, [1].lat, [1].lon)'
 
 # Versions
-jpx -f testdata/packages.json 'sort_by_expr(@, &semver_parse(version).major)'
+jpx -f testdata/packages.json 'sort_by_expr(&semver_parse(version).major, @)'
 ```
 
 ## Using Query Files
