@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.7.1...jpx-mcp-v0.7.2) - 2026-11-30
+
+### Fixed
+
+- *(mcp)* mark merge and patch read-only ([#375](https://github.com/joshrotenberg/jpx/pull/375))
+
 ## [0.7.0](https://github.com/joshrotenberg/jpx/compare/jpx-mcp-v0.6.0...jpx-mcp-v0.7.0) - 2026-11-29
 
 ### Changed
