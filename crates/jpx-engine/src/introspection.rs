@@ -5,8 +5,12 @@
 //! matching and synonyms, describing functions, and finding similar functions.
 
 use crate::JpxEngine;
-use jpx_core::registry::{Category, FunctionInfo, expand_search_terms, lookup_synonyms};
+use crate::bm25::{Bm25Index, IndexOptions};
+use jpx_core::FunctionRegistry;
+use jpx_core::registry::{Category, FunctionInfo, expand_search_terms};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::HashMap;
 use strsim::jaro_winkler;
 
 /// Detailed information about a JMESPath function.
@@ -71,15 +75,20 @@ impl From<&FunctionInfo> for FunctionDetail {
 ///
 /// # Scoring
 ///
-/// Match types and approximate scores:
-/// - `exact_name` (1000): Query exactly matches function name
-/// - `alias` (900): Query matches a function alias
-/// - `name_prefix` (800): Function name starts with query
-/// - `name_contains` (700): Function name contains query
-/// - `category` (600): Query matches category name
-/// - `description` (100-300): Query found in description
-/// - `fuzzy_name` (variable): Jaro-Winkler similarity > 0.8
-/// - `synonym` (300): Query synonym found in name/description
+/// A match on the whole query ranks first, by tier; spaces and hyphens in the
+/// query also match underscores, so `"count by"` is an exact match for
+/// `count_by`:
+/// - `exact_name` (1000), `alias` (900), `name_prefix` (800),
+///   `name_contains` (700, the query is whole words of the name),
+///   `category` (600), `name_term` (600, one word of the query is the name)
+///
+/// Other functions are ranked by BM25 over their name words, aliases,
+/// category and description, after synonym expansion and stopword removal.
+/// Their match type is `keywords (<matched terms>)` and their score is below
+/// 600; those scoring under a quarter of the best keyword match are dropped. BM25 also orders functions within a tier.
+///
+/// When nothing else matches, a name within Jaro-Winkler similarity 0.8 of the
+/// query is returned as `fuzzy_name`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SearchResult {
     /// The matched function's details
@@ -279,56 +288,7 @@ impl JpxEngine {
     /// }
     /// ```
     pub fn search_functions(&self, query: &str, limit: usize) -> Vec<SearchResult> {
-        let query_lower = query.to_lowercase();
-
-        // Expand query terms using synonyms
-        let expanded_terms = expand_search_terms(&query_lower);
-
-        let all_functions: Vec<_> = self.registry.functions().collect();
-        let mut results: Vec<SearchResult> = Vec::new();
-
-        for info in &all_functions {
-            let name_lower = info.name.to_lowercase();
-            let desc_lower = info.description.to_lowercase();
-            let category_lower = format!("{:?}", info.category).to_lowercase();
-            let signature_lower = info.signature.to_lowercase();
-            let aliases_lower: Vec<String> = info
-                .aliases
-                .iter()
-                .map(|a: &&str| a.to_lowercase())
-                .collect();
-
-            // Calculate match score and type
-            let (score, match_type) = calculate_match_score(
-                &query_lower,
-                &expanded_terms,
-                &MatchContext {
-                    name: &name_lower,
-                    aliases: &aliases_lower,
-                    category: &category_lower,
-                    description: &desc_lower,
-                    signature: &signature_lower,
-                },
-            );
-
-            if score > 0 {
-                results.push(SearchResult {
-                    function: FunctionDetail::from(*info),
-                    match_type,
-                    score,
-                });
-            }
-        }
-
-        // Sort by score descending, then by name
-        results.sort_by(|a, b| {
-            b.score
-                .cmp(&a.score)
-                .then_with(|| a.function.name.cmp(&b.function.name))
-        });
-
-        results.truncate(limit);
-        results
+        search_registry(&self.registry, query, limit)
     }
 
     /// Finds functions similar to a given function.
@@ -433,80 +393,236 @@ impl JpxEngine {
 // Helper functions
 // =============================================================================
 
-/// Context for calculating match scores
-struct MatchContext<'a> {
-    name: &'a str,
-    aliases: &'a [String],
-    category: &'a str,
-    description: &'a str,
-    signature: &'a str,
-}
+/// Words that carry no meaning in a function search, such as the filler in
+/// "how many times each value appears".
+const SEARCH_STOPWORDS: &[&str] = &[
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "can",
+    "do",
+    "does",
+    "each",
+    "every",
+    "for",
+    "from",
+    "function",
+    "functions",
+    "how",
+    "i",
+    "in",
+    "into",
+    "is",
+    "it",
+    "its",
+    "many",
+    "of",
+    "on",
+    "or",
+    "that",
+    "the",
+    "this",
+    "to",
+    "what",
+    "which",
+    "with",
+];
 
-/// Calculate match score and type for a function
-fn calculate_match_score(
+/// How much a match on a synonym counts, relative to one of the query's own
+/// words.
+const SYNONYM_WEIGHT: f64 = 0.4;
+
+/// Weight of one BM25 point relative to the name tiers. Keyword-only
+/// matches stay below the `category` tier (600).
+const BM25_SCALE: f64 = 20.0;
+
+/// Search the functions in `registry`, ranked by relevance.
+///
+/// This is the search behind [`JpxEngine::search_functions`], for callers
+/// such as the CLI that hold their own configured [`FunctionRegistry`]. See
+/// [`SearchResult`] for how matches are scored.
+///
+/// ```rust
+/// use jpx_core::FunctionRegistry;
+/// use jpx_engine::search_registry;
+///
+/// let mut registry = FunctionRegistry::new();
+/// registry.register_all();
+/// let results = search_registry(&registry, "remove duplicates", 5);
+/// assert!(results.iter().any(|r| r.function.name == "unique"));
+/// ```
+pub fn search_registry(
+    registry: &FunctionRegistry,
     query: &str,
-    expanded_terms: &[String],
-    ctx: &MatchContext,
-) -> (i32, String) {
-    // Exact name match
-    if ctx.name == query {
-        return (1000, "exact_name".to_string());
+    limit: usize,
+) -> Vec<SearchResult> {
+    let query_lower = query.trim().to_lowercase();
+    if query_lower.is_empty() || limit == 0 {
+        return Vec::new();
+    }
+    // "count by" and "count-by" name count_by.
+    let query_name = query_lower.replace([' ', '-'], "_");
+
+    let functions: Vec<&FunctionInfo> = registry.functions().collect();
+    let keyword_scores = keyword_scores(&functions, &query_lower);
+
+    let mut results: Vec<SearchResult> = Vec::new();
+    for info in &functions {
+        let tier = name_tier(info, &query_name);
+        let keywords = keyword_scores.get(info.name);
+        let (score, match_type) = match (tier, keywords) {
+            (Some((tier, kind)), keywords) => {
+                let bonus = keywords.map_or(0.0, |(score, _)| *score);
+                (
+                    tier + (bonus * BM25_SCALE).min(99.0) as i32,
+                    kind.to_string(),
+                )
+            }
+            (None, Some((score, terms))) => (
+                ((score * BM25_SCALE) as i32).clamp(1, 599),
+                format!("keywords ({})", terms.join(", ")),
+            ),
+            (None, None) => continue,
+        };
+        results.push(SearchResult {
+            function: FunctionDetail::from(*info),
+            match_type,
+            score,
+        });
     }
 
-    // Alias match
-    if ctx.aliases.iter().any(|a| a == query) {
-        return (900, "alias".to_string());
-    }
+    // Drop the long tail of keyword-only matches that share one common word
+    // with the query: keep those within a quarter of the best one.
+    let best_keyword = results
+        .iter()
+        .filter(|r| r.match_type.starts_with("keywords"))
+        .map(|r| r.score)
+        .max()
+        .unwrap_or(0);
+    results.retain(|r| !r.match_type.starts_with("keywords") || r.score * 4 >= best_keyword);
 
-    // Name starts with query
-    if ctx.name.starts_with(query) {
-        return (800, "name_prefix".to_string());
-    }
-
-    // Name contains query
-    if ctx.name.contains(query) {
-        return (700, "name_contains".to_string());
-    }
-
-    // Category match
-    if ctx.category == query {
-        return (600, "category".to_string());
-    }
-
-    // Check expanded terms in description/signature
-    let mut desc_score = 0;
-    let mut matched_terms = Vec::new();
-
-    for term in expanded_terms {
-        if ctx.description.contains(term) || ctx.signature.contains(term) {
-            desc_score += 100;
-            matched_terms.push(term.clone());
-        }
-    }
-
-    if desc_score > 0 {
-        return (
-            desc_score,
-            format!("description ({})", matched_terms.join(", ")),
-        );
-    }
-
-    // Fuzzy name match using Jaro-Winkler
-    let similarity = jaro_winkler(query, ctx.name);
-    if similarity > 0.8 {
-        return ((similarity * 500.0) as i32, "fuzzy_name".to_string());
-    }
-
-    // Check synonyms
-    if let Some(synonyms) = lookup_synonyms(query) {
-        for syn in synonyms {
-            if ctx.name.contains(syn) || ctx.description.contains(syn) {
-                return (300, format!("synonym ({})", syn));
+    // Typo fallback: only when nothing matched by name or keyword.
+    if results.is_empty() {
+        for info in &functions {
+            let similarity = jaro_winkler(&query_name, &info.name.to_lowercase());
+            if similarity > 0.8 {
+                results.push(SearchResult {
+                    function: FunctionDetail::from(*info),
+                    match_type: "fuzzy_name".to_string(),
+                    score: (similarity * 500.0) as i32,
+                });
             }
         }
     }
 
-    (0, String::new())
+    results.sort_by(|a, b| {
+        b.score
+            .cmp(&a.score)
+            .then_with(|| a.function.name.cmp(&b.function.name))
+    });
+    results.truncate(limit);
+    results
+}
+
+/// The tier of a whole-query match on a function's name, alias, or category.
+fn name_tier(info: &FunctionInfo, query_name: &str) -> Option<(i32, &'static str)> {
+    let name = info.name.to_lowercase();
+    if name == query_name {
+        Some((1000, "exact_name"))
+    } else if info
+        .aliases
+        .iter()
+        .any(|a| a.eq_ignore_ascii_case(query_name))
+    {
+        Some((900, "alias"))
+    } else if name.starts_with(query_name) {
+        Some((800, "name_prefix"))
+    } else if format!("_{name}_").contains(&format!("_{query_name}_")) {
+        // Whole words only: "hash" is in hmac_hash but not in geohash.
+        Some((700, "name_contains"))
+    } else if info.category.name() == query_name {
+        Some((600, "category"))
+    } else if query_name
+        .split('_')
+        .any(|word| word == name || info.aliases.iter().any(|a| a.eq_ignore_ascii_case(word)))
+    {
+        // One word of a longer query names the function: "sha256 hash".
+        Some((600, "name_term"))
+    } else {
+        None
+    }
+}
+
+/// BM25 scores and matched query terms for every function the query's
+/// keywords match, keyed by function name.
+fn keyword_scores(functions: &[&FunctionInfo], query: &str) -> HashMap<String, (f64, Vec<String>)> {
+    let is_kept = |term: &String| !SEARCH_STOPWORDS.contains(&term.as_str());
+    let words: Vec<String> = query
+        .split_whitespace()
+        .map(str::to_string)
+        .filter(is_kept)
+        .collect();
+    // Synonyms widen the search but count for less than the query's own words.
+    let synonyms: Vec<String> = expand_search_terms(query)
+        .into_iter()
+        .filter(|term| is_kept(term) && !words.contains(term))
+        .collect();
+    if words.is_empty() && synonyms.is_empty() {
+        return HashMap::new();
+    }
+    let docs: Vec<Value> = functions
+        .iter()
+        .map(|info| {
+            // Name words count twice, so a name match outranks a passing
+            // mention in a description.
+            // The whole name also stays one token, so synonym targets such as
+            // `count_by` match it.
+            let name_words = info.name.replace('_', " ");
+            let aliases = info.aliases.join(" ");
+            let alias_words = aliases.replace('_', " ");
+            json!({
+                "name": info.name,
+                "words": format!("{} {name_words} {name_words} {aliases} {alias_words}", info.name),
+                "category": info.category.name(),
+                "description": info.description,
+            })
+        })
+        .collect();
+    let index = Bm25Index::build(
+        &docs,
+        IndexOptions {
+            fields: vec![
+                "words".to_string(),
+                "category".to_string(),
+                "description".to_string(),
+            ],
+            id_field: Some("name".to_string()),
+            ..IndexOptions::default()
+        },
+    );
+    let mut scores: HashMap<String, (f64, Vec<String>)> = HashMap::new();
+    for (terms, weight) in [(&words, 1.0), (&synonyms, SYNONYM_WEIGHT)] {
+        if terms.is_empty() {
+            continue;
+        }
+        for hit in index.search(&terms.join(" "), functions.len()) {
+            if hit.score <= 0.0 {
+                continue;
+            }
+            let entry = scores.entry(hit.id).or_default();
+            entry.0 += hit.score * weight;
+            entry.1.extend(hit.matches.into_keys());
+        }
+    }
+    for (_, matched) in scores.values_mut() {
+        matched.sort();
+        matched.dedup();
+    }
+    scores
 }
 
 /// Parse category string to Category enum
@@ -896,7 +1012,8 @@ mod tests {
         let first = &results[0];
         assert_eq!(first.function.name, "upper");
         assert_eq!(first.match_type, "exact_name");
-        assert_eq!(first.score, 1000);
+        // Keyword relevance adds up to 99 within a tier.
+        assert!((1000..1100).contains(&first.score), "{}", first.score);
     }
 
     #[test]
@@ -914,7 +1031,11 @@ mod tests {
             "Should have at least one name_prefix match"
         );
         for r in &prefix_results {
-            assert_eq!(r.score, 800, "name_prefix score should be 800");
+            assert!(
+                (800..900).contains(&r.score),
+                "name_prefix score {}",
+                r.score
+            );
             assert!(
                 r.function.name.starts_with("to_"),
                 "Function '{}' should start with 'to_'",
@@ -937,7 +1058,11 @@ mod tests {
             "Should have at least one name_contains match for 'left'"
         );
         for r in &contains_results {
-            assert_eq!(r.score, 700, "name_contains score should be 700");
+            assert!(
+                (700..800).contains(&r.score),
+                "name_contains score {}",
+                r.score
+            );
             assert!(
                 r.function.name.contains("left"),
                 "Function '{}' should contain 'left'",
@@ -955,16 +1080,17 @@ mod tests {
             // If we got description matches, verify the match type
             let desc_matches: Vec<_> = results
                 .iter()
-                .filter(|r| r.match_type.starts_with("description"))
+                .filter(|r| r.match_type.starts_with("keywords"))
                 .collect();
             assert!(
                 !desc_matches.is_empty(),
-                "Matches for 'converts' should include description matches"
+                "Matches for 'converts' should include keyword matches"
             );
             for r in &desc_matches {
                 assert!(
-                    r.score >= 100,
-                    "Description match score should be at least 100"
+                    (1..600).contains(&r.score),
+                    "Keyword match score {} should be below the name tiers",
+                    r.score
                 );
             }
         }
@@ -1020,6 +1146,76 @@ mod tests {
         let results = engine.search_functions("", 10);
         // Empty query may or may not return results, but it must not panic
         let _ = results;
+    }
+
+    fn top_names(query: &str, n: usize) -> Vec<String> {
+        JpxEngine::new()
+            .search_functions(query, n)
+            .into_iter()
+            .map(|r| r.function.name)
+            .collect()
+    }
+
+    #[test]
+    fn test_search_phrases_find_the_function() {
+        for (query, expected, within) in [
+            ("count by", "count_by", 1),
+            ("parse date", "parse_date", 1),
+            ("sha256 hash", "sha256", 1),
+            ("how many times each value appears", "frequencies", 1),
+            ("remove duplicates", "unique", 3),
+            ("flatten nested arrays", "flatten", 3),
+            ("convert to snake case", "snake_case", 1),
+        ] {
+            let names = top_names(query, within);
+            assert!(
+                names.iter().any(|n| n == expected),
+                "{query:?}: expected {expected} in the top {within}, got {names:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_search_spaces_and_hyphens_match_underscores() {
+        for query in ["count by", "count-by", "COUNT_BY"] {
+            let results = JpxEngine::new().search_functions(query, 1);
+            assert_eq!(results[0].function.name, "count_by");
+            assert_eq!(results[0].match_type, "exact_name");
+        }
+    }
+
+    #[test]
+    fn test_search_name_contains_needs_whole_words() {
+        let names = top_names("hash", 50);
+        assert!(names.iter().any(|n| n == "sha256"));
+        assert!(!names.iter().any(|n| n.starts_with("geohash")), "{names:?}");
+    }
+
+    #[test]
+    fn test_search_keyword_matches_list_their_terms() {
+        let results = JpxEngine::new().search_functions("remove duplicates", 5);
+        let unique = results
+            .iter()
+            .find(|r| r.function.name == "unique")
+            .unwrap();
+        assert!(
+            unique.match_type.starts_with("keywords ("),
+            "{}",
+            unique.match_type
+        );
+        assert!(unique.score < 600);
+    }
+
+    #[test]
+    fn test_search_typo_falls_back_to_similar_names() {
+        let results = JpxEngine::new().search_functions("uppr", 5);
+        assert_eq!(results[0].function.name, "upper");
+        assert_eq!(results[0].match_type, "fuzzy_name");
+    }
+
+    #[test]
+    fn test_search_stopwords_alone_find_nothing() {
+        assert!(top_names("how to do it", 5).is_empty());
     }
 
     #[test]
