@@ -44,7 +44,7 @@ case "$*" in
     else echo '{"marketplaces":[]}'; fi ;;
   "plugin marketplace add "*) printf '%s' "$4" > "$S.mkt" ;;
   "plugin marketplace remove jpx-local") rm -f "$S.mkt" ;;
-  "plugin list --json")
+  "plugin list --marketplace jpx-local --json")
     if [ -f "$S.plugin" ]; then echo '{"installed":[{"pluginId":"jpx@jpx-local"}],"available":[]}';
     else echo '{"installed":[],"available":[]}'; fi ;;
   "plugin add jpx@jpx-local --json") touch "$S.plugin" ;;
