@@ -652,9 +652,13 @@ fn uninstall_host(host: &Host, dir: &Path, report: &mut Report) -> Result<()> {
     Ok(())
 }
 
-/// Both hosts list installed plugins with the same arguments.
-fn plugin_list_args(_host: &Host) -> Vec<String> {
-    argv(&["plugin", "list", "--json"])
+/// Codex also loads its remote catalog when no marketplace is named, which can take minutes.
+fn plugin_list_args(host: &Host) -> Vec<String> {
+    if host.name == "claude" {
+        argv(&["plugin", "list", "--json"])
+    } else {
+        argv(&["plugin", "list", "--marketplace", MARKETPLACE, "--json"])
+    }
 }
 
 fn host_status(host: &Host, dir: &Path) -> HostStatus {
