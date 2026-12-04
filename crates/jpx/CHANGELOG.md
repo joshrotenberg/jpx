@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3](https://github.com/joshrotenberg/jpx/compare/jpx-v0.8.2...jpx-v0.8.3) - 2026-12-04
+
+### Fixed
+
+- list only jpx's marketplace in Codex ([#399](https://github.com/joshrotenberg/jpx/pull/399))
+
 ## [0.8.2](https://github.com/joshrotenberg/jpx/compare/jpx-v0.8.1...jpx-v0.8.2) - 2026-11-30
 
 ### Other
