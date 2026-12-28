@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.8.2...jpx-core-v0.8.3) - 2026-12-28
+
+### Other
+
+- *(deps)* bump json-patch from 5.0.0 to 6.0.0 ([#411](https://github.com/joshrotenberg/jpx/pull/411))
+
 ## [0.8.0](https://github.com/joshrotenberg/jpx/compare/jpx-core-v0.7.2...jpx-core-v0.8.0) - 2026-11-30
 
 ### Added
